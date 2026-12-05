@@ -40,3 +40,5 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 #asrar-platform-toast.error{background:#582d3a;color:#fff0f2}
 @media(min-width:650px){.asrar-admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.asrar-platform-content{padding:22px}}
 .logo-tap{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;cursor:pointer}
+
+.asrar-form select{width:100%;padding:12px;border:1px solid #4a3e62;border-radius:11px;background:#0d0b1b;color:#fff;font:inherit}
