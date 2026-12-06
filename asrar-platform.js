@@ -97,7 +97,37 @@ if(f.id==='asrar-coin-adjust'){e.preventDefault();let d=new FormData(f),r=await 
 if(f.id==='asrar-payment-form'){e.preventDefault();let d=new FormData(f),r=await client.from('asrar_payment_settings').upsert({id:true,payment_title:d.get('payment_title'),account_holder:d.get('account_holder'),card_number:digits(d.get('card_number')).replace(/\s/g,''),iban:d.get('iban'),instructions:d.get('instructions'),support_phone:d.get('support_phone'),updated_at:new Date().toISOString()},{onConflict:'id'});if(r.error)toast(r.error.message,true);else toast('تنظیمات پرداخت ذخیره شد.')}
 });
 document.addEventListener('click',e=>{if(e.target.closest('#hdrSearch')){e.preventDefault();e.stopImmediatePropagation();open('shop');return}let r=e.target.closest('[data-go="cafe"],[data-go="prof"],[data-go="lib"]');if(r){e.preventDefault();e.stopImmediatePropagation();open(r.dataset.go==='prof'?'profile':r.dataset.go==='lib'?'shop':'wallet');return}let m=e.target.closest('[data-md]');if(m)S.modal=Number(m.dataset.md)||0},true);
-document.addEventListener('click',async e=>{let b=e.target.closest('.toolform .calculate-btn');if(!b)return;if(!S.user){e.preventDefault();e.stopImmediatePropagation();gateView('login');return}if(S.admin)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.busy==='1')return;b.dataset.busy='1';b.disabled=true;try{let r=await client.rpc('asrar_spend_coins',{p_modal_key:'modal_'+S.modal,p_request_id:uid()});if(r.error)throw r.error;if(!r.data?.ok){toast('سکه کافی نیست؛ کیف پول را شارژ کنید.',true);open('wallet');return}if(typeof b.onclick==='function')b.onclick.call(b)}catch(x){toast('ثبت هزینه ابزار ناموفق بود: '+x.message,true)}finally{b.dataset.busy='0';b.disabled=false}},true);
+document.addEventListener('click',async e=>{
+ let b=e.target.closest('.toolform .calculate-btn');if(!b)return;
+ if(!S.user){e.preventDefault();e.stopImmediatePropagation();gateView('login');return}
+ if(S.admin)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.busy==='1')return;
+ b.dataset.busy='1';b.disabled=true;
+ const form=b.closest('.toolform');
+ const outputs=[...form.querySelectorAll('.result-box,.resultBox,.calculation-box,[id*="Result"],[id*="result"],[class*="result"]')];
+ const previous=outputs.map(el=>({el,display:el.style.display,hidden:el.hidden,html:el.innerHTML}));
+ try{
+  outputs.forEach(el=>{el.style.display='none';el.hidden=true});
+  if(typeof b.onclick!=='function')throw new Error('تابع محاسبه برای این دکمه تعریف نشده است.');
+  b.onclick.call(b);
+  const completed=outputs.some(el=>!el.hidden&&el.style.display!=='none'&&el.innerHTML.trim()!=='');
+  if(!completed){
+   previous.forEach(x=>{x.el.style.display=x.display;x.el.hidden=x.hidden});
+   return;
+  }
+  const r=await client.rpc('asrar_spend_coins',{p_modal_key:'modal_'+S.modal,p_request_id:uid()});
+  if(r.error)throw r.error;
+  if(!r.data?.ok){
+   outputs.forEach(el=>{el.style.display='none';el.hidden=true});
+   toast('برای نمایش نتیجه، سکه کافی نیست؛ کیف پول را شارژ کنید.',true);
+   open('wallet');return;
+  }
+ }catch(x){
+  outputs.forEach(el=>{el.style.display='none';el.hidden=true});
+  toast('محاسبه یا ثبت هزینه انجام نشد: '+x.message,true);
+ }finally{b.dataset.busy='0';b.disabled=false}
+},true);
 const logo=$('#lg');if(logo){let taps=[];logo.style.cursor='pointer';logo.onclick=()=>{let n=Date.now();taps=taps.filter(x=>n-x<3000);taps.push(n);if(taps.length>=5){taps=[];if(S.admin)adminPage('dashboard');else gateView('admin')}};logo.title='ورود مدیریت'}
 const fab=$('#fab');if(fab)fab.onclick=()=>open('support');
 window.ASRARPlatform={open,openAdmin:adminPage,showGate:gateView,get state(){return S}};
