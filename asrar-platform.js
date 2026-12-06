@@ -124,7 +124,21 @@ document.addEventListener('click',async e=>{
  }catch(x){outputs.forEach(el=>{el.style.display='none';el.hidden=true});toast('محاسبه یا ثبت هزینه انجام نشد: '+(x.message||'خطای نامشخص'),true)}
  finally{b.dataset.busy='0';b.disabled=false}
 },true);
-let adminLogoTaps=[];function handleAdminLogoTap(e){if(e){e.preventDefault();e.stopPropagation()}const n=Date.now();adminLogoTaps=adminLogoTaps.filter(x=>n-x<3000);adminLogoTaps.push(n);if(adminLogoTaps.length>=5){adminLogoTaps=[];if(S.admin)adminPage('dashboard');else{gateView('admin');adminRequestOtp()}}}const logoHost=$('#lw')||$('#lg');if(logoHost){logoHost.style.cursor='pointer';logoHost.setAttribute('role','button');logoHost.setAttribute('aria-label','ورود مدیریت');logoHost.title='برای ورود مدیریت پنج بار سریع ضربه بزنید';logoHost.onclick=null;}document.addEventListener('click',function(e){const target=e.target&&e.target.closest?e.target.closest('#lw,#lg,.asrar-auth-mark'):null;if(!target)return;handleAdminLogoTap(e)},true);
+let adminLogoTapCount=0,adminLogoTapStart=0,adminLogoTapTimer=null,adminLogoTapInvalid=false;
+function resetAdminLogoSequence(){if(adminLogoTapTimer!==null)clearTimeout(adminLogoTapTimer);adminLogoTapTimer=null;adminLogoTapCount=0;adminLogoTapStart=0;adminLogoTapInvalid=false}
+function completeAdminLogoSequence(){const accepted=adminLogoTapCount===5&&!adminLogoTapInvalid;resetAdminLogoSequence();if(!accepted)return;if(S.admin)adminPage('dashboard');else{gateView('admin');adminRequestOtp()}}
+function handleAdminLogoTap(e){
+ if(e){e.preventDefault();e.stopPropagation()}
+ const now=Date.now();
+ if(adminLogoTapStart&&now-adminLogoTapStart>=3000){completeAdminLogoSequence()}
+ if(!adminLogoTapStart){adminLogoTapStart=now;adminLogoTapCount=0;adminLogoTapInvalid=false;adminLogoTapTimer=setTimeout(completeAdminLogoSequence,3000)}
+ if(adminLogoTapInvalid)return;
+ adminLogoTapCount++;
+ if(adminLogoTapCount>5){adminLogoTapInvalid=true}
+}
+const logoHost=$('#lw')||$('#lg');
+if(logoHost){logoHost.style.cursor='pointer';logoHost.setAttribute('role','button');logoHost.setAttribute('aria-label','ورود مدیریت');logoHost.title='برای ورود مدیریت دقیقاً پنج بار در سه ثانیه ضربه بزنید';logoHost.onclick=null;}
+document.addEventListener('click',function(e){const target=e.target&&e.target.closest?e.target.closest('#lw,#lg,.asrar-auth-mark'):null;if(!target)return;handleAdminLogoTap(e)},true);
 const fab=$('#fab');if(fab)fab.onclick=()=>open('support');
 window.ASRARPlatform={open,openAdmin:adminPage,showGate:gateView,get state(){return S}};
 init();
