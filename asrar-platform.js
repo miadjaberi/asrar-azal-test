@@ -115,9 +115,12 @@ document.addEventListener('click',async e=>{
   if(typeof b.onclick!=='function')throw new Error('تابع محاسبه تعریف نشده است.');b.onclick.call(b);
   const ok=outputs.some(el=>getComputedStyle(el).display!=='none'&&(el.innerText||el.textContent||'').trim());
   if(!ok){prev.forEach(x=>{x.el.style.display=x.display;x.el.hidden=x.hidden});toast('نتیجه‌ای تولید نشد؛ سکه‌ای کسر نشد.',true);return}
+  const finalState=outputs.map(el=>({el,display:el.style.display,hidden:el.hidden}));
+  outputs.forEach(el=>{el.style.display='none'});
   const spent=await client.rpc('asrar_spend_coins',{p_modal_key:key,p_request_id:uid()});if(spent.error)throw spent.error;
   if(!spent.data?.ok){outputs.forEach(el=>{el.style.display='none';el.hidden=true});toast('موجودی هنگام ثبت نهایی کافی نبود؛ کیف پول را شارژ کنید.',true);open('wallet');return}
-  toast(cost===0?'این محاسبه رایگان بود.':'هزینه '+money(spent.data.charged??cost)+' سکه ثبت شد.');
+  finalState.forEach(x=>{x.el.style.display=x.display;x.el.hidden=x.hidden});
+  toast(cost===0?'این محاسبه رایگان بود.':'هزینه '+money(spent.data.charged??cost)+' سکه ثبت شد؛ مانده: '+money(spent.data.balance??0)+' سکه.');
  }catch(x){outputs.forEach(el=>{el.style.display='none';el.hidden=true});toast('محاسبه یا ثبت هزینه انجام نشد: '+(x.message||'خطای نامشخص'),true)}
  finally{b.dataset.busy='0';b.disabled=false}
 },true);
