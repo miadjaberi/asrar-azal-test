@@ -124,7 +124,7 @@ document.addEventListener('click',async e=>{
  }catch(x){outputs.forEach(el=>{el.style.display='none';el.hidden=true});toast('محاسبه یا ثبت هزینه انجام نشد: '+(x.message||'خطای نامشخص'),true)}
  finally{b.dataset.busy='0';b.disabled=false}
 },true);
-const logoHost=$('#lw')||$('#lg');if(logoHost){let taps=[];logoHost.style.cursor='pointer';logoHost.setAttribute('role','button');logoHost.setAttribute('aria-label','ورود مدیریت');logoHost.title='برای ورود مدیریت پنج بار سریع ضربه بزنید';logoHost.onclick=e=>{e.preventDefault();e.stopPropagation();const n=Date.now();taps=taps.filter(x=>n-x<4000);taps.push(n);if(taps.length>=5){taps=[];if(S.admin)adminPage('dashboard');else gateView('admin')}}}
+const logoHost=$('#lw')||$('#lg');if(logoHost){let taps=[];logoHost.style.cursor='pointer';logoHost.setAttribute('role','button');logoHost.setAttribute('aria-label','ورود مدیریت');logoHost.title='برای ورود مدیریت پنج بار سریع ضربه بزنید';logoHost.onclick=e=>{e.preventDefault();e.stopPropagation();const n=Date.now();taps=taps.filter(x=>n-x<3000);taps.push(n);if(taps.length>=5){taps=[];if(S.admin)adminPage('dashboard');else gateView('admin')}}}
 const fab=$('#fab');if(fab)fab.onclick=()=>open('support');
 window.ASRARPlatform={open,openAdmin:adminPage,showGate:gateView,get state(){return S}};
 init();
