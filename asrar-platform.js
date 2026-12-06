@@ -105,7 +105,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.busy==='1')return;
  b.dataset.busy='1';b.disabled=true;
  const form=b.closest('.toolform');
- const outputs=[...form.querySelectorAll('.result-box,.resultBox,.calculation-box,[id*="Result"],[id*="result"],[class*="result"]')];
+ const outputs=[...form.querySelectorAll('.result-box,.resultBox,.calculation-box,[id*="Result"],[id*="result"]')];
  const previous=outputs.map(el=>({el,display:el.style.display,hidden:el.hidden,html:el.innerHTML}));
  try{
   outputs.forEach(el=>{el.style.display='none'});
