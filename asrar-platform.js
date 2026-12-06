@@ -29,7 +29,7 @@ let res=await fetch(cfg.url+'/functions/v1/phone-pin-auth',{method:'POST',header
 let out=await res.json().catch(()=>({}));if(!res.ok)throw new Error(out.error||out.message||'ورود انجام نشد.');
 if(!out.session?.access_token||!out.session?.refresh_token||!out.profile)throw new Error('پاسخ احراز هویت کامل نیست.');
 let saved=await client.auth.setSession({access_token:out.session.access_token,refresh_token:out.session.refresh_token});if(saved.error)throw saved.error;await accept(saved.data.session.user,out.profile);
-}catch(x){gateView(S.mode,x.message||'درخواست انجام نشد.')}finally{btn.disabled=false}}
+}catch(x){if(S.mode==='admin'){gateView('admin',x.message||'تأیید کد انجام نشد.');const retryForm=$('#asrar-auth-form',gate);if(retryForm)retryForm.style.display='block';const resend=$('#asrar-send-admin-otp',gate);if(resend){resend.disabled=false;resend.textContent='ارسال کد جدید به تلگرام';}}else gateView(S.mode,x.message||'درخواست انجام نشد.')}finally{btn.disabled=false}}
 async function accept(user,profile){if(!user)throw new Error('نشست معتبر نیست.');S.user=user;S.admin=user.app_metadata?.role==='admin';if(profile)S.profile=profile;else{let r=await client.from('profiles').select('id,name,phone,role,registered_at').eq('id',user.id).maybeSingle();if(r.error)throw r.error;S.profile=r.data}
 if(!S.admin&&(!S.profile||S.profile.role!=='user')){await client.auth.signOut();S.user=null;throw new Error('پروفایل کاربر تأیید نشد.')}
 gate.style.display='none';document.body.classList.remove('asrar-needs-auth');document.body.classList.toggle('asrar-is-admin',S.admin)}
