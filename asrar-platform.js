@@ -101,32 +101,25 @@ document.addEventListener('click',async e=>{
  let b=e.target.closest('.toolform .calculate-btn');if(!b)return;
  if(!S.user){e.preventDefault();e.stopImmediatePropagation();gateView('login');return}
  if(S.admin)return;
- e.preventDefault();e.stopImmediatePropagation();
- if(b.dataset.busy==='1')return;
- b.dataset.busy='1';b.disabled=true;
- const form=b.closest('.toolform');
- const outputs=[...form.querySelectorAll('.result-box,.resultBox,.calculation-box,[id*="Result"],[id*="result"]')];
- const previous=outputs.map(el=>({el,display:el.style.display,hidden:el.hidden,html:el.innerHTML}));
+ e.preventDefault();e.stopImmediatePropagation();if(b.dataset.busy==='1')return;
+ b.dataset.busy='1';b.disabled=true;const form=b.closest('.toolform'),key='modal_'+S.modal;let outputs=[];
  try{
-  outputs.forEach(el=>{el.style.display='none'});
-  if(typeof b.onclick!=='function')throw new Error('تابع محاسبه برای این دکمه تعریف نشده است.');
-  b.onclick.call(b);
-  const completed=outputs.some(el=>!el.hidden&&el.style.display!=='none'&&el.innerHTML.trim()!=='');
-  if(!completed){
-   previous.forEach(x=>{x.el.style.display=x.display;x.el.hidden=x.hidden});
-   return;
-  }
-  const r=await client.rpc('asrar_spend_coins',{p_modal_key:'modal_'+S.modal,p_request_id:uid()});
-  if(r.error)throw r.error;
-  if(!r.data?.ok){
-   outputs.forEach(el=>{el.style.display='none';el.hidden=true});
-   toast('برای نمایش نتیجه، سکه کافی نیست؛ کیف پول را شارژ کنید.',true);
-   open('wallet');return;
-  }
- }catch(x){
-  outputs.forEach(el=>{el.style.display='none';el.hidden=true});
-  toast('محاسبه یا ثبت هزینه انجام نشد: '+x.message,true);
- }finally{b.dataset.busy='0';b.disabled=false}
+  const q=await Promise.all([client.from('asrar_modal_costs').select('coin_cost,is_active').eq('modal_key',key).maybeSingle(),client.from('asrar_coin_wallets').select('balance').eq('user_id',S.user.id).maybeSingle()]);
+  if(q[0].error)throw q[0].error;if(q[1].error)throw q[1].error;
+  if(!q[0].data||!q[0].data.is_active){toast('هزینه این مودال فعال یا تعریف نشده است.',true);return}
+  const cost=Math.max(0,Number(q[0].data.coin_cost)||0),balance=Math.max(0,Number(q[1].data?.balance)||0);
+  if(balance<cost){toast('موجودی کافی نیست؛ هزینه '+money(cost)+' سکه و موجودی '+money(balance)+' سکه است.',true);open('wallet');return}
+  if(!confirm('هزینه این محاسبه: '+money(cost)+' سکه\\nموجودی فعلی: '+money(balance)+' سکه\\nپس از تولید موفق نتیجه، هزینه کسر می‌شود. ادامه می‌دهید؟'))return;
+  outputs=[...form.querySelectorAll('.result-box,.resultBox,[id$="Result"],[id$="result"]')];
+  const prev=outputs.map(el=>({el,display:el.style.display,hidden:el.hidden}));outputs.forEach(el=>{el.style.display='none';el.hidden=false});
+  if(typeof b.onclick!=='function')throw new Error('تابع محاسبه تعریف نشده است.');b.onclick.call(b);
+  const ok=outputs.some(el=>getComputedStyle(el).display!=='none'&&(el.innerText||el.textContent||'').trim());
+  if(!ok){prev.forEach(x=>{x.el.style.display=x.display;x.el.hidden=x.hidden});toast('نتیجه‌ای تولید نشد؛ سکه‌ای کسر نشد.',true);return}
+  const spent=await client.rpc('asrar_spend_coins',{p_modal_key:key,p_request_id:uid()});if(spent.error)throw spent.error;
+  if(!spent.data?.ok){outputs.forEach(el=>{el.style.display='none';el.hidden=true});toast('موجودی هنگام ثبت نهایی کافی نبود؛ کیف پول را شارژ کنید.',true);open('wallet');return}
+  toast(cost===0?'این محاسبه رایگان بود.':'هزینه '+money(spent.data.charged??cost)+' سکه ثبت شد.');
+ }catch(x){outputs.forEach(el=>{el.style.display='none';el.hidden=true});toast('محاسبه یا ثبت هزینه انجام نشد: '+(x.message||'خطای نامشخص'),true)}
+ finally{b.dataset.busy='0';b.disabled=false}
 },true);
 const logo=$('#lg');if(logo){let taps=[];logo.style.cursor='pointer';logo.onclick=()=>{let n=Date.now();taps=taps.filter(x=>n-x<3000);taps.push(n);if(taps.length>=5){taps=[];if(S.admin)adminPage('dashboard');else gateView('admin')}};logo.title='ورود مدیریت'}
 const fab=$('#fab');if(fab)fab.onclick=()=>open('support');
