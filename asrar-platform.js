@@ -108,7 +108,7 @@ document.addEventListener('click',async e=>{
  const outputs=[...form.querySelectorAll('.result-box,.resultBox,.calculation-box,[id*="Result"],[id*="result"],[class*="result"]')];
  const previous=outputs.map(el=>({el,display:el.style.display,hidden:el.hidden,html:el.innerHTML}));
  try{
-  outputs.forEach(el=>{el.style.display='none';el.hidden=true});
+  outputs.forEach(el=>{el.style.display='none'});
   if(typeof b.onclick!=='function')throw new Error('تابع محاسبه برای این دکمه تعریف نشده است.');
   b.onclick.call(b);
   const completed=outputs.some(el=>!el.hidden&&el.style.display!=='none'&&el.innerHTML.trim()!=='');
