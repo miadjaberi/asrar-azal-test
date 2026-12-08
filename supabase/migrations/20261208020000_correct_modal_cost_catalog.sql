@@ -21,6 +21,3 @@ update public.asrar_modal_costs set title = case modal_key
  when 'modal_19' then 'سن ازدواج'
  else title end
 where modal_key in ('modal_0','modal_1','modal_2','modal_3','modal_4','modal_5','modal_6','modal_7','modal_8','modal_9','modal_10','modal_11','modal_12','modal_13','modal_14','modal_15','modal_16','modal_17','modal_18','modal_19');
-
-delete from public.asrar_modal_costs
-where modal_key in ('modal_20','modal_21','modal_22','modal_23','modal_24');
