@@ -119,7 +119,10 @@ body+=(r.data||[]).map(p=>'<div class="asrar-row"><div><b>'+esc(p.title)+'</b><s
 }
 else if(tab==='requests'){
 const r=fail(await client.from('asrar_coin_purchase_requests').select('*').order('created_at',{ascending:false}).limit(150),'دریافت درخواست‌های سکه');
-body=(r.data||[]).map(x=>'<article class="asrar-card"><div><b>'+esc(x.package_title)+'</b><p>'+moneyText(x.coins+x.bonus_coins)+' سکه · '+moneyText(x.amount)+' تومان</p><small>کاربر: '+esc(x.user_id)+' · '+new Date(x.created_at).toLocaleString('fa-IR')+'</small>'+(x.payment_reference?'<p>شناسه پرداخت: '+esc(x.payment_reference)+'</p>':'')+(x.admin_note?'<p>یادداشت: '+esc(x.admin_note)+'</p>':'')+'</div><div class="asrar-card-side">'+(x.receipt_path?'<button data-receipt="'+esc(x.receipt_path)+'">مشاهده رسید</button>':'<small>رسید ثبت نشده</small>')+(x.status==='pending'?'<button data-review="'+x.id+'" data-decision="approved" '+(!x.receipt_path?'disabled':'')+'>تأیید و واریز سکه</button><button data-review="'+x.id+'" data-decision="rejected">رد درخواست</button>':'<span>'+esc(x.status)+'</span>')+'</div></article>').join('')||'<p class="asrar-muted">درخواستی ثبت نشده است.</p>';
+const ids=[...new Set((r.data||[]).map(x=>x.user_id))];
+const people=ids.length?fail(await client.from('profiles').select('id,name,phone').in('id',ids),'دریافت مشخصات خریداران'):{data:[]};
+const byId=new Map((people.data||[]).map(x=>[x.id,x]));
+body=(r.data||[]).map(x=>{const p=byId.get(x.user_id)||{};return '<article class="asrar-card"><div><b>'+esc(x.package_title)+'</b><p>'+moneyText(x.coins+x.bonus_coins)+' سکه · '+moneyText(x.amount)+' تومان</p><small>کاربر: '+esc(p.name||'کاربر')+' · '+esc(p.phone||'')+' · '+new Date(x.created_at).toLocaleString('fa-IR')+'</small>'+(x.payment_reference?'<p>شناسه پرداخت: '+esc(x.payment_reference)+'</p>':'')+(x.admin_note?'<p>یادداشت: '+esc(x.admin_note)+'</p>':'')+'</div><div class="asrar-card-side">'+(x.receipt_path?'<button data-receipt="'+esc(x.receipt_path)+'">مشاهده رسید</button>':'<small>رسید ثبت نشده</small>')+(x.status==='pending'?'<button data-review="'+x.id+'" data-decision="approved" '+(!x.receipt_path?'disabled':'')+'>تأیید و واریز سکه</button><button data-review="'+x.id+'" data-decision="rejected">رد درخواست</button>':'<span>'+esc(x.status)+'</span>')+'</div></article>'}).join('')||'<p class="asrar-muted">درخواستی ثبت نشده است.</p>';
 }
 else if(tab==='discounts'){
 const r=fail(await client.from('asrar_discount_codes').select('*').order('created_at',{ascending:false}),'دریافت کدهای تخفیف');
@@ -128,13 +131,16 @@ body+=(r.data||[]).map(x=>'<div class="asrar-row"><div><b>'+esc(x.code)+'</b><sm
 }
 else if(tab==='costs'){
 const r=fail(await client.from('asrar_modal_costs').select('*').order('modal_key'),'دریافت تعرفه مودال‌ها');
-const count=Math.max(25,Array.isArray(C.modals)?C.modals.length:25);
-const rows=Array.from({length:count},(_,i)=>{const key='modal_'+i,x=(r.data||[]).find(z=>z.modal_key===key),title=(r.data||[]).find(z=>z.modal_key===key)?.title||(()=>{try{return C.modals[i]?.t||('مودال '+(i+1))}catch(e){return 'مودال '+(i+1)}})();return {key,title,cost:x?.coin_cost??0,active:x?.is_active??true,missing:!x}});
+const count=Array.isArray(C.modals)?C.modals.length:(r.data||[]).length;
+const rows=Array.from({length:count},(_,i)=>{const key='modal_'+i,x=(r.data||[]).find(z=>z.modal_key===key),title=C.modals?.[i]?.t||x?.title||('مودال '+(i+1));return {key,title,cost:x?.coin_cost??0,active:x?.is_active??false,missing:!x}});
 body='<p class="asrar-muted">هزینه هر بار محاسبه برای هر مودال جداگانه تنظیم می‌شود. صفر یعنی رایگان؛ ردیف فاقد تعرفه تا زمان تعریف و فعال‌سازی قابل استفاده نیست.</p><div class="asrar-cost-list">'+rows.map(x=>'<label><span>'+esc(x.title)+(x.missing?' · تعریف‌نشده':'')+'</span><input type="number" min="0" step="1" data-cost="'+x.key+'" value="'+x.cost+'"><input type="checkbox" data-cost-active="'+x.key+'" '+(x.active?'checked':'')+'>فعال</label>').join('')+'</div><button class="asrar-primary" data-save-costs>ذخیره تعرفه‌ها</button>';
 }
 else if(tab==='ledger'){
 const r=fail(await client.from('asrar_coin_ledger').select('*').order('created_at',{ascending:false}).limit(150),'دریافت گردش سکه');
-body=(r.data||[]).map(x=>'<div class="asrar-row"><div><b>'+esc(x.description||x.entry_type)+'</b><small>کاربر: '+esc(x.user_id)+' · '+new Date(x.created_at).toLocaleString('fa-IR')+'</small></div><div class="asrar-card-side"><b>'+(Number(x.amount)>0?'+':'')+moneyText(x.amount)+' سکه</b><small>مانده پس از تراکنش: '+moneyText(x.balance_after)+'</small></div></div>').join('')||'<p class="asrar-muted">تراکنشی ثبت نشده است.</p>';
+const ids=[...new Set((r.data||[]).map(x=>x.user_id))];
+const people=ids.length?fail(await client.from('profiles').select('id,name,phone').in('id',ids),'دریافت مشخصات کاربران'):{data:[]};
+const byId=new Map((people.data||[]).map(x=>[x.id,x]));
+body=(r.data||[]).map(x=>{const p=byId.get(x.user_id)||{};return '<div class="asrar-row"><div><b>'+esc(x.description||x.entry_type)+'</b><small>کاربر: '+esc(p.name||'کاربر')+' · '+esc(p.phone||'')+' · '+new Date(x.created_at).toLocaleString('fa-IR')+'</small></div><div class="asrar-card-side"><b>'+(Number(x.amount)>0?'+':'')+moneyText(x.amount)+' سکه</b><small>مانده پس از تراکنش: '+moneyText(x.balance_after)+'</small></div></div>'}).join('')||'<p class="asrar-muted">تراکنشی ثبت نشده است.</p>';
 }
 else if(tab==='users'){
 body='<form id="asrar-user-search" class="asrar-form"><h3>جست‌وجوی کاربر</h3><label>شماره تلفن کاربر<input name="phone" inputmode="numeric" required placeholder="09…"></label><button class="asrar-primary">جستجو</button></form><div id="asrar-user-result"></div>';
@@ -159,7 +165,7 @@ else if(tab==='payments'){
 const r=fail(await client.from('asrar_payment_settings').select('*').eq('id',true).maybeSingle(),'دریافت تنظیمات پرداخت'),x=r.data||{};
 body='<form id="asrar-payment-form" class="asrar-form"><label>عنوان پرداخت<input name="payment_title" value="'+esc(x.payment_title||'پرداخت کارت به کارت')+'"></label><label>صاحب حساب<input name="account_holder" value="'+esc(x.account_holder||'')+'"></label><label>شماره کارت<input name="card_number" inputmode="numeric" value="'+esc(x.card_number||'')+'"></label><label>شبا<input name="iban" value="'+esc(x.iban||'')+'"></label><label>راهنمای پرداخت<textarea name="instructions">'+esc(x.instructions||'')+'</textarea></label><label>تلفن پشتیبانی<input name="support_phone" value="'+esc(x.support_phone||'')+'"></label><button class="asrar-primary">ذخیره تنظیمات پرداخت</button></form>';
 }
-else if(tab==='content')body='<p class="asrar-muted">مدیریت محتوای نمایشی، متن‌ها و تصاویر از پنل محتوای سایت انجام می‌شود.</p><button class="asrar-primary" data-legacy-content>باز کردن پنل محتوا</button>';
+else if(tab==='content')body='<p class="asrar-muted">مدیریت محتوای اصلی سایت شامل بنرها، کتاب‌ها و محصولات نمایشی، اذکار روز، متن‌های خوش‌آمدگویی و اعلان‌ها در ویرایشگر محتوای سایت انجام می‌شود. تغییرات پس از ذخیره در جدول site_content منتشر می‌شوند.</p><div class="asrar-card"><b>ویرایشگر محتوای سایت</b><p>این بخش به محتوای زنده متصل است و فقط برای مدیر قابل ذخیره است.</p><button class="asrar-primary" data-legacy-content>باز کردن ویرایشگر محتوا</button></div>';
 else throw new Error('بخش مدیریت شناخته نشد.');
 frame('کنترل پنل مدیریت','<nav class="asrar-admin-tabs">'+tabs.map(x=>'<button type="button" class="'+(tab===x[0]?'active':'')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>').join('')+'</nav><section class="asrar-admin-body">'+body+'</section>');
 }catch(err){
