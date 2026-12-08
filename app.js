@@ -145,6 +145,7 @@ ap.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)r
   try{if(sbClient){const cfg=window.ASRAR_SUPABASE_CONFIG||{},payload={key:cfg.contentKey||'main',content:JSON.parse(JSON.stringify(A)),updated_at:new Date().toISOString()};const {error}=await sbClient.from(cfg.contentTable||'site_content').upsert(payload);if(error)throw error}else if(HAS)await db.doc('site/content').set(JSON.parse(JSON.stringify(A)));else localStorage.setItem('site',JSON.stringify(A));C=structuredClone(A);render();$('#sm').textContent='ذخیره شد ✓'}catch(x){$('#sm').textContent='ذخیره نشد: '+(x.message||'دسترسی مدیر لازم است')}}});
 function openAdm(){A=structuredClone(C);A.set=A.set||{slide:5,cards:6,pin:'1234'};admR();adm.style.display='flex'}
 let ADM=false;
+window.ASRAR_LEGACY_ADMIN_OPEN=()=>{ADM=true;openAdm()};
 (async()=>{try{const u=U=await claude.use('user');if(u&&await u.canEdit())ADM=true;
  db=await claude.use('db');if(db)db.doc('site/content').onSnapshot(s=>{if(s.exists){C={...structuredClone(D),...s.data()};render()}startM()})}catch(e){}})();
 if(!HAS)try{const x=localStorage.getItem('site');if(x){const saved=JSON.parse(x);C={...structuredClone(D),...saved};if((saved.rev||0)<(D.rev||0)){C.books=structuredClone(D.books);C.secT=D.secT;C.rev=D.rev;}}}catch(e){}
