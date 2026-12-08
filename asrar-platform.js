@@ -19,7 +19,7 @@ function gateView(mode,msg){S.mode=mode;gate.style.display='flex';let admin=mode
 const mark=$('.asrar-auth-mark',gate);if(mark){mark.style.cursor='pointer';mark.title='برای ورود مدیریت پنج بار سریع ضربه بزنید'}const send=$('#asrar-send-admin-otp',gate);if(send)send.onclick=adminRequestOtp;
 const form=$('#asrar-auth-form',gate);if(form)form.addEventListener('submit',authSubmit);gate.querySelectorAll('[data-gate]').forEach(b=>b.onclick=()=>gateView(b.dataset.gate));
 }
-async function authFetch(url,body,timeoutMs=20000){
+async function authFetch(url,body,timeoutMs=30000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
  try{return await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.anonKey},body:JSON.stringify(body),signal:controller.signal})}
  catch(e){if(e&&e.name==='AbortError')throw new Error('پاسخ سرور در مهلت مقرر نرسید؛ اتصال را بررسی و دوباره تلاش کنید.');throw e}
@@ -29,7 +29,7 @@ async function adminRequestOtp(){
  const b=$('#asrar-send-admin-otp',gate);if(!b||b.disabled)return;
  b.disabled=true;b.textContent='در حال ارسال کد…';S.adminChallengeId=null;
  try{
-  const res=await authFetch(cfg.url+'/functions/v1/admin-telegram-otp',{action:'request'},18000);
+  const res=await authFetch(cfg.url+'/functions/v1/admin-telegram-otp',{action:'request'},30000);
   const out=await res.json().catch(()=>({}));
   if(!res.ok||!out.ok)throw new Error(out.message||'ارسال کد انجام نشد.');
   if(!out.challengeId)throw new Error('شناسه درخواست ورود از سرور دریافت نشد.');
@@ -40,7 +40,7 @@ async function adminRequestOtp(){
  }catch(e){gateView('admin',e.message||'ارسال کد ناموفق بود.')}
 }
 async function authSubmit(e){e.preventDefault();if(!client)return gateView('login','اتصال امن به سرور برقرار نیست.');let f=e.currentTarget,d=new FormData(f),btn=f.querySelector('button');btn.disabled=true;btn.textContent='در حال بررسی…';try{
-if(S.mode==='admin'){if(!S.adminChallengeId)throw new Error('ابتدا کد ورود را از تلگرام دریافت کنید.');let res=await authFetch(cfg.url+'/functions/v1/admin-telegram-otp',{action:'verify',challengeId:S.adminChallengeId,code:digits(d.get('code'))},20000);let out=await res.json().catch(()=>({}));if(!res.ok||!out.ok)throw new Error(out.message||'تأیید کد انجام نشد.');if(!out.access_token||!out.refresh_token)throw new Error('پاسخ ورود کامل نیست.');let saved=await client.auth.setSession({access_token:out.access_token,refresh_token:out.refresh_token});if(saved.error)throw saved.error;await accept(saved.data.session.user);adminPage('dashboard');return;}
+if(S.mode==='admin'){if(!S.adminChallengeId)throw new Error('ابتدا کد ورود را از تلگرام دریافت کنید.');let res=await authFetch(cfg.url+'/functions/v1/admin-telegram-otp',{action:'verify',challengeId:S.adminChallengeId,code:digits(d.get('code'))},30000);let out=await res.json().catch(()=>({}));if(!res.ok||!out.ok)throw new Error(out.message||'تأیید کد انجام نشد.');if(!out.access_token||!out.refresh_token)throw new Error('پاسخ ورود کامل نیست.');let saved=await client.auth.setSession({access_token:out.access_token,refresh_token:out.refresh_token});if(saved.error)throw saved.error;await accept(saved.data.session.user);adminPage('dashboard');return;}
 let phone=digits(d.get('phone')).replace(/\s/g,'').trim(),pin=digits(d.get('pin')).trim(),action=S.mode==='register'?'register':'login',name=String(d.get('name')||'').trim();
 if(!/^09\d{9}$/.test(phone))throw new Error('شماره تلفن باید ۱۱ رقم و با 09 شروع شود.');
 if(!/^\d{8,12}$/.test(pin))throw new Error('PIN باید ۸ تا ۱۲ رقم باشد.');
