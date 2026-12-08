@@ -914,3 +914,25 @@ window.ASRAR_MODAL_HTML['24']="<div class=\"v8-talisman-tabs\">\n        <button
   window.calculateVefq=function(){window.generateTalismanPart1()};
   window.copyV8TalismanText=function(){navigator.clipboard?.writeText(window._v8TalismanText||'').then(()=>showNotification('متن توکیل کپی شد')).catch(()=>showNotification('کپی خودکار در دسترس نیست','error'))};
 })();
+
+// Standalone paid operation: show the user's request without running the extractor calculation.
+window.displayMokelRequest = function () {
+  const input = document.getElementById('mokelRequest');
+  const output = document.getElementById('mokelRequestResult');
+  if (!input || !output) {
+    showNotification('بخش نمایش درخواست در دسترس نیست.', 'error');
+    return false;
+  }
+  const request = String(input.value || '').trim();
+  if (!request) {
+    output.textContent = '';
+    output.style.display = 'none';
+    output.hidden = true;
+    showNotification('لطفاً خواسته یا درخواست خود را وارد کنید.', 'error');
+    return false;
+  }
+  output.textContent = 'درخواست شما: ' + request;
+  output.hidden = false;
+  output.style.display = 'block';
+  return true;
+};
