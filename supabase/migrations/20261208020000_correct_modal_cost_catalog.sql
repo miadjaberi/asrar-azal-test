@@ -1,25 +1,30 @@
-update public.asrar_modal_costs set title = case modal_key
+update public.asrar_modal_costs set
+ title = case modal_key
  when 'modal_0' then 'سبب القادم'
- when 'modal_1' then 'محبت زن به مرد'
- when 'modal_2' then 'راستگو و شفای بیمار'
- when 'modal_3' then 'دوست، دشمنی، تجاری'
- when 'modal_4' then 'علت بیماری ۱۲تایی'
- when 'modal_5' then 'علت بیماری'
- when 'modal_6' then 'آمدن غایب'
- when 'modal_7' then 'بخت و اقبال'
- when 'modal_8' then 'ستاره طالع'
- when 'modal_9' then 'عاقبت ازدواج'
- when 'modal_10' then 'ماشین حساب و ابجد'
- when 'modal_11' then 'دلیل الحیران'
- when 'modal_12' then 'رمل امام علی (۴۶ سؤال)'
- when 'modal_13' then 'همزاد قرین (۲۸ نتیجه)'
- when 'modal_14' then 'مکاشفه موکلین (۱۶ خانه)'
- when 'modal_15' then 'ستاره چینی'
- when 'modal_16' then 'استخراج موکل'
- when 'modal_17' then 'اسماء الحسنی'
- when 'modal_18' then 'طلسمساز وفق (بخش ۱ و ۲)'
- when 'modal_19' then 'سن ازدواج'
- else title end
-where modal_key in ('modal_0','modal_1','modal_2','modal_3','modal_4','modal_5','modal_6','modal_7','modal_8','modal_9','modal_10','modal_11','modal_12','modal_13','modal_14','modal_15','modal_16','modal_17','modal_18','modal_19');
-
-update public.asrar_modal_costs set is_active=false where modal_key in ('modal_20','modal_21','modal_22','modal_23','modal_24');
+ when 'modal_1' then 'ازدواج یا جدایی'
+ when 'modal_2' then 'عاقبت ازدواج'
+ when 'modal_3' then 'سن ازدواج'
+ when 'modal_4' then 'طالع‌بینی چینی ازدواج'
+ when 'modal_5' then 'محبت زن به مرد'
+ when 'modal_6' then 'صحت کلام'
+ when 'modal_7' then 'علت بیماری'
+ when 'modal_8' then 'علت بیماری ۱۲تایی'
+ when 'modal_9' then 'شفای بیمار'
+ when 'modal_10' then 'شراکت تجاری'
+ when 'modal_11' then 'دوست یا دشمن'
+ when 'modal_12' then 'آمدن غایب'
+ when 'modal_13' then 'بخت و اقبال'
+ when 'modal_14' then 'ستاره طالع'
+ when 'modal_15' then 'محاسبه ابجد'
+ when 'modal_16' then 'ماشین حساب ساده'
+ when 'modal_17' then 'ماشین حساب پیشرفته'
+ when 'modal_18' then 'دلیل الحیران'
+ when 'modal_19' then 'رمل امام علی (۴۶ سؤال)'
+ when 'modal_20' then 'همزاد قرین (۲۸ نتیجه)'
+ when 'modal_21' then 'مکاشفه موکلین (۱۶ خانه)'
+ when 'modal_22' then 'استخراج موکل'
+ when 'modal_23' then 'اسماء الحسنی'
+ when 'modal_24' then 'طلسمساز وفق (بخش ۱ و ۲)'
+ else title end,
+ is_active=true
+where modal_key in ('modal_0','modal_1','modal_2','modal_3','modal_4','modal_5','modal_6','modal_7','modal_8','modal_9','modal_10','modal_11','modal_12','modal_13','modal_14','modal_15','modal_16','modal_17','modal_18','modal_19','modal_20','modal_21','modal_22','modal_23','modal_24');
