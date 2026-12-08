@@ -145,8 +145,11 @@ client.from('asrar_support_threads').select('*').order('updated_at',{ascending:f
 client.from('asrar_notifications').select('thread_id',{count:'exact',head:true}).eq('recipient_role','admin').is('read_at',null)
 ]);
 fail(r,'دریافت گفت‌وگوها');fail(n,'دریافت اعلان‌های پشتیبانی');
+const ids=[...new Set((r.data||[]).map(t=>t.user_id))];
+const people=ids.length?fail(await client.from('profiles').select('id,name,phone').in('id',ids),'دریافت مشخصات کاربران'):{data:[]};
+const peopleById=new Map((people.data||[]).map(x=>[x.id,x]));
 body='<div class="asrar-row"><b>درخواست‌های کاربران</b><span class="asrar-status">'+(n.count||0)+' پیام خوانده‌نشده</span><button data-admin-tab="notifications">مشاهده اعلان‌ها</button></div>';
-body+=(r.data||[]).map(t=>'<div class="asrar-row"><div><b>'+esc(t.subject)+'</b><small>'+esc(t.user_id)+' · '+esc(t.status)+' · '+new Date(t.updated_at).toLocaleString('fa-IR')+'</small></div><button data-thread="'+t.id+'">باز کردن گفت‌وگو</button></div>').join('')||'<p class="asrar-muted">گفت‌وگویی ثبت نشده است.</p>';
+body+=(r.data||[]).map(t=>{const p=peopleById.get(t.user_id)||{};return '<div class="asrar-row"><div><b>'+esc(t.subject)+'</b><small>'+esc(p.name||'کاربر')+' · '+esc(p.phone||'')+' · '+esc(t.status)+' · '+new Date(t.updated_at).toLocaleString('fa-IR')+'</small></div><button data-thread="'+t.id+'">باز کردن گفت‌وگو</button></div>'}).join('')||'<p class="asrar-muted">گفت‌وگویی ثبت نشده است.</p>';
 }
 else if(tab==='notifications'){
 const r=fail(await client.from('asrar_notifications').select('*').eq('recipient_role','admin').order('created_at',{ascending:false}).limit(150),'دریافت اعلان‌ها');
@@ -168,10 +171,14 @@ async function adminThread(id){
 const mark=await client.from('asrar_notifications').update({read_at:new Date().toISOString()}).eq('thread_id',id).eq('recipient_role','admin').is('read_at',null);if(mark.error)toast('گفت‌وگو باز شد اما وضعیت اعلان به‌روز نشد.',true);
 const t=await client.from('asrar_support_threads').select('*').eq('id',id).maybeSingle();
 if(t.error||!t.data){toast('گفت‌وگو پیدا نشد: '+(t.error?.message||''),true);return adminPage('support')}
-const r=await client.from('asrar_support_messages').select('*').eq('thread_id',id).order('created_at');
+const [r,p]=await Promise.all([
+client.from('asrar_support_messages').select('*').eq('thread_id',id).order('created_at'),
+client.from('profiles').select('name,phone').eq('id',t.data.user_id).maybeSingle()
+]);
 if(r.error){toast('دریافت پیام‌ها ناموفق بود: '+r.error.message,true);return adminPage('support')}
 const h=(r.data||[]).map(x=>'<div class="asrar-chat '+(x.is_admin?'admin':'')+'"><p>'+esc(x.body)+'</p><small>'+(x.is_admin?'مدیریت':'کاربر')+' · '+new Date(x.created_at).toLocaleString('fa-IR')+'</small></div>').join('')||'<p class="asrar-muted">هنوز پیامی در این گفت‌وگو نیست.</p>';
-frame('گفت‌وگوی پشتیبانی','<div class="asrar-row"><b>'+esc(t.data.subject)+'</b><span>'+esc(t.data.status)+'</span></div>'+h+'<form id="asrar-admin-reply" class="asrar-form"><label>پاسخ مدیریت<textarea name="body" maxlength="5000" required></textarea></label><button class="asrar-primary">ارسال پاسخ</button></form><button class="asrar-secondary" data-close-thread="'+id+'">بستن گفت‌وگو</button>');
+const statusAction=t.data.status==='closed'?'<button class="asrar-secondary" data-reopen-thread="'+id+'">بازگشایی درخواست</button>':'<button class="asrar-secondary" data-close-thread="'+id+'">بستن گفت‌وگو</button>';
+frame('گفت‌وگوی پشتیبانی','<div class="asrar-row"><div><b>'+esc(t.data.subject)+'</b><small>'+esc(p.data?.name||'کاربر')+' · '+esc(p.data?.phone||'')+'</small></div><span class="asrar-status">'+esc(t.data.status)+'</span></div>'+h+(t.data.status==='closed'?'<p class="asrar-muted">این درخواست بسته شده است.</p>':'<form id="asrar-admin-reply" class="asrar-form"><label>پاسخ مدیریت<textarea name="body" maxlength="5000" required></textarea></label><button class="asrar-primary">ارسال پاسخ</button></form>')+statusAction);
 $('#asrar-admin-reply').onsubmit=async e=>{e.preventDefault();const body=e.currentTarget.body.value.trim();if(!body)return;const z=await client.from('asrar_support_messages').insert({thread_id:id,sender_id:S.user.id,is_admin:true,body});if(z.error){toast('ارسال پاسخ ناموفق بود: '+z.error.message,true);return}const upd=await client.from('asrar_support_threads').update({status:'answered',last_message_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',id);if(upd.error){toast('پیام ارسال شد اما وضعیت گفت‌وگو به‌روز نشد: '+upd.error.message,true);return}toast('پاسخ ارسال شد.');adminThread(id)}
 }
 layer.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;
@@ -192,7 +199,8 @@ if(b.dataset.orderReceipt){let input=document.createElement('input');input.type=
 if(b.dataset.thread){adminThread(b.dataset.thread);return}
 if(b.dataset.userThread){support(b.dataset.userThread);return}
 if(b.dataset.notificationThread){if(b.dataset.notificationId){let nr=await client.from('asrar_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.notificationId);if(nr.error)toast('وضعیت اعلان به‌روز نشد.',true)}if(S.admin)adminThread(b.dataset.notificationThread);else support(b.dataset.notificationThread);return}
-if(b.dataset.closeThread){let r=await client.from('asrar_support_threads').update({status:'closed'}).eq('id',b.dataset.closeThread);if(r.error)toast(r.error.message,true);else adminPage('support');return}
+if(b.dataset.closeThread){let r=await client.from('asrar_support_threads').update({status:'closed',updated_at:new Date().toISOString()}).eq('id',b.dataset.closeThread);if(r.error)toast(r.error.message,true);else adminPage('support');return}
+if(b.dataset.reopenThread){let r=await client.from('asrar_support_threads').update({status:'open',updated_at:new Date().toISOString()}).eq('id',b.dataset.reopenThread);if(r.error)toast(r.error.message,true);else adminThread(b.dataset.reopenThread);return}
 if(b.hasAttribute('data-save-costs')){let vals=[...layer.querySelectorAll('[data-cost]')],act=[...layer.querySelectorAll('[data-cost-active]')],rows=vals.map(x=>({modal_key:x.dataset.cost,title:(()=>{try{return C.modals[Number(x.dataset.cost.split('_')[1])]?.t||x.dataset.cost}catch(e){return x.dataset.cost}})(),coin_cost:Math.max(0,Number(x.value)||0),is_active:act.find(a=>a.dataset.costActive===x.dataset.cost)?.checked??true,updated_by:S.user.id}));let r=await client.from('asrar_modal_costs').upsert(rows,{onConflict:'modal_key'});if(r.error)toast(r.error.message,true);else{toast('هزینه‌ها ذخیره شد.');adminPage('costs')}return}
 if(b.hasAttribute('data-legacy-content')){layer.style.display='none';if(typeof window.ASRAR_LEGACY_ADMIN_OPEN==='function')window.ASRAR_LEGACY_ADMIN_OPEN();return}
 });
