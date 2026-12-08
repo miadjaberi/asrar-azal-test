@@ -91,17 +91,18 @@ frame('کنترل پنل مدیریت','<p class="asrar-muted">در حال با�
 try{
 let body='';
 if(tab==='dashboard'){
-const [u,o,r,m,p,w]=await Promise.all([
+const [u,o,r,m,p,w,n]=await Promise.all([
 client.from('profiles').select('id',{count:'exact',head:true}),
 client.from('asrar_orders').select('id',{count:'exact',head:true}),
 client.from('asrar_coin_purchase_requests').select('id',{count:'exact',head:true}).eq('status','pending'),
 client.from('asrar_support_threads').select('id',{count:'exact',head:true}).neq('status','closed'),
 client.from('asrar_products').select('id',{count:'exact',head:true}).eq('is_active',true),
-client.from('asrar_coin_wallets').select('balance')
+client.from('asrar_coin_wallets').select('balance'),
+client.from('asrar_notifications').select('id',{count:'exact',head:true}).eq('recipient_role','admin').is('read_at',null)
 ]);
-[u,o,r,m,p,w].forEach((x,i)=>fail(x,['کاربران','سفارش‌ها','درخواست‌های سکه','گفت‌وگوها','محصولات','کیف پول‌ها'][i]));
+[u,o,r,m,p,w,n].forEach((x,i)=>fail(x,['کاربران','سفارش‌ها','درخواست‌های سکه','گفت‌وگوها','محصولات','کیف پول‌ها','اعلان‌ها'][i]));
 const totalCoins=(w.data||[]).reduce((n,x)=>n+Number(x.balance||0),0);
-body='<div class="asrar-admin-stats"><div><b>'+(u.count||0)+'</b><small>کاربران</small></div><div><b>'+(o.count||0)+'</b><small>سفارش‌ها</small></div><div><b>'+(r.count||0)+'</b><small>درخواست سکه در انتظار</small></div><div><b>'+(m.count||0)+'</b><small>گفت‌وگوهای باز</small></div><div><b>'+(p.count||0)+'</b><small>محصول فعال</small></div><div><b>'+moneyText(totalCoins)+'</b><small>مجموع سکه کاربران</small></div></div><p class="asrar-muted">آمار از داده‌های زنده پایگاه داده خوانده شده است.</p>';
+body='<div class="asrar-admin-stats"><div><b>'+(u.count||0)+'</b><small>کاربران</small></div><div><b>'+(o.count||0)+'</b><small>سفارش‌ها</small></div><div><b>'+(r.count||0)+'</b><small>درخواست سکه در انتظار</small></div><div><b>'+(m.count||0)+'</b><small>گفت‌وگوهای باز</small></div><div><b>'+(p.count||0)+'</b><small>محصول فعال</small></div><div><b>'+moneyText(totalCoins)+'</b><small>مجموع سکه کاربران</small></div><div><b>'+(n.count||0)+'</b><small>اعلان خوانده‌نشده</small></div></div><div class="asrar-row"><b>دسترسی سریع</b><button data-admin-tab="requests">درخواست‌های سکه</button><button data-admin-tab="support">پیام‌های کاربران</button><button data-admin-tab="orders">سفارش‌ها</button></div><p class="asrar-muted">آمار از داده‌های زنده پایگاه داده خوانده شده است.</p>';
 }
 else if(tab==='products'){
 const r=fail(await client.from('asrar_products').select('*').order('sort_order').order('created_at',{ascending:false}),'دریافت محصولات');
@@ -143,7 +144,9 @@ const byId=new Map((people.data||[]).map(x=>[x.id,x]));
 body=(r.data||[]).map(x=>{const p=byId.get(x.user_id)||{};return '<div class="asrar-row"><div><b>'+esc(x.description||x.entry_type)+'</b><small>کاربر: '+esc(p.name||'کاربر')+' · '+esc(p.phone||'')+' · '+new Date(x.created_at).toLocaleString('fa-IR')+'</small></div><div class="asrar-card-side"><b>'+(Number(x.amount)>0?'+':'')+moneyText(x.amount)+' سکه</b><small>مانده پس از تراکنش: '+moneyText(x.balance_after)+'</small></div></div>'}).join('')||'<p class="asrar-muted">تراکنشی ثبت نشده است.</p>';
 }
 else if(tab==='users'){
-body='<form id="asrar-user-search" class="asrar-form"><h3>جست‌وجوی کاربر</h3><label>شماره تلفن کاربر<input name="phone" inputmode="numeric" required placeholder="09…"></label><button class="asrar-primary">جستجو</button></form><div id="asrar-user-result"></div>';
+const r=fail(await client.from('profiles').select('id,name,phone,role,registered_at,last_login_at').order('registered_at',{ascending:false}).limit(50),'دریافت فهرست کاربران');
+body='<form id="asrar-user-search" class="asrar-form"><h3>جست‌وجوی کاربر</h3><label>شماره تلفن کاربر<input name="phone" inputmode="numeric" required placeholder="09…"></label><button class="asrar-primary">جستجو</button></form><div id="asrar-user-result"></div><h3>آخرین کاربران ثبت‌نام‌شده</h3>';
+body+=(r.data||[]).map(u=>'<div class="asrar-row"><div><b>'+esc(u.name)+'</b><small>'+esc(u.phone)+' · '+esc(u.role)+' · ثبت‌نام '+new Date(u.registered_at).toLocaleDateString('fa-IR')+'</small></div><button data-user-phone="'+esc(u.phone)+'">مدیریت حساب</button></div>').join('')||'<p class="asrar-muted">کاربری ثبت نشده است.</p>';
 }
 else if(tab==='support'){
 const [r,n]=await Promise.all([
@@ -205,6 +208,7 @@ if(b.dataset.productImage){let input=document.createElement('input');input.type=
 if(b.dataset.toggleProduct){let r=await client.from('asrar_products').update({is_active:b.dataset.active!=='true'}).eq('id',b.dataset.toggleProduct);if(r.error)toast(r.error.message,true);else adminPage('products');return}
 if(b.dataset.editProduct){let q=await client.from('asrar_products').select('title,description,price,sale_price,stock,sort_order').eq('id',b.dataset.editProduct).maybeSingle();if(q.error||!q.data)return toast('دریافت اطلاعات محصول ناموفق بود.',true);let p=q.data,title=prompt('نام محصول',p.title);if(title===null)return;let price=prompt('قیمت اصلی به تومان',p.price);if(price===null)return;let sale=prompt('قیمت با تخفیف (خالی = بدون تخفیف)',p.sale_price??'');if(sale===null)return;let stock=prompt('موجودی',p.stock);if(stock===null)return;let desc=prompt('توضیحات محصول',p.description||'');if(desc===null)return;let sort=prompt('ترتیب نمایش',p.sort_order);if(sort===null)return;price=Number(digits(price));sale=sale.trim()===''?null:Number(digits(sale));stock=Number(digits(stock));sort=Number(digits(sort));if(!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0||(sale!==null&&(!Number.isFinite(sale)||sale<0||sale>price))||!Number.isFinite(sort))return toast('مقادیر محصول معتبر نیست.',true);let r=await client.from('asrar_products').update({title:title.trim(),description:desc,price,sale_price:sale,stock,sort_order:sort,updated_at:new Date().toISOString()}).eq('id',b.dataset.editProduct);if(r.error)toast('ویرایش محصول ناموفق بود: '+r.error.message,true);else{toast('محصول به‌روزرسانی شد.');adminPage('products')}return}
 if(b.dataset.orderReceipt){let input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp,application/pdf';input.onchange=async()=>{let file=input.files[0];if(!file)return;if(file.size>5242880)return toast('حجم رسید بیش از ۵ مگابایت است.',true);let ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'');let path=S.user.id+'/'+b.dataset.orderReceipt+'/'+Date.now()+'.'+ext;let up=await client.storage.from('asrar-receipts').upload(path,file,{upsert:false,contentType:file.type});if(up.error)return toast('بارگذاری رسید ناموفق بود: '+up.error.message,true);let saved=await client.from('asrar_orders').update({receipt_url:up.data.path}).eq('id',b.dataset.orderReceipt).eq('user_id',S.user.id);if(saved.error)toast('ثبت رسید ناموفق بود: '+saved.error.message,true);else{toast('رسید پرداخت ارسال شد.');orders()}};input.click();return}if(b.dataset.receipt){let r=await client.storage.from('asrar-receipts').createSignedUrl(b.dataset.receipt,300);if(r.error)toast('نمایش رسید ممکن نیست.',true);else window.open(r.data.signedUrl,'_blank','noopener');return}
+if(b.dataset.userPhone){const input=layer.querySelector('#asrar-user-search [name="phone"]'),form=layer.querySelector('#asrar-user-search');if(input&&form){input.value=b.dataset.userPhone;form.requestSubmit()}return}
 if(b.dataset.thread){adminThread(b.dataset.thread);return}
 if(b.dataset.userThread){support(b.dataset.userThread);return}
 if(b.dataset.notificationThread){if(b.dataset.notificationId){let nr=await client.from('asrar_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.notificationId);if(nr.error)toast('وضعیت اعلان به‌روز نشد.',true)}if(S.admin)adminThread(b.dataset.notificationThread);else support(b.dataset.notificationThread);return}
