@@ -753,22 +753,22 @@ function calculateRaml() {
     showNotification('رمل امام علی با موفقیت انجام شد');
 }
 function calculateMokashefe() {
-    var name = document.getElementById('mokashefeName').value.trim();
-    var mother = document.getElementById('mokashefeMother').value.trim();
-    var day = document.getElementById('mokashefeDay').value;
-    var number = parseInt(document.getElementById('mokashefeNumber').value);
-    if (!name || !mother || !number) { showNotification('لطفاً تمام فیلدها را پر کنید', 'error'); return; }
-    if (number < 1 || number > 1000) { showNotification('عدد بین 1 تا 1000', 'error'); return; }
-    var nv = calculateAbjad(name, 'kabir');
-    var mv = calculateAbjad(mother, 'kabir');
-    var dv = calculateAbjad(day, 'kabir');
-    var result = calculateRemainder(nv + mv + dv + number, 16);
-    var data = getMokashefeData();
-    var house = data.find(function(h) { return h.number === result; }) || data[0];
-    setElementText('mokashefeHouseName', 'خانه ' + house.number + ': ' + house.name);
-    setElementText('mokashefeDescription', '📋 خلاصه: ' + house.summary + '\n\n🎭 حالت: ' + house.mood);
-    setElementText('mokashefeArabicText', '📜 متن اصلی:\n' + house.arabicText);
-    document.getElementById('mokashefeResult').style.display = 'block';
+    const name=document.getElementById('mokashefeName')?.value.trim();
+    const mother=document.getElementById('mokashefeMother')?.value.trim();
+    const day=document.getElementById('mokashefeDay')?.value;
+    const number=parseInt(document.getElementById('mokashefeNumber')?.value,10);
+    if(!name||!mother||!day||!Number.isInteger(number)){showNotification('لطفاً همه فیلدها را کامل کنید','error');return;}
+    if(number<1||number>1000){showNotification('عدد باید بین ۱ تا ۱۰۰۰ باشد','error');return;}
+    const data=getMokashefeData();
+    if(data.length!==16){showNotification('داده‌های مرجع مکاشفه بارگذاری نشد؛ محاسبه انجام نشد.','error');return;}
+    const total=calculateAbjad(name,'kabir')+calculateAbjad(mother,'kabir')+calculateAbjad(day,'kabir')+number;
+    const result=calculateRemainder(total,16);
+    const house=data.find(h=>Number(h.number)===result);
+    if(!house){showNotification('خانه متناظر پیدا نشد؛ محاسبه انجام نشد.','error');return;}
+    setElementText('mokashefeHouseName','خانه '+house.number+' — '+(house.houseArabicName||house.persianName||house.name));
+    setElementText('mokashefeArabicText','① متن عربی کامل\n'+(house.arabicText||'—'));
+    setElementText('mokashefeDescription','② ترجمه فارسی کامل\n'+(house.persianText||'—')+'\n\n③ نتیجه‌گیری\n'+(house.conclusion||house.shortResult||house.summary||'—'));
+    document.getElementById('mokashefeResult').style.display='block';
     showNotification('مکاشفه با موفقیت انجام شد');
 }
 function calculateAbjad(text, type) {
@@ -822,19 +822,18 @@ function changeTab(modalName, tabId, event) {
     if (modalName === 'settings' && tabId === 'settingsAdmin') buildMokashefeAdminPanel();
 }
 function getMokashefeData() {
-    try {
-        var saved = localStorage.getItem('mokashefeData');
-        if (saved) return JSON.parse(saved);
-    } catch(e) {}
-    return JSON.parse(JSON.stringify(DEFAULT_MOKASHEFE_DATA));
+    const source = window.ASRAR_MODAL_REFERENCE_DATA?.mokashefeHouses;
+    if (!Array.isArray(source) || source.length !== 16) return [];
+    return JSON.parse(JSON.stringify(source));
 }
 // Ensure the supplied Persian letters are counted by abjad kabir.
 Object.assign(abjadKabir, {'پ':2,'چ':3,'ژ':7,'گ':20});
 let selectedType='adult', selectedGender='male';function selectType(v){selectedType=v;const g=document.getElementById('genderSection'),d=document.getElementById('daySection');if(g)g.style.display=v==='child'?'none':'block';if(d)d.style.display=v==='child'?'block':'none';document.querySelectorAll('#dalilModal [data-type]').forEach(x=>x.classList.toggle('active',x.dataset.type===v))}function selectGender(v){selectedGender=v;document.querySelectorAll('#dalilModal [data-gender]').forEach(x=>x.classList.toggle('active',x.dataset.gender===v))}
 function calcChineseStar(){const ids=['csMan','csManMother','csWoman','csWomanMother'];const vals=ids.map(id=>calculateAbjad(document.getElementById(id).value,'kabir'));if(ids.some(id=>!document.getElementById(id).value.trim()))return showNotification('همه نام‌ها را وارد کنید','error');const total=vals.reduce((a,b)=>a+b,0),r=total%5;const msg=r===1||r===3?'سازگار':r===2||r===4?'ناسازگار':'احتمال دخالت خانواده';document.getElementById('csResult').innerHTML='<b>'+msg+'</b>';document.getElementById('csResult').style.display='block'}
 function displayMokelRequest(){const input=document.getElementById('mokelRequest'),box=document.getElementById('mokelRequestResult'),value=(input?.value||'').trim();if(!value){showNotification('ابتدا متن درخواست را وارد کنید','error');return}if(!box)return;box.textContent='درخواست شما: '+value;box.style.display='block'}
-function calcMokel(){const n=document.getElementById('mokelName').value.trim();if(!n)return showNotification('نام را وارد کنید','error');const v=calculateAbjad(n,'kabir');let x=v,parts=[];[1000,900,800,700,600,500,400,300,200,100,90,80,70,60,50,40,30,20,10,9,8,7,6,5,4,3,2,1].forEach(k=>{while(x>=k){parts.push(k);x-=k}});document.getElementById('mokelResult').innerHTML='<b>نام موکل: '+parts.map(k=>({1000:'غ',900:'ظ',800:'ض',700:'ذ',600:'خ',500:'ث',400:'ت',300:'ش',200:'ر',100:'ق',90:'ص',80:'ف',70:'ع',60:'س',50:'ن',40:'م',30:'ل',20:'ك',10:'ي',9:'ط',8:'ح',7:'ز',6:'و',5:'ه',4:'د',3:'ج',2:'ب',1:'ا'}[k]||'')).join('')+'ائیل</p><p>اسم متناظر از بانک اسماء در فایل در دسترس نیست.</p>';document.getElementById('mokelResult').style.display='block'}
-function calcAsma(){const n=Number(document.getElementById('asmaNumber').value);if(!Number.isInteger(n)||n<1||n>1000)return showNotification('عدد باید بین ۱ تا ۱۰۰۰ باشد','error');document.getElementById('asmaResult').textContent='بانک کامل اسماء الحسنی در فایل‌های قابل بازیابی این نسخه موجود نیست؛ از نمایش نام حدسی خودداری شد.';document.getElementById('asmaResult').style.display='block'}
+function calcMokel(){return calculateMokel()}
+function calcAsma(){return calculateAsmani()}
+
 function normalizeHamzad(s){return String(s||'').replace(/[چ]/g,'ج').replace(/[پ]/g,'ب').replace(/[ژ]/g,'ز').replace(/[گ]/g,'ک').replace(/[آأإ]/g,'ا').replace(/[يئى]/g,'ی').replace(/ة/g,'ه').replace(/ك/g,'ک').replace(/[^ء-ی]/g,'')}
 const HAMZAD_RESULTS={1:'قرین علوی قویتر است پس اسم مناسب است',2:'قرین علوی قویتر است و بسیار خیر می‌بیند',3:'قرین سفلی بسیار از قرین علوی قویتر است؛ اسم مناسب نیست و فقر می‌آورد',4:'مناسب است؛ قرین علوی قویتر است',5:'قرین سفلی قویتر است خیلی خیلی زیاد',6:'قرین علوی قویتر است و شخص خیر زیادی می‌بیند',7:'قرین علوی قویتر است و شخص خیر زیادی می‌بیند',8:'قرین علوی قویتر است و شخص خیر زیادی می‌بیند',9:'قرین سفلی زیاد قویتر از قرین علوی نیست؛ حامل این اسم همیشه مریض و بدحال خواهد بود',10:'قرین از جنس شیطانی است؛ اگر شخص نجنبد و مشکل را حل نکند، بدبخت خواهد شد',11:'اسم مناسب است',12:'مناسب است',13:'تابع قرینی دارد: أم‌الصبیان',14:'تابع قرینی دارد: أم‌الصبیان',15:'بسیار مناسب است',16:'قرین علوی با قرین سفلی در یک اندازه هستند',17:'قرین سفلی قویتر است',18:'مناسب است',19:'اسم مناسب است و برای صاحب اسم رزق بسیار می‌آورد',20:'قرین سفلی قویتر است خیلی خیلی زیاد',21:'تابع قرینی دارد: أم‌الصبیان (قرین سفلی بیش از اندازه قوی است)',22:'مناسب است',23:'اسم خوب است؛ هر دو قرین در یک اندازه‌اند اما حامل اسم از چیزی می‌ترسد که از جن به او ضرر می‌رسد',24:'مناسب است',25:'هر دو قرین در یک اندازه‌اند ولی این شخص ممکن است در تصادف یا اتفاقی بدنش توسط جن تسخیر شود',26:'مناسب است و خیر و رزق برایش می‌آورد',27:'قرین علوی بسیار قویتر است و این شخص خیر زیادی در زندگی می‌بیند',28:'هر دو قرین در یک اندازه‌اند ولی ممکن است در خواب/حمام/تصادف بدنش توسط جن تسخیر شود'};
 function jalaliToGregorian(jy,jm,jd){jy+=1595;let days=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);let gy=400*Math.floor(days/146097);days%=146097;if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++}gy+=4*Math.floor(days/1461);days%=1461;if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365}let gd=days+1;const leap=(gy%4===0&&gy%100!==0)||gy%400===0;const md=[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31];let gm=1;while(gm<=12&&gd>md[gm]){gd-=md[gm];gm++}return [gy,gm,gd]}
@@ -844,19 +843,25 @@ function calculateHamzad(){const n=document.getElementById('hamzadName').value.t
 
 
 // User-supplied data: Chinese star, mokel extraction, Asma al-Husna, and marriage-age modal.
-const asmaDatabase = {
-1:"الاحد",2:"الصمد",3:"الودود",4:"القدوس",5:"السلام",6:"المؤمن",7:"المهیمن",8:"العزیز",9:"الجبار",10:"المتکبر",
-11:"الخالق",12:"البارئ",13:"المصور",14:"الغفار",15:"القهار",16:"الوهاب",17:"الرزاق",18:"الفتاح",19:"العلیم",20:"القابض",
-21:"الباسط",22:"الخافض",23:"الرافع",24:"المعز",25:"المذل",26:"السمیع",27:"البصیر",28:"الحکم",29:"العدل",30:"اللطیف",
-31:"الخبیر",32:"الحلیم",33:"العظیم",34:"الغفور",35:"الشکور",36:"العلی",37:"الکبیر",38:"الحفیظ",39:"المقیت",40:"الحسیب",
-41:"الجلیل",42:"الکریم",43:"الرقیب",44:"المجیب",45:"الواسع",46:"الحکیم",47:"الودود",48:"المجید",49:"الباعث",50:"الشهید",
-51:"الحق",52:"الوکیل",53:"القوی",54:"المتین",55:"الولی",56:"الحمید",57:"المحصی",58:"المبدی",59:"المعید",60:"المحیی",
-61:"الممیت",62:"الحی",63:"القیوم",64:"الواجد",65:"الماجد",66:"الواحد",67:"الاحد",68:"الصمد",69:"القادر",70:"المقتدر",
-71:"المقدم",72:"المؤخر",73:"الاول",74:"الآخر",75:"الظاهر",76:"الباطن",77:"الوالی",78:"المتعالی",79:"البر",80:"التواب",
-81:"المنتقم",82:"العفو",83:"الرئوف",84:"مالک",85:"ذوالجلال",86:"المقسط",87:"الجامع",88:"الغنی",89:"المغنی",90:"المانع",
-91:"الضار",92:"النافع",93:"النور",94:"الهادی",95:"البدیع",96:"الباقی",97:"الوارث",98:"الرشید",99:"الصبور",100:"الرحمن",
-110:"العلی",130:"الغنی",132:"الرحمن",136:"الرحیم",168:"الحی",200:"القادر",232:"الرحیم",260:"العظیم",290:"الکریم",300:"الرحیم",320:"الرحمن",1000:"الغفور"
-};
+const asmaDatabase = (window.ASRAR_MODAL_REFERENCE_DATA && window.ASRAR_MODAL_REFERENCE_DATA.asmaDatabase) || {};
+function findAsma(number) {
+    if (asmaDatabase[number]) return { found:true, exact:true, name:asmaDatabase[number], number:number };
+    let closest=null, minDiff=Infinity;
+    for (const key in asmaDatabase) {
+        if (Object.prototype.hasOwnProperty.call(asmaDatabase,key)) {
+            const diff=Math.abs(Number(number)-Number(key));
+            if (diff<minDiff) { minDiff=diff; closest=Number(key); }
+        }
+    }
+    return closest!==null ? {found:true,exact:false,name:asmaDatabase[closest],number:closest,diff:minDiff} : {found:false};
+}
+function numberToAbjadLetters(number) {
+    const letters={1:'ا',2:'ب',3:'ج',4:'د',5:'ه',6:'و',7:'ز',8:'ح',9:'ط',10:'ی',20:'ک',30:'ل',40:'م',50:'ن',60:'س',70:'ع',80:'ف',90:'ص',100:'ق',200:'ر',300:'ش',400:'ت',500:'ث',600:'خ',700:'ذ',800:'ض',900:'ظ',1000:'غ'};
+    let out='', value=Math.max(0,Number(number)||0);
+    const values=[1000,900,800,700,600,500,400,300,200,100,90,80,70,60,50,40,30,20,10,9,8,7,6,5,4,3,2,1];
+    for (const v of values) while(value>=v){out+=letters[v]||'';value-=v;}
+    return out;
+}
 Object.assign(abjadKabir, {'پ':2,'چ':3,'ژ':7,'گ':20});
 function calculateSotareChini(){
  const ids=['sotareManName','sotareManMother','sotareWomanName','sotareWomanMother'];
@@ -871,28 +876,40 @@ function calculateSotareChini(){
  const box=document.getElementById('sotareResult');box.innerHTML='<h3>'+resultType+'</h3><p>'+resultText+'</p>';box.style.display='block';showNotification('نتیجه آماده شد');
 }
 function calculateMokel(){
- const name=document.getElementById('mokelName').value.trim();
- const requestField=document.getElementById('mokelRequest');
- const request=requestField?requestField.value.trim():'';
- if(!name){showNotification('لطفاً اسم شخص را وارد کنید','error');return;}
- if(!request){showNotification('لطفاً خواسته خود را وارد کنید','error');return;}
- const abjadValue=calculateAbjad(name,'kabir');
- const abjadLetters={1:'ا',2:'ب',3:'ج',4:'د',5:'ه',6:'و',7:'ز',8:'ح',9:'ط',10:'ی',20:'ک',30:'ل',40:'م',50:'ن',60:'س',70:'ع',80:'ف',90:'ص',100:'ق',200:'ر',300:'ش',400:'ت',500:'ث',600:'خ',700:'ذ',800:'ض',900:'ظ',1000:'غ'};
- let letters='',temp=abjadValue;const values=[1000,900,800,700,600,500,400,300,200,100,90,80,70,60,50,40,30,20,10,9,8,7,6,5,4,3,2,1];
- for(let i=0;i<values.length;i++){while(temp>=values[i]){letters+=abjadLetters[values[i]]||'';temp-=values[i];}}
- const mokelName=letters+'ائیل';const asma=asmaDatabase[abjadValue]||'اسم متناظر یافت نشد';
- const tokil='یا '+mokelName+' أقسم علیک بال'+asma+' الا ما فعلت '+request;
- const box=document.getElementById('mokelResult');
- box.innerHTML='<h3>📿 نتیجه استخراج</h3><p><strong>اسم موکل:</strong> '+esc(mokelName)+'</p><p><strong>اسم متناظر از اسماء الحسنی:</strong> '+esc(asma)+'</p><div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,204,0,.10)"><p><strong>📿 توکیل:</strong></p><p style="font-family:monospace;font-size:14px;overflow-wrap:anywhere">'+esc(tokil)+'</p><p><small>🕯️ عمل: عود + صلوات</small></p></div>';
- box.style.display='block';showNotification('نتیجه آماده شد');
+    const name=document.getElementById('mokelName')?.value.trim();
+    const request=document.getElementById('mokelRequest')?.value.trim();
+    if(!name){showNotification('لطفاً اسم شخص را وارد کنید','error');return;}
+    if(!request){showNotification('لطفاً خواسته خود را وارد کنید','error');return;}
+    const abjadValue=calculateAbjad(name,'kabir');
+    const mokelName=numberToAbjadLetters(abjadValue)+'ائیل';
+    const match=findAsma(abjadValue);
+    const asma=match.found?match.name:'اسم متناظر یافت نشد';
+    const asmaLabel=match.exact?'دقیق':(match.found?'نزدیک‌ترین، عدد '+match.number+' با اختلاف '+match.diff:'یافت نشد');
+    const tokil='یا '+mokelName+' أقسم علیک بال'+asma+' الا ما فعلت '+request;
+    const box=document.getElementById('mokelResult');
+    box.innerHTML='<h3>📿 نتیجه استخراج</h3>'+
+      '<p><strong>اسم شخص:</strong> '+esc(name)+'</p>'+
+      '<p><strong>ابجد اسم:</strong> '+abjadValue+'</p>'+
+      '<p><strong>اسم موکل:</strong> '+esc(mokelName)+'</p>'+
+      '<p><strong>اسم متناظر از اسماء الحسنی ('+asmaLabel+'):</strong> '+esc(asma)+'</p>'+
+      '<div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,204,0,.10)">'+
+      '<p><strong>خواسته:</strong> '+esc(request)+'</p>'+
+      '<p><strong>📿 توکیل:</strong></p><p style="font-family:monospace;font-size:14px;overflow-wrap:anywhere">'+esc(tokil)+'</p>'+
+      '<p><small>🔁 تعداد تکرار: '+abjadValue+' بار</small></p><p><small>🕯️ عمل: عود + صلوات</small></p></div>';
+    box.style.display='block';showNotification('نتیجه استخراج موکل آماده شد');
 }
 function calculateAsmani(){
- const number=parseInt(document.getElementById('asmaniNumber').value,10);
- if(!number||number<1||number>1000){showNotification('لطفاً عددی بین 1 تا 1000 وارد کنید','error');return;}
- let asma=asmaDatabase[number],exact=asma?'دقیق':'نزدیکترین';
- if(!asma){let closest=null,minDiff=Infinity;for(const key in asmaDatabase){if(Object.prototype.hasOwnProperty.call(asmaDatabase,key)){const diff=Math.abs(number-Number(key));if(diff<minDiff){minDiff=diff;closest=key;}}}if(closest!==null)asma=asmaDatabase[closest]+' (نزدیکترین: '+closest+')';}
- const resultText='<h3 style="color:#ffd700;text-align:center">🌟 اسماء الحسنی</h3><p><strong>عدد مورد نظر:</strong> '+number+'</p><p><strong>اسم متناظر ('+exact+'):</strong> '+esc(asma||'یافت نشد')+'</p><div style="margin-top:10px;padding:8px;background:rgba(255,255,255,.1);border-radius:8px"><small>✨ برای عبادت و ذکر روزانه می‌توانید این اسم را تکرار کنید</small></div>';
- document.getElementById('asmaniResult').innerHTML=resultText;document.getElementById('asmaniResult').style.display='block';showNotification('جستجوی اسماء الحسنی انجام شد');
+    const number=parseInt(document.getElementById('asmaniNumber')?.value,10);
+    if(!Number.isInteger(number)||number<1||number>1000){showNotification('لطفاً عددی بین ۱ تا ۱۰۰۰ وارد کنید','error');return;}
+    const match=findAsma(number);
+    const exact=match.exact?'دقیق':'نزدیک‌ترین';
+    const extra=match.found&&!match.exact?' (عدد '+match.number+'، اختلاف '+match.diff+')':'';
+    const resultText='<h3 style="color:#ffd700;text-align:center">🌟 اسماء الحسنی</h3>'+
+      '<p><strong>عدد مورد نظر:</strong> '+number+'</p>'+
+      '<p><strong>اسم متناظر ('+exact+'):</strong> '+esc((match.name||'یافت نشد')+extra)+'</p>'+
+      '<div style="margin-top:10px;padding:8px;background:rgba(255,255,255,.1);border-radius:8px"><small>✨ برای عبادت و ذکر روزانه می‌توانید این اسم را تکرار کنید</small></div>';
+    const box=document.getElementById('asmaniResult');box.innerHTML=resultText;box.style.display='block';
+    showNotification('جستجوی اسماء الحسنی انجام شد');
 }
 function calculateMarriageAge(){
  const day=parseInt(document.getElementById('marriageDay').value,10),month=parseInt(document.getElementById('marriageMonth').value,10),year=parseInt(document.getElementById('marriageYear').value,10);
