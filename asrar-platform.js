@@ -144,7 +144,8 @@ else if(tab==='costs'){
 const r=fail(await client.from('asrar_modal_costs').select('*').order('modal_key'),'دریافت تعرفه مودال‌ها');
 const count=Array.isArray(C.modals)?C.modals.length:(r.data||[]).length;
 const rows=Array.from({length:count},(_,i)=>{const key='modal_'+i,x=(r.data||[]).find(z=>z.modal_key===key),title=C.modals?.[i]?.t||x?.title||('مودال '+(i+1));return {key,title,cost:x?.coin_cost??0,active:x?.is_active??false,missing:!x}});
-body='<p class="asrar-muted">تعرفه‌های فعلی نمونه آزمایشی‌اند و قیمت نهایی فروش نیستند. هزینه هر بار محاسبه برای هر مودال جداگانه از همین بخش قابل تغییر و فعال/غیرفعال‌سازی است.</p><div class="asrar-cost-list">'+rows.map(x=>'<label><span>'+esc(x.title)+(x.missing?' · تعریف‌نشده':'')+'</span><input type="number" min="0" step="1" data-cost="'+x.key+'" value="'+x.cost+'"><input type="checkbox" data-cost-active="'+x.key+'" '+(x.active?'checked':'')+'>فعال</label>').join('')+'</div><button class="asrar-primary" data-save-costs>ذخیره تعرفه‌ها</button>';
+const requestCost=(r.data||[]).find(z=>z.modal_key==='request_display');
+body='<p class="asrar-muted">تعرفه‌های فعلی نمونه آزمایشی‌اند و قیمت نهایی فروش نیستند. هزینه هر بار محاسبه برای هر مودال و عملیات مستقل قابل تغییر و فعال/غیرفعال‌سازی است.</p><div class="asrar-cost-list">'+[...rows,{key:'request_display',title:'نمایش درخواست',cost:requestCost?.coin_cost??0,active:requestCost?.is_active??false,missing:!requestCost}].map(x=>'<label><span>'+esc(x.title)+(x.missing?' · تعریف‌نشده':'')+'</span><input type="number" min="0" step="1" data-cost="'+x.key+'" value="'+x.cost+'"><input type="checkbox" data-cost-active="'+x.key+'" '+(x.active?'checked':'')+'>فعال</label>').join('')+'</div><button class="asrar-primary" data-save-costs>ذخیره تعرفه‌ها</button>';
 }
 else if(tab==='ledger'){
 const r=fail(await client.from('asrar_coin_ledger').select('*').order('created_at',{ascending:false}).limit(150),'دریافت گردش سکه');
@@ -224,7 +225,7 @@ if(b.dataset.userThread){support(b.dataset.userThread);return}
 if(b.dataset.notificationThread){if(b.dataset.notificationId){let nr=await client.from('asrar_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.notificationId);if(nr.error)toast('وضعیت اعلان به‌روز نشد.',true)}if(S.admin)adminThread(b.dataset.notificationThread);else support(b.dataset.notificationThread);return}
 if(b.dataset.closeThread){let r=await client.from('asrar_support_threads').update({status:'closed',updated_at:new Date().toISOString()}).eq('id',b.dataset.closeThread);if(r.error)toast(r.error.message,true);else adminPage('support');return}
 if(b.dataset.reopenThread){let r=await client.from('asrar_support_threads').update({status:'open',updated_at:new Date().toISOString()}).eq('id',b.dataset.reopenThread);if(r.error)toast(r.error.message,true);else adminThread(b.dataset.reopenThread);return}
-if(b.hasAttribute('data-save-costs')){let vals=[...layer.querySelectorAll('[data-cost]')],act=[...layer.querySelectorAll('[data-cost-active]')],rows=vals.map(x=>({modal_key:x.dataset.cost,title:(()=>{try{return C.modals[Number(x.dataset.cost.split('_')[1])]?.t||x.dataset.cost}catch(e){return x.dataset.cost}})(),coin_cost:Math.max(0,Number(x.value)||0),is_active:act.find(a=>a.dataset.costActive===x.dataset.cost)?.checked??true,updated_by:S.user.id}));let r=await client.from('asrar_modal_costs').upsert(rows,{onConflict:'modal_key'});if(r.error)toast(r.error.message,true);else{toast('هزینه‌ها ذخیره شد.');adminPage('costs')}return}
+if(b.hasAttribute('data-save-costs')){let vals=[...layer.querySelectorAll('[data-cost]')],act=[...layer.querySelectorAll('[data-cost-active]')],rows=vals.map(x=>({modal_key:x.dataset.cost,title:x.dataset.cost==='request_display'?'نمایش درخواست':(()=>{try{return C.modals[Number(x.dataset.cost.split('_')[1])]?.t||x.dataset.cost}catch(e){return x.dataset.cost}})(),coin_cost:Math.max(0,Number(x.value)||0),is_active:act.find(a=>a.dataset.costActive===x.dataset.cost)?.checked??true,updated_by:S.user.id}));let r=await client.from('asrar_modal_costs').upsert(rows,{onConflict:'modal_key'});if(r.error)toast(r.error.message,true);else{toast('هزینه‌ها ذخیره شد.');adminPage('costs')}return}
 if(b.hasAttribute('data-legacy-content')){layer.style.display='none';if(typeof window.ASRAR_LEGACY_ADMIN_OPEN==='function')window.ASRAR_LEGACY_ADMIN_OPEN();return}
 });
 layer.addEventListener('submit',async e=>{let f=e.target;if(!(f instanceof HTMLFormElement))return;
@@ -242,7 +243,7 @@ document.addEventListener('click',async e=>{
  if(!S.user){e.preventDefault();e.stopImmediatePropagation();gateView('login');return}
  if(S.admin)return;
  e.preventDefault();e.stopImmediatePropagation();if(b.dataset.busy==='1')return;
- b.dataset.busy='1';b.disabled=true;const form=b.closest('.toolform'),key='modal_'+S.modal;let outputs=[];
+ b.dataset.busy='1';b.disabled=true;const form=b.closest('.toolform'),key=b.dataset.coinAction||'modal_'+S.modal;let outputs=[];
  try{
   const q=await Promise.all([client.from('asrar_modal_costs').select('coin_cost,is_active').eq('modal_key',key).maybeSingle(),client.from('asrar_coin_wallets').select('balance').eq('user_id',S.user.id).maybeSingle()]);
   if(q[0].error)throw q[0].error;if(q[1].error)throw q[1].error;
