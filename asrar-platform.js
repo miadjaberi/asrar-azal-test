@@ -262,7 +262,7 @@ document.addEventListener('click',async e=>{
  if(!S.user){e.preventDefault();e.stopImmediatePropagation();gateView('login');return}
  if(S.admin)return;
  e.preventDefault();e.stopImmediatePropagation();if(b.dataset.busy==='1')return;
- b.dataset.busy='1';b.disabled=true;const form=b.closest('.toolform'),key=b.dataset.coinAction||'modal_'+S.modal;let outputs=[];
+ b.dataset.busy='1';b.disabled=true;const form=b.closest('.toolform'),key=b.dataset.coinAction||'modal_'+S.modal;const signature=key+'|'+[...form.querySelectorAll('input,select,textarea')].map(x=>x.type==='file'?'':String(x.value||'')).join('\\u001f');if(b.dataset.spendSignature!==signature){b.dataset.spendSignature=signature;b.dataset.spendRequestId=uid()}const requestId=b.dataset.spendRequestId||uid();let outputs=[];
  try{
   const q=await Promise.all([client.from('asrar_modal_costs').select('coin_cost,is_active').eq('modal_key',key).maybeSingle(),client.from('asrar_coin_wallets').select('balance').eq('user_id',S.user.id).maybeSingle()]);
   if(q[0].error)throw q[0].error;if(q[1].error)throw q[1].error;
@@ -277,9 +277,9 @@ document.addEventListener('click',async e=>{
   if(!ok){prev.forEach(x=>{x.el.style.display=x.display;x.el.hidden=x.hidden});toast('نتیجه‌ای تولید نشد؛ سکه‌ای کسر نشد.',true);return}
   const finalState=outputs.map(el=>({el,display:el.style.display,hidden:el.hidden}));
   outputs.forEach(el=>{el.style.display='none'});
-  const spent=await client.rpc('asrar_spend_coins',{p_modal_key:key,p_request_id:uid()});if(spent.error)throw spent.error;
+  const spent=await client.rpc('asrar_spend_coins',{p_modal_key:key,p_request_id:requestId});if(spent.error)throw spent.error;
   if(!spent.data?.ok){outputs.forEach(el=>{el.style.display='none';el.hidden=true});toast('موجودی هنگام ثبت نهایی کافی نبود؛ کیف پول را شارژ کنید.',true);open('wallet');return}
-  finalState.forEach(x=>{x.el.style.display=x.display;x.el.hidden=x.hidden});
+  finalState.forEach(x=>{x.el.style.display=x.display;x.el.hidden=x.hidden});delete b.dataset.spendRequestId;delete b.dataset.spendSignature;
   toast(cost===0?'این محاسبه رایگان بود.':'هزینه '+money(spent.data.charged??cost)+' سکه ثبت شد؛ مانده: '+money(spent.data.balance??0)+' سکه.');
  }catch(x){outputs.forEach(el=>{el.style.display='none';el.hidden=true});toast('محاسبه یا ثبت هزینه انجام نشد: '+(x.message||'خطای نامشخص'),true)}
  finally{b.dataset.busy='0';b.disabled=false}
