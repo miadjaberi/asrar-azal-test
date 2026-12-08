@@ -726,7 +726,56 @@ const HAMZAD_RESULTS={1:'قرین علوی قویتر است پس اسم منا�
 function jalaliToGregorian(jy,jm,jd){jy+=1595;let days=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);let gy=400*Math.floor(days/146097);days%=146097;if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++}gy+=4*Math.floor(days/1461);days%=1461;if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365}let gd=days+1;const leap=(gy%4===0&&gy%100!==0)||gy%400===0;const md=[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31];let gm=1;while(gm<=12&&gd>md[gm]){gd-=md[gm];gm++}return [gy,gm,gd]}
 function dateToLetters(num){const vals=[[1000,'غ'],[900,'ظ'],[800,'ض'],[700,'ذ'],[600,'خ'],[500,'ث'],[400,'ت'],[300,'ش'],[200,'ر'],[100,'ق'],[90,'ص'],[80,'ف'],[70,'ع'],[60,'س'],[50,'ن'],[40,'م'],[30,'ل'],[20,'ک'],[10,'ی'],[9,'ط'],[8,'ح'],[7,'ز'],[6,'و'],[5,'ه'],[4,'د'],[3,'ج'],[2,'ب'],[1,'ا']];let out='';for(const [v,c] of vals)while(num>=v){out+=c;num-=v}return out}
 function digitAbjad(c){let v=calculateAbjad(c,'kabir');return String(v).split('').reduce((a,b)=>a+Number(b),0)}
-function calculateHamzad(){const n=document.getElementById('hamzadName').value.trim(),m=document.getElementById('hamzadMother').value.trim(),cal=document.getElementById('hamzadCalendar').value,y=+document.getElementById('hamzadYear').value,mo=+document.getElementById('hamzadMonth').value,d=+document.getElementById('hamzadDay').value;if(!n||!m||!y||mo<1||mo>12||d<1||d>31)return showNotification('اطلاعات نام و تاریخ را کامل و صحیح وارد کنید','error');let gy,gm,gd;if(cal==='shamsi'){[gy,gm,gd]=jalaliToGregorian(y,mo,d);if(gm<1||gm>12||gd<1||gd>31)return showNotification('تاریخ شمسی معتبر نیست','error')}else{gy=y;gm=mo;gd=d;const dt=new Date(gy,gm-1,gd);if(dt.getFullYear()!==gy||dt.getMonth()!==gm-1||dt.getDate()!==gd)return showNotification('تاریخ میلادی معتبر نیست','error')}const unique=[...new Set(normalizeHamzad(n+m))];const nameSum=unique.reduce((s,c)=>s+digitAbjad(c),0);const dateLetters=[dateToLetters(gy),dateToLetters(gm),dateToLetters(gd)].join('');const dateSum=[...new Set(dateLetters)].reduce((s,c)=>s+digitAbjad(c),0);const r=((nameSum+dateSum-1)%28)+1;const el=document.getElementById('hamzadResult');el.innerHTML='<b>نتیجه '+r+' از ۲۸</b><p>'+HAMZAD_RESULTS[r]+'</p>';el.style.display='block'}
+function hamzadCleanName(str){
+    return String(str||'')
+        .replace(/موسئ/g,'موسا').replace(/مصطفئ/g,'مصطفا')
+        .replace(/چ/g,'ج').replace(/پ/g,'ب').replace(/ژ/g,'ز').replace(/گ/g,'ک')
+        .replace(/ئ/g,'ی').replace(/ء/g,'').replace(/[يى]/g,'ی')
+        .replace(/ك/g,'ک').replace(/ة/g,'ه').replace(/ؤ/g,'و')
+        .replace(/[أإآٱ]/g,'ا').replace(/\\s+/g,'').trim();
+}
+function calculateHamzadReferenceResult(nameRaw,motherRaw,year,month,day,calendar){
+    const name=hamzadCleanName(nameRaw),mother=hamzadCleanName(motherRaw);
+    let gy=year,gm=month,gd=day;
+    if(calendar==='shamsi'||calendar==='jalali'||calendar==='شمسی'){
+        [gy,gm,gd]=jalaliToGregorian(year,month,day);
+    }
+    const dateLetters=dateToLetters(gy)+dateToLetters(gm)+dateToLetters(gd);
+    const allLetters=[...name,...mother,...dateLetters];
+    const uniqueLetters=[...new Set(allLetters)].filter(ch=>calculateAbjad(ch,'kabir')>0);
+    const total=uniqueLetters.reduce((sum,ch)=>sum+digitAbjad(ch),0);
+    const number=total%28||28;
+    return {number,totalBeforeReduce:total,uniqueLetters};
+}
+function calculateHamzad(){
+    const n=document.getElementById('hamzadName').value.trim();
+    const m=document.getElementById('hamzadMother').value.trim();
+    const cal=document.getElementById('hamzadCalendar').value;
+    const y=+document.getElementById('hamzadYear').value;
+    const mo=+document.getElementById('hamzadMonth').value;
+    const d=+document.getElementById('hamzadDay').value;
+    if(!n||!m||!y||mo<1||mo>12||d<1||d>31)return showNotification('اطلاعات نام و تاریخ را کامل و صحیح وارد کنید','error');
+    let gy=y,gm=mo,gd=d;
+    if(cal==='shamsi'||cal==='jalali'||cal==='شمسی'){
+        [gy,gm,gd]=jalaliToGregorian(y,mo,d);
+        if(gm<1||gm>12||gd<1||gd>31)return showNotification('تاریخ شمسی معتبر نیست','error');
+    }else{
+        const dt=new Date(gy,gm-1,gd);
+        if(dt.getFullYear()!==gy||dt.getMonth()!==gm-1||dt.getDate()!==gd)return showNotification('تاریخ میلادی معتبر نیست','error');
+    }
+    const result=calculateHamzadReferenceResult(n,m,y,mo,d,cal);
+    const el=document.getElementById('hamzadResult');
+    if(!el)return;
+    el.textContent='';
+    const heading=document.createElement('b');
+    heading.textContent='نتیجه '+result.number+' از ۲۸';
+    const paragraph=document.createElement('p');
+    paragraph.textContent=HAMZAD_RESULTS[result.number]||'نتیجه‌ای برای این شماره ثبت نشده است.';
+    el.appendChild(heading);
+    el.appendChild(paragraph);
+    el.style.display='block';
+    showNotification('محاسبه همزاد قرین انجام شد');
+}
 
 
 // User-supplied data: Chinese star, mokel extraction, Asma al-Husna, and marriage-age modal.
