@@ -82,26 +82,19 @@ Deno.serve(async (req: Request) => {
     const chatId = Number(C);
 
     if (payload.action === "request") {
-      stage = "rate_check";
-      const since = new Date(Date.now() - 45_000).toISOString();
-      const recent = await dbx.from("asrar_telegram_otp")
-        .select("id")
-        .eq("chat_id", chatId)
-        .gte("created_at", since)
-        .limit(1);
-      if (recent.error) throw new Error("rate_check_failed");
-      if (recent.data?.length) return response(req, { ok: false, message: "برای ارسال دوباره کد، ۴۵ ثانیه صبر کنید." }, 429);
-
-      stage = "otp_insert";
+      stage = "otp_issue_atomic";
       const otp = makeOtp();
       const challengeId = crypto.randomUUID();
       const expiresAt = new Date(Date.now() + TTL).toISOString();
       const otpHash = await sha256(challengeId + ":" + otp);
-      const inserted = await dbx.from("asrar_telegram_otp")
-        .insert({ chat_id: chatId, challenge_id: challengeId, otp_hash: otpHash, expires_at: expiresAt })
-        .select("id")
-        .single();
-      if (inserted.error) throw new Error("otp_insert_failed");
+      const issued = await dbx.rpc("asrar_issue_telegram_otp", {
+        p_chat_id: chatId,
+        p_challenge_id: challengeId,
+        p_otp_hash: otpHash,
+        p_expires_at: expiresAt,
+      });
+      if (issued.error) throw new Error("otp_issue_failed");
+      if (issued.data !== true) return response(req, { ok: false, message: "برای ارسال دوباره کد، ۴۵ ثانیه صبر کنید." }, 429);
 
       stage = "telegram_send";
       let telegramResponse: Response;
@@ -117,13 +110,13 @@ Deno.serve(async (req: Request) => {
         });
         telegramBody = await telegramResponse.json().catch(() => null);
       } catch {
-        await dbx.from("asrar_telegram_otp").delete().eq("id", inserted.data.id);
+        await dbx.from("asrar_telegram_otp").delete().eq("challenge_id", challengeId);
         console.error("admin_telegram_otp", { stage, error: "telegram_network_error" });
         return response(req, { ok: false, message: "ارتباط با تلگرام برقرار نشد. اتصال سرور به تلگرام را بررسی کنید." }, 502);
       }
 
       if (!telegramResponse.ok || !telegramBody?.ok) {
-        await dbx.from("asrar_telegram_otp").delete().eq("id", inserted.data.id);
+        await dbx.from("asrar_telegram_otp").delete().eq("challenge_id", challengeId);
         const description = safeText(telegramBody?.description || "پاسخ نامعتبر از تلگرام");
         const errorCode = Number.isInteger(telegramBody?.error_code) ? telegramBody.error_code : telegramResponse.status;
         console.error("admin_telegram_otp", {
