@@ -451,12 +451,11 @@ function calculateBaht() {
     var mother = document.getElementById('bahtMother').value.trim();
     if (!name || !mother) { showNotification('لطفاً اسم و اسم مادر را وارد کنید', 'error'); return; }
     var r = reduceByX(calculateAbjad(name, 'kabir') + calculateAbjad(mother, 'kabir'), 4);
-    if (r === 4) r = 0;
     var results = {
-        0: 'طالع اشرافی - این فرد می‌تواند در طبقه‌ای از اجتماع قرار گیرد که مرفه و ثروتمندند',
-        1: 'طالع حادثه‌ساز - این افراد تیرانداز هستند',
-        2: 'طالع کم‌درآمد - این طبقه‌ای است که افراد به سختی امرار معاش می‌کنند',
-        3: 'طالع عرفانی - این افراد به مسائل معنوی علاقه زیادی دارند'
+        1: 'طالع اشرافی - این فرد می‌تواند در طبقه‌ای از اجتماع قرار گیرد که مرفه و ثروتمندند',
+        2: 'طالع حادثه‌ساز - این افراد تیرانداز هستند',
+        3: 'طالع کم‌درآمد - این طبقه‌ای است که افراد به سختی امرار معاش می‌کنند',
+        4: 'طالع عرفانی - این افراد به مسائل معنوی علاقه زیادی دارند'
     };
     setElementText('bahtValue', 'عدد ' + r);
     setElementText('bahtDescription', results[r] || '');
@@ -821,7 +820,8 @@ function calculateMokel(){
     const match=findAsma(abjadValue);
     const asma=match.found?match.name:'اسم متناظر یافت نشد';
     const asmaLabel=match.exact?'دقیق':(match.found?'نزدیک‌ترین، عدد '+match.number+' با اختلاف '+match.diff:'یافت نشد');
-    const tokil='یا '+mokelName+' أقسم علیک بال'+asma+' الا ما فعلت '+request;
+    const asmaCall=asma.startsWith('ال')?'ب'+asma:'بال'+asma;
+    const tokil='یا '+mokelName+' أقسم علیک '+asmaCall+' الا ما فعلت '+request;
     const box=document.getElementById('mokelResult');
     box.innerHTML='<h3>📿 نتیجه استخراج</h3>'+
       '<p><strong>اسم شخص:</strong> '+esc(name)+'</p>'+
