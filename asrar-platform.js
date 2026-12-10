@@ -262,6 +262,11 @@ async function modalEditorMarkup(){
  const resultOptions=resultRows.map(x=>'<option value="'+x.key+'" '+(Number(x.key)===Number(result?.key)?'selected':'')+'>'+x.key+'</option>').join('');
  return '<p class="asrar-muted">۲۵ پنجره و ۲۵ عملیات محاسباتی. شناسه‌های فنی، نوع ورودی، مقادیر گزینه‌ها و منطق محاسبه قفل هستند؛ فقط متن‌های قابل‌ویرایش تغییر می‌کنند.</p><div class="asrar-card"><label>انتخاب پنجره<select id="asrar-modal-content-select">'+modalOptions+'</select></label><form id="asrar-modal-content-form" data-index="'+m.index+'" class="asrar-form"><h3>عنوان و راهنمای پنجره</h3><label>عنوان<input name="title" maxlength="100" required value="'+esc(m.title)+'"></label><label>زیرعنوان<input name="subtitle" maxlength="160" value="'+esc(m.subtitle)+'"></label><label>راهنما و توضیحات نتیجه<textarea name="guide" rows="5" maxlength="6000">'+esc(m.guide)+'</textarea></label><h3>ورودی‌ها و گزینه‌های فرم</h3>'+(fields||'<p class="asrar-muted">این فرم ورودی متنی قابل‌ویرایش ندارد.</p>')+'<h3>متن دکمه‌های محاسبه</h3>'+(buttons||'<p class="asrar-muted">دکمه محاسبه مستقیمی در این فرم ثبت نشده است.</p>')+(choices?'<h3>گزینه‌های انتخابی</h3>'+choices:'')+'<button class="asrar-primary" type="submit">ذخیره محتوای این پنجره</button></form></div><div class="asrar-card"><h3>بانک پرسش‌ها و پاسخ‌های رمل · '+questionList.length+' سؤال</h3><form id="asrar-raml-question-form" class="asrar-form"><label>انتخاب سؤال<select id="asrar-raml-question-select" name="raml_id">'+qOptions+'</select></label><label>متن پرسش<input name="raml_title" maxlength="240" required value="'+esc(q?.title||'')+'"></label><label>۱۶ پاسخ به‌ترتیب نتیجه (هر پاسخ در یک خط)<textarea name="raml_opts" rows="12" required>'+esc((q?.opts||[]).join('\n'))+'</textarea></label><small>برای حفظ منطق محاسبه، دقیقاً ۱۶ پاسخ غیرخالی لازم است.</small><button class="asrar-primary" type="submit">ذخیره پرسش و پاسخ‌ها</button></form></div><div class="asrar-card"><h3>نتایج مکاشفه · '+houses.length+' خانه</h3><form id="asrar-mokashefe-house-form" class="asrar-form"><label>انتخاب خانه<select id="asrar-mokashefe-house-select" name="house_id">'+houseOptions+'</select></label><label>نام داخلی<input name="name" maxlength="500" required value="'+esc(house?.name||'')+'"></label><label>نام فارسی<input name="persianName" maxlength="500" required value="'+esc(house?.persianName||'')+'"></label><label>نام عربی<input name="arabicName" maxlength="500" required value="'+esc(house?.arabicName||'')+'"></label><label>نام خانه عربی<input name="houseArabicName" maxlength="500" required value="'+esc(house?.houseArabicName||'')+'"></label><label>متن عربی<textarea name="arabicText" rows="6" maxlength="12000" required>'+esc(house?.arabicText||'')+'</textarea></label><label>ترجمه فارسی<textarea name="persianText" rows="6" maxlength="12000" required>'+esc(house?.persianText||'')+'</textarea></label><label>خلاصه نتیجه<input name="summary" maxlength="500" required value="'+esc(house?.summary||'')+'"></label><label>نتیجه کوتاه<input name="shortResult" maxlength="500" required value="'+esc(house?.shortResult||'')+'"></label><label>جمع‌بندی<textarea name="conclusion" rows="4" maxlength="12000" required>'+esc(house?.conclusion||'')+'</textarea></label><button class="asrar-primary" type="submit">ذخیره متن این خانه</button></form></div><div class="asrar-card"><h3>بانک اسماء الحسنی · '+asmaEntries.length+' مدخل</h3><form id="asrar-asma-entry-form" class="asrar-form"><label>شماره اسم<select id="asrar-asma-key-select" name="asma_key">'+asmaOptions+'</select></label><label>نام عربی<input name="asma_value" maxlength="100" required value="'+esc(asma?.value||'')+'"></label><button class="asrar-primary" type="submit">ذخیره نام</button></form></div><div class="asrar-card"><h3>متن نتایج همزاد و ازدواج/جدایی</h3><form id="asrar-result-text-form" class="asrar-form"><label>بانک پاسخ<select id="asrar-result-type-select" name="result_type"><option value="hamzad" '+(selectedResultType==='hamzad'?'selected':'')+'>همزاد قرین · ۲۸ پاسخ</option><option value="marriageSeparation" '+(selectedResultType==='marriageSeparation'?'selected':'')+'>ازدواج یا جدایی · ۲۸ پاسخ</option></select></label><label>شماره نتیجه<select id="asrar-result-number-select" name="result_number">'+resultOptions+'</select></label><label>متن پاسخ<input name="result_value" maxlength="1000" required value="'+esc(result?.value||'')+'"></label><button class="asrar-primary" type="submit">ذخیره متن پاسخ</button></form></div>';
 }
+function setNestedContentValue(root,path,value){
+ const parts=String(path).split('.');let target=root;
+ for(let i=0;i<parts.length-1;i++){const key=/^\\d+$/.test(parts[i])?Number(parts[i]):parts[i];if(target[key]===undefined||target[key]===null)throw new Error('مسیر محتوایی معتبر نیست: '+path);target=target[key]}
+ const last=parts[parts.length-1],key=/^\\d+$/.test(last)?Number(last):last;if(target[key]===undefined)throw new Error('فیلد محتوایی ناشناخته است: '+path);target[key]=value;
+}
 async function contentEditorMarkup(){
  if(!window.ASRAR_MEDIA_CONTENT?.load)throw new Error('پل ارتباطی محتوای سایت بارگذاری نشده است؛ صفحه را تازه‌سازی کنید.');
  const c=await window.ASRAR_MEDIA_CONTENT.load(),brand=c.brand||{},acts=c.acts||{},welcome=c.welcome||{},ann=c.ann||{},settings=c.set||{};
@@ -452,6 +457,30 @@ if(f.id==='asrar-product-add'){
   if(r.error||!r.data){const cleanup=uploadedPath?await cleanupAsrarImage(uploadedPath):'';toast((productId?'ویرایش':'ثبت')+' محصول ناموفق بود: '+(r.error?.message||'رکورد ذخیره نشد.')+(cleanup?' فایل تصویر موقت پاک نشد: '+cleanup:uploadedPath?' فایل تصویر موقت پاک شد.':''),true);return}
   toast(productId?'محصول و تصویر آن به‌روزرسانی شد.':'محصول ثبت شد.');adminPage('products')
  }catch(err){toast('ذخیره محصول ناموفق بود: '+(err.message||'خطای نامشخص'),true)}
+ finally{f.dataset.busy='0';if(submitButton)submitButton.disabled=false}
+ return
+}
+if(f.id==='asrar-site-content-form'){
+ e.preventDefault();if(f.dataset.busy==='1')return;f.dataset.busy='1';const submitButton=f.querySelector('button[type="submit"]');if(submitButton)submitButton.disabled=true;
+ try{
+  const current=await window.ASRAR_MEDIA_CONTENT.load(),next=structuredClone(current||{});
+  for(const [path,raw] of new FormData(f).entries()){
+   const control=f.elements.namedItem(path),type=control?.dataset?.contentType;let value=raw;
+   if(type==='number'){value=Number(raw);if(!Number.isFinite(value))throw new Error('مقدار عددی معتبر نیست: '+path)}
+   setNestedContentValue(next,path,value);
+  }
+  const pages=new Set(['lib','cafe','istk','comm']);
+  if(!String(next.brand?.name||'').trim()||!String(next.secT||'').trim())throw new Error('نام برند و عنوان فروشگاه نمی‌توانند خالی باشند.');
+  for(const [i,x] of (next.banners||[]).entries())if(!String(x.t||'').trim()||!pages.has(x.go))throw new Error('عنوان یا مقصد بنر '+(i+1)+' معتبر نیست.');
+  for(const [i,x] of (next.quick||[]).entries())if(!String(x.t||'').trim()||!pages.has(x.pg))throw new Error('عنوان یا مقصد کارت سریع '+(i+1)+' معتبر نیست.');
+  for(const [i,x] of (next.books||[]).entries())if(!String(x.t||'').trim()||!Number.isFinite(Number(x.rate))||Number(x.rate)<0||Number(x.rate)>5)throw new Error('عنوان یا امتیاز کارت فروشگاه '+(i+1)+' معتبر نیست.');
+  for(const [i,x] of (next.notes||[]).entries())if(!String(x.t||'').trim())throw new Error('عنوان کارت معرفی '+(i+1)+' نمی‌تواند خالی باشد.');
+  if(!Number.isInteger(next.acts?.hOff)||next.acts.hOff<-24||next.acts.hOff>24)throw new Error('اختلاف ساعت باید عدد صحیح بین ۲۴- و ۲۴ باشد.');
+  if(!Number.isInteger(next.set?.slide)||next.set.slide<1||next.set.slide>20||!Number.isInteger(next.set?.cards)||next.set.cards<1||next.set.cards>20||!Number.isInteger(next.set?.logoSize)||next.set.logoSize<16||next.set.logoSize>96||!['l','r'].includes(next.set?.logoPos))throw new Error('تنظیمات نمایش لوگو، اسلاید یا کارت‌ها معتبر نیست.');
+  if(!['0','1'].includes(String(next.welcome?.on))||!['0','1'].includes(String(next.ann?.on)))throw new Error('وضعیت نمایش خوش‌آمدگویی یا اعلان معتبر نیست.');
+  const saved=await window.ASRAR_MEDIA_CONTENT.save(next);if(saved===false)throw new Error('ذخیره محتوای سایت تأیید نشد.');
+  toast('تمام محتوای سایت ذخیره شد.');adminPage('content');
+ }catch(err){toast('ذخیره محتوای سایت ناموفق بود: '+(err.message||'خطای نامشخص'),true)}
  finally{f.dataset.busy='0';if(submitButton)submitButton.disabled=false}
  return
 }
