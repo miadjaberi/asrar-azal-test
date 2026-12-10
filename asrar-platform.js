@@ -154,19 +154,22 @@ function mediaPathUsed(url,path){
  const value=String(url||'');
  return !!value&&(value.includes(path)||value.includes(encodeURIComponent(path)));
 }
+async function listAsrarProductsForMedia(){
+ const rows=[];let from=0;
+ while(true){const r=await client.from('asrar_products').select('id,title,image_url').order('created_at',{ascending:false}).range(from,from+499);if(r.error)throw r.error;const batch=r.data||[];rows.push(...batch);if(batch.length<500)break;from+=batch.length}
+ return rows;
+}
 async function mediaPanelMarkup(){
  if(!window.ASRAR_MEDIA_CONTENT?.load)throw new Error('پل ارتباطی محتوای سایت بارگذاری نشده است؛ صفحه را تازه‌سازی کنید.');
  const content=await window.ASRAR_MEDIA_CONTENT.load();
- const pr=await client.from('asrar_products').select('id,title,image_url').order('created_at',{ascending:false});
- if(pr.error)throw pr.error;
- const products=pr.data||[],files=await listAsrarAssets(),refs=[];
+ const products=await listAsrarProductsForMedia(),files=await listAsrarAssets(),refs=[],contentSerialized=JSON.stringify(content);
  if(content.brand?.logo)refs.push({label:'لوگوی برند',url:content.brand.logo});
  (content.banners||[]).forEach((x,i)=>{if(x?.img)refs.push({label:'بنر '+(i+1),url:x.img})});
  (content.books||[]).forEach((x,i)=>{if(x?.img)refs.push({label:'جلد '+(x.t||('کتاب '+(i+1))),url:x.img})});
  products.forEach(x=>{if(x.image_url)refs.push({label:'محصول '+x.title,url:x.image_url})});
  const slot=(kind,index,title,url,id='')=>{
   const preview=safeMediaPreview(url);
-  return '<article class="asrar-card asrar-media-slot"><div class="asrar-media-preview">'+(preview?'<img src="'+esc(preview)+'" alt="'+esc(title)+'">':'<span>بدون تصویر</span>')+'</div><div class="asrar-media-info"><b>'+esc(title)+'</b><small>'+(url?'تصویر متصل است':'تصویری انتخاب نشده')+'</small><label class="asrar-secondary asrar-media-pick">انتخاب یا جایگزینی تصویر<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-media-upload="'+kind+'" data-media-index="'+index+'" data-media-id="'+esc(id)+'"></label>'+(url?'<button type="button" class="asrar-danger" data-media-clear="'+kind+'" data-media-index="'+index+'" data-media-id="'+esc(id)+'">حذف از جایگاه</button>':'')+'</div></article>';
+  return '<article class="asrar-card asrar-media-slot"><div class="asrar-media-preview">'+(preview?'<img src="'+esc(preview)+'" alt="'+esc(title)+'">':'<span>بدون تصویر</span>')+'</div><div class="asrar-media-info"><b>'+esc(title)+'</b><small>'+(url?'تصویر متصل است':'تصویری انتخاب نشده')+'</small><label class="asrar-secondary asrar-media-pick">بارگذاری و جایگزینی تصویر<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-media-upload="'+kind+'" data-media-index="'+index+'" data-media-id="'+esc(id)+'"></label>'+(files.length?'<div class="asrar-media-reuse"><select data-media-existing><option value="">انتخاب تصویر موجود از کتابخانه</option>'+files.map(file=>'<option value="'+esc(file.path)+'">'+esc(file.name)+' · '+esc(file.path)+'</option>').join('')+'</select><button type="button" class="asrar-secondary" data-media-use="true" data-media-use-kind="'+kind+'" data-media-use-index="'+index+'" data-media-use-id="'+esc(id)+'">اتصال تصویر موجود</button></div>':'<small>کتابخانه تصویر خالی است؛ ابتدا یک تصویر بارگذاری کنید.</small>')+(url?'<button type="button" class="asrar-danger" data-media-clear="'+kind+'" data-media-index="'+index+'" data-media-id="'+esc(id)+'">حذف از جایگاه</button>':'')+'</div></article>';
  };
  let slots='<h3>جایگاه‌های محتوای سایت</h3><div class="asrar-media-grid">';
  slots+=slot('brand',0,'لوگوی برند',content.brand?.logo||'');
@@ -176,10 +179,10 @@ async function mediaPanelMarkup(){
  products.forEach(x=>slots+=slot('product',0,'محصول · '+x.title,x.image_url||'',x.id));
  slots+='</div>';
  const gallery=files.map(file=>{
-  const used=refs.filter(r=>mediaPathUsed(r.url,file.path));
-  return '<article class="asrar-card asrar-media-file"><img src="'+esc(client.storage.from('asrar-assets').getPublicUrl(file.path).data.publicUrl)+'" alt=""><div><b>'+esc(file.name)+'</b><small>'+esc(file.path)+' · '+(file.size?Number(file.size).toLocaleString('fa-IR')+' بایت':'حجم نامشخص')+'</small><small>'+(used.length?'در حال استفاده: '+esc(used.map(x=>x.label).join('، ')):'بدون اتصال به جایگاه شناخته‌شده')+'</small>'+(used.length?'<button class="asrar-secondary" disabled>ابتدا از جایگاه جدا کنید</button>':'<button type="button" class="asrar-danger" data-media-delete="'+esc(file.path)+'">حذف امن فایل</button>')+'</div></article>';
+  const used=refs.filter(r=>mediaPathUsed(r.url,file.path)),genericUsed=!used.length&&(contentSerialized.includes(file.path)||contentSerialized.includes(encodeURIComponent(file.path)));
+  return '<article class="asrar-card asrar-media-file"><img src="'+esc(client.storage.from('asrar-assets').getPublicUrl(file.path).data.publicUrl)+'" alt=""><div><b>'+esc(file.name)+'</b><small>'+esc(file.path)+' · '+(file.size?Number(file.size).toLocaleString('fa-IR')+' بایت':'حجم نامشخص')+'</small><small>'+(used.length?'در حال استفاده: '+esc(used.map(x=>x.label).join('، ')):genericUsed?'در حال استفاده در سایر محتوای سایت':'بدون اتصال به جایگاه شناخته‌شده')+'</small>'+(used.length||genericUsed?'<button class="asrar-secondary" disabled>ابتدا از تمام جایگاه‌ها جدا کنید</button>':'<button type="button" class="asrar-danger" data-media-delete="'+esc(file.path)+'">حذف امن فایل</button>')+'</div></article>';
  }).join('');
- return '<p class="asrar-muted">مدیریت یکپارچه لوگو، بنرها، جلد کتاب‌ها و تصاویر محصولات. حذف فایل فقط وقتی مجاز است که به هیچ جایگاه شناخته‌شده‌ای متصل نباشد.</p>'+slots+'<h3>کتابخانه فایل‌های تصویری · '+files.length+' فایل</h3><div class="asrar-media-gallery">'+(gallery||'<p class="asrar-muted">هنوز فایلی در فضای تصویری اسرار ازل بارگذاری نشده است.</p>')+'</div>';
+ return '<p class="asrar-muted">مدیریت یکپارچه لوگو، بنرها، جلد کتاب‌ها و تصاویر محصولات. می‌توانید تصویر تازه بارگذاری کنید یا از کتابخانه موجود استفاده کنید. حذف فایل فقط وقتی مجاز است که در هیچ جایگاه شناخته‌شده یا محتوای دیگری استفاده نشده باشد.</p><div class="asrar-card"><h3>افزودن تصویر به کتابخانه</h3><label class="asrar-secondary asrar-media-pick">بارگذاری فایل بدون اتصال به جایگاه<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-media-upload="library" data-media-index="0" data-media-id=""></label><small>تصویر پس از بارگذاری در فهرست تصاویر موجود برای اتصال به هر جایگاه قرار می‌گیرد.</small></div>'+slots+'<h3>کتابخانه فایل‌های تصویری · '+files.length+' فایل</h3><div class="asrar-media-gallery">'+(gallery||'<p class="asrar-muted">هنوز فایلی در فضای تصویری اسرار ازل بارگذاری نشده است.</p>')+'</div>';
 }
 async function updateMediaSlot(kind,index,id,url){
  if(kind==='product'){
@@ -197,14 +200,13 @@ async function updateMediaSlot(kind,index,id,url){
 }
 async function mediaReferences(path){
  const bridge=window.ASRAR_MEDIA_CONTENT,content=await bridge.load();
- const p=await client.from('asrar_products').select('id,title,image_url');
- if(p.error)throw p.error;
+ const products=await listAsrarProductsForMedia();
  const refs=[];
  if(content.brand?.logo&&mediaPathUsed(content.brand.logo,path))refs.push('لوگوی برند');
  (content.banners||[]).forEach((x,i)=>{if(mediaPathUsed(x?.img,path))refs.push('بنر '+(i+1))});
  (content.books||[]).forEach((x,i)=>{if(mediaPathUsed(x?.img,path))refs.push('جلد کتاب '+(i+1))});
- (p.data||[]).forEach(x=>{if(mediaPathUsed(x.image_url,path))refs.push('محصول '+x.title)});
- if(JSON.stringify(content).includes(path)&&!refs.length)refs.push('سایر بخش‌های محتوای سایت');
+ products.forEach(x=>{if(mediaPathUsed(x.image_url,path))refs.push('محصول '+x.title)});
+ const serialized=JSON.stringify(content);if((serialized.includes(path)||serialized.includes(encodeURIComponent(path)))&&!refs.length)refs.push('سایر بخش‌های محتوای سایت');
  return refs;
 }
 async function handleMediaUpload(input){
@@ -223,7 +225,7 @@ async function handleMediaUpload(input){
  if(up.error)return toast('بارگذاری تصویر ناموفق بود: '+up.error.message,true);
  const url=client.storage.from('asrar-assets').getPublicUrl(up.data.path).data?.publicUrl;
  if(!url){await client.storage.from('asrar-assets').remove([up.data.path]);return toast('آدرس تصویر ساخته نشد؛ فایل موقت پاک شد.',true)}
- try{await updateMediaSlot(kind,index,id,url);toast('تصویر بارگذاری و به جایگاه متصل شد.');adminPage('media')}
+ try{if(kind==='library'){toast('تصویر به کتابخانه افزوده شد.');adminPage('media');return}await updateMediaSlot(kind,index,id,url);toast('تصویر بارگذاری و به جایگاه متصل شد.');adminPage('media')}
  catch(err){let cleanupNote='';try{const cleanup=await client.storage.from('asrar-assets').remove([up.data.path]);if(cleanup.error)cleanupNote=' پاک‌سازی خودکار فایل انجام نشد؛ فایل بدون اتصال در کتابخانه تصاویر باقی می‌ماند.'}catch(cleanupError){cleanupNote=' پاک‌سازی خودکار فایل انجام نشد؛ فایل بدون اتصال در کتابخانه تصاویر باقی می‌ماند.'}toast('اتصال تصویر ذخیره نشد: '+(err.message||'خطای نامشخص')+cleanupNote,true)}
  }catch(err){toast('بارگذاری تصویر انجام نشد: '+(err.message||'خطای نامشخص'),true)}
 }
@@ -374,7 +376,8 @@ const replyForm=$('#asrar-admin-reply');if(replyForm)replyForm.onsubmit=async e=
 }
 layer.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;
 if(b.dataset.mediaClear){const kind=b.dataset.mediaClear,index=Number(b.dataset.mediaIndex)||0,id=b.dataset.mediaId||'';if(!confirm('تصویر از این جایگاه جدا شود؟ فایل اصلی فقط در صورت بدون‌استفاده بودن جداگانه قابل حذف است.'))return;try{await updateMediaSlot(kind,index,id,'');toast('تصویر از جایگاه جدا شد.');adminPage('media')}catch(err){toast('حذف اتصال تصویر ناموفق بود: '+(err.message||'خطای نامشخص'),true)}return}
-if(b.dataset.mediaDelete){const path=b.dataset.mediaDelete;try{const refs=await mediaReferences(path);if(refs.length)return toast('حذف مجاز نیست؛ فایل هنوز استفاده می‌شود: '+refs.join('، '),true);if(!confirm('فایل بدون استفاده از فضای تصویری حذف شود؟ این عملیات قابل بازگشت نیست.'))return;const removed=await client.storage.from('asrar-assets').remove([path]);if(removed.error)throw removed.error;toast('فایل تصویری حذف شد.');adminPage('media')}catch(err){toast('حذف فایل ناموفق بود: '+(err.message||'خطای نامشخص'),true)}return}
+if(b.dataset.mediaUse){const slot=b.closest('.asrar-media-slot'),select=slot?.querySelector('[data-media-existing]'),path=select?.value;if(!path)return toast('ابتدا یک تصویر از کتابخانه انتخاب کنید.',true);const url=client.storage.from('asrar-assets').getPublicUrl(path).data?.publicUrl;if(!url)return toast('آدرس تصویر انتخاب‌شده معتبر نیست.',true);try{await updateMediaSlot(b.dataset.mediaUseKind,Number(b.dataset.mediaUseIndex)||0,b.dataset.mediaUseId||'',url);toast('تصویر موجود به جایگاه متصل شد.');adminPage('media')}catch(err){toast('اتصال تصویر موجود ناموفق بود: '+(err.message||'خطای نامشخص'),true)}return}
+if(b.dataset.mediaDelete){const path=b.dataset.mediaDelete;try{const refs=await mediaReferences(path);if(refs.length)return toast('حذف مجاز نیست؛ فایل هنوز استفاده می‌شود: '+refs.join('، '),true);if(!confirm('فایل بدون استفاده از فضای تصویری حذف شود؟ این عملیات قابل بازگشت نیست.'))return;const verify=await mediaReferences(path);if(verify.length)return toast('فایل پس از بررسی دوباره به جایگاه متصل شده است؛ حذف متوقف شد: '+verify.join('، '),true);const removed=await client.storage.from('asrar-assets').remove([path]);if(removed.error)throw removed.error;if(Array.isArray(removed.data)&&!removed.data.length)throw new Error('فایل حذف نشد یا در کتابخانه پیدا نشد.');toast('فایل تصویری حذف شد.');adminPage('media')}catch(err){toast('حذف فایل ناموفق بود: '+(err.message||'خطای نامشخص'),true)}return}
 if(b.hasAttribute('data-product-reset')){const form=layer.querySelector('#asrar-product-add');if(form){form.reset();form.elements.product_id.value='';form.elements.image_url.value='';const preview=layer.querySelector('#asrar-product-image-preview');preview.removeAttribute('src');preview.style.display='none';layer.querySelector('#asrar-product-form-title').textContent='افزودن محصول'}return}
 if(b.hasAttribute('data-close')){layer.style.display='none';return}
  if(b.hasAttribute('data-logout-admin')){b.disabled=true;try{if(S.notifyChannel){try{await client.removeChannel(S.notifyChannel)}catch(e){}}const signedOut=await client.auth.signOut({scope:'local'});if(signedOut.error)throw signedOut.error;S={user:null,profile:null,admin:false,mode:'login',modal:0,thread:null,notifyChannel:null};document.body.classList.add('asrar-needs-auth');document.body.classList.remove('asrar-is-admin');layer.style.display='none';gateView('login','از حساب مدیریت خارج شدید؛ برای ورود کاربر، شماره و PIN را وارد کنید.')}catch(err){b.disabled=false;toast('خروج مدیریت انجام نشد: '+(err.message||'خطای نامشخص'),true)}return}
