@@ -204,9 +204,11 @@ async function mediaReferences(path){
  (content.banners||[]).forEach((x,i)=>{if(mediaPathUsed(x?.img,path))refs.push('بنر '+(i+1))});
  (content.books||[]).forEach((x,i)=>{if(mediaPathUsed(x?.img,path))refs.push('جلد کتاب '+(i+1))});
  (p.data||[]).forEach(x=>{if(mediaPathUsed(x.image_url,path))refs.push('محصول '+x.title)});
+ if(JSON.stringify(content).includes(path)&&!refs.length)refs.push('سایر بخش‌های محتوای سایت');
  return refs;
 }
 async function handleMediaUpload(input){
+ try{
  const file=input.files?.[0];input.value='';if(!file)return;
  const allowed={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
  if(!allowed[file.type]||file.size<1||file.size>5242880){toast('تصویر باید JPG، PNG، WEBP یا GIF و حداکثر ۵ مگابایت باشد.',true);return}
@@ -222,7 +224,8 @@ async function handleMediaUpload(input){
  const url=client.storage.from('asrar-assets').getPublicUrl(up.data.path).data?.publicUrl;
  if(!url){await client.storage.from('asrar-assets').remove([up.data.path]);return toast('آدرس تصویر ساخته نشد؛ فایل موقت پاک شد.',true)}
  try{await updateMediaSlot(kind,index,id,url);toast('تصویر بارگذاری و به جایگاه متصل شد.');adminPage('media')}
- catch(err){await client.storage.from('asrar-assets').remove([up.data.path]);toast('اتصال تصویر ذخیره نشد؛ فایل بارگذاری‌شده پاک شد: '+(err.message||'خطای نامشخص'),true)}
+ catch(err){try{await client.storage.from('asrar-assets').remove([up.data.path])}catch(cleanupError){}toast('اتصال تصویر ذخیره نشد؛ فایل بارگذاری‌شده برای پاک‌سازی علامت‌گذاری شد: '+(err.message||'خطای نامشخص'),true)}
+ }catch(err){toast('بارگذاری تصویر انجام نشد: '+(err.message||'خطای نامشخص'),true)}
 }
 async function adminPage(tab){
 if(!S.admin)return gateView('admin');
