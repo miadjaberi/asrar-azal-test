@@ -37,6 +37,7 @@ assert.equal([...tariffKeys].filter(k => /^modal_\d+$/.test(k)).length, 25, 'Exp
 assert.ok(tariffKeys.has('request_display'), 'Separate request-display tariff is missing.');
 assert.ok(forms['16'].includes('id="hamzadResult"') && forms['16'].includes('id="hamzadNumber"') && forms['16'].includes('id="hamzadDescription"'), 'Hamzad result contract is incomplete.');
 assert.ok(forms['18'].includes('id="mokelRequest"') && forms['18'].includes('id="mokelRequestResult"') && forms['18'].includes('onclick="displayMokelRequest()"'), 'Mokel request-display contract is incomplete.');
+assert.ok(engine.includes('const abjadHejai = {'), 'Kafe Hejai abjad table missing.');
 assert.ok(engine.includes('function getRamlQuestionBank()') && engine.includes('bank.length !== 46') && app.includes('window.populateRamlQuestions()'), 'Raml question bank validation/population is incomplete.');
 assert.ok(engine.includes('function applyModalFormOverrides(index,html){\n const saved='), 'Modal form overrides are still disabled.');
 assert.ok(!app.includes('delete content.modalOverrides.forms'), 'Normalizer still deletes form overrides.');
