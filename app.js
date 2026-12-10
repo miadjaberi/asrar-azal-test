@@ -1041,13 +1041,13 @@ window.ASRAR_MODAL_EDITOR_API=Object.freeze({
   Object.entries(payload?.fields||{}).forEach(([id,value])=>{
    const base=allowedFields.get(id);if(!base)return;
    const field={};
-   if(base.label)field.label=String(value?.label??base.label).slice(0,200);
+   if(base.label){field.label=String(value?.label??base.label).trim().slice(0,200);if(!field.label)throw new Error('متن برچسب ورودی نمی‌تواند خالی باشد: '+id)}
    field.placeholder=String(value?.placeholder??base.placeholder).slice(0,200);
-   if(base.type==='select')field.options=base.options.map((o,i)=>String(value?.options?.[i]??o.text).slice(0,250));
+   if(base.type==='select'){field.options=base.options.map((o,i)=>String(value?.options?.[i]??o.text).trim().slice(0,250));if(field.options.some(x=>!x))throw new Error('متن گزینه‌های فهرست نمی‌تواند خالی باشد: '+id)}
    form.fields[id]=field;
   });
-  Object.entries(payload?.buttons||{}).forEach(([id,value])=>{if(allowedButtons.has(id))form.buttons[id]=String(value||'').trim().slice(0,120)});
-  Object.entries(payload?.choices||{}).forEach(([id,value])=>{if(allowedChoices.has(id))form.choices[id]=String(value||'').trim().slice(0,120)});
+  Object.entries(payload?.buttons||{}).forEach(([id,value])=>{if(allowedButtons.has(id)){const text=String(value||'').trim().slice(0,120);if(!text)throw new Error('متن دکمه محاسبه نمی‌تواند خالی باشد.');form.buttons[id]=text}});
+  Object.entries(payload?.choices||{}).forEach(([id,value])=>{if(allowedChoices.has(id)){const text=String(value||'').trim().slice(0,120);if(!text)throw new Error('متن گزینه انتخابی نمی‌تواند خالی باشد.');form.choices[id]=text}});
   content.modalOverrides.forms[String(n)]=form;
   await window.ASRAR_MEDIA_CONTENT.save(content);return true;
  },
