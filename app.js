@@ -151,6 +151,28 @@ window.ASRAR_LEGACY_ADMIN_OPEN=()=>{ADM=true;openAdm()};
 if(!HAS)try{const x=localStorage.getItem('site');if(x){const saved=JSON.parse(x);C={...structuredClone(D),...saved};if((saved.rev||0)<(D.rev||0)){C.books=structuredClone(D.books);C.secT=D.secT;C.rev=D.rev;}}}catch(e){}
 render();setNav(0);
 async function loadSupabaseContent(){if(!sbClient)return;const cfg=window.ASRAR_SUPABASE_CONFIG||{};try{const {data,error}=await sbClient.from(cfg.contentTable||'site_content').select('content').eq('key',cfg.contentKey||'main').maybeSingle();if(error)throw error;if(data?.content&&typeof data.content==='object'){C={...structuredClone(D),...data.content};render()}}catch(e){console.error('Supabase content load failed',e)}finally{startM()}}
+window.ASRAR_MEDIA_CONTENT = Object.freeze({
+  async load(){
+    if(!sbClient)throw new Error('اتصال آنلاین محتوا در دسترس نیست.');
+    const cfg=window.ASRAR_SUPABASE_CONFIG||{};
+    const {data,error}=await sbClient.from(cfg.contentTable||'site_content').select('content').eq('key',cfg.contentKey||'main').maybeSingle();
+    if(error)throw error;
+    C={...structuredClone(D),...(data?.content&&typeof data.content==='object'?data.content:{})};
+    render();
+    return structuredClone(C);
+  },
+  async save(next){
+    if(!sbClient)throw new Error('اتصال آنلاین محتوا در دسترس نیست.');
+    if(!next||typeof next!=='object'||Array.isArray(next))throw new Error('ساختار محتوای ارسالی معتبر نیست.');
+    const cfg=window.ASRAR_SUPABASE_CONFIG||{};
+    const payload={key:cfg.contentKey||'main',content:next,updated_at:new Date().toISOString()};
+    const {error}=await sbClient.from(cfg.contentTable||'site_content').upsert(payload,{onConflict:'key'});
+    if(error)throw error;
+    C={...structuredClone(D),...structuredClone(next)};
+    render();
+    return true;
+  }
+});
 if(sbClient)loadSupabaseContent();
 
 // قفل کردن حرکت صفحه (جلوگیری از کشیده شدن کل اپ)
