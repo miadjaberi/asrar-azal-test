@@ -20,3 +20,17 @@ jobs:
           node --check asrar-platform.js
       - name: Validate modal contracts
         run: node scripts/validate-modal-contract.mjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve test site
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/asrar-modal-server.log 2>&1 &
+          echo $! > /tmp/asrar-modal-server.pid
+      - name: Run modal browser checks
+        run: node scripts/test-modal-browser.mjs
+      - name: Stop test site
+        if: always()
+        run: |
+          if [ -f /tmp/asrar-modal-server.pid ]; then kill "$(cat /tmp/asrar-modal-server.pid)" || true; fi
