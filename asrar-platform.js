@@ -224,7 +224,7 @@ async function handleMediaUpload(input){
  const up=await client.storage.from('asrar-assets').upload(path,file,{upsert:false,contentType:file.type});
  if(up.error)return toast('بارگذاری تصویر ناموفق بود: '+up.error.message,true);
  const url=client.storage.from('asrar-assets').getPublicUrl(up.data.path).data?.publicUrl;
- if(!url){await client.storage.from('asrar-assets').remove([up.data.path]);return toast('آدرس تصویر ساخته نشد؛ فایل موقت پاک شد.',true)}
+ if(!url){const cleanup=await client.storage.from('asrar-assets').remove([up.data.path]);if(cleanup.error)throw new Error('آدرس تصویر ساخته نشد و پاک‌سازی فایل موقت ناموفق بود: '+cleanup.error.message);return toast('آدرس تصویر ساخته نشد؛ فایل موقت پاک شد.',true)}
  try{if(kind==='library'){toast('تصویر به کتابخانه افزوده شد.');adminPage('media');return}await updateMediaSlot(kind,index,id,url);toast('تصویر بارگذاری و به جایگاه متصل شد.');adminPage('media')}
  catch(err){let cleanupNote='';try{const cleanup=await client.storage.from('asrar-assets').remove([up.data.path]);if(cleanup.error)cleanupNote=' پاک‌سازی خودکار فایل انجام نشد؛ فایل بدون اتصال در کتابخانه تصاویر باقی می‌ماند.'}catch(cleanupError){cleanupNote=' پاک‌سازی خودکار فایل انجام نشد؛ فایل بدون اتصال در کتابخانه تصاویر باقی می‌ماند.'}toast('اتصال تصویر ذخیره نشد: '+(err.message||'خطای نامشخص')+cleanupNote,true)}
  }catch(err){toast('بارگذاری تصویر انجام نشد: '+(err.message||'خطای نامشخص'),true)}
