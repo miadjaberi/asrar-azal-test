@@ -58,7 +58,7 @@ create or replace function public.asrar_set_order_snapshot()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public
 as $function$
 declare
   p public.asrar_products%rowtype;
@@ -71,10 +71,6 @@ begin
 
   if not found then
     raise exception 'محصول در دسترس نیست';
-  end if;
-
-  if new.quantity < 1 then
-    raise exception 'تعداد سفارش معتبر نیست';
   end if;
 
   if p.stock < new.quantity then
@@ -98,10 +94,10 @@ begin
   base_amount := new.unit_price * new.quantity;
   new.discount_amount := 0;
 
-  if new.discount_code <> '' then
+  if nullif(trim(new.discount_code), '') is not null then
     select * into d
     from public.asrar_discount_codes
-    where code = new.discount_code
+    where upper(code) = upper(trim(new.discount_code))
       and is_active = true
       and (starts_at is null or starts_at <= now())
       and (expires_at is null or expires_at > now())
