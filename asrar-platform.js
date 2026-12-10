@@ -122,15 +122,118 @@ async function notifications(){
  frame('اعلان‌ها',html);
 }
 async function profile(){let [w,n]=await Promise.all([client.from('asrar_coin_wallets').select('balance').eq('user_id',S.user.id).maybeSingle(),client.from('asrar_notifications').select('id',{count:'exact',head:true}).eq('recipient_role','user').eq('recipient_id',S.user.id).is('read_at',null)]);frame('حساب کاربری','<section class="asrar-balance-card"><small>'+esc(S.profile?.name||'کاربر')+'</small><strong>'+esc(S.profile?.phone||'')+'</strong><span>'+money(w.data?.balance||0)+' سکه</span></section><div class="asrar-stack"><button class="asrar-card asrar-action" data-view="wallet">کیف پول سکه</button><button class="asrar-card asrar-action" data-view="orders">سفارش‌های من</button><button class="asrar-card asrar-action" data-view="support">پیام‌ها و درخواست‌های پشتیبانی</button><button class="asrar-card asrar-action" data-view="rules">قوانین و مقررات</button><button class="asrar-card asrar-action" data-view="notifications">اعلان‌ها '+((n.count||0)>0?'('+n.count+' خوانده‌نشده)':'')+'</button><button class="asrar-danger" data-logout>خروج از حساب</button></div>')}
+
+function safeMediaPreview(value){
+ const raw=String(value||'');if(!raw)return '';
+ const cfg=window.ASRAR_SUPABASE_CONFIG||{};
+ try{const u=new URL(raw),base=new URL(cfg.url);if(u.protocol==='https:'&&u.origin===base.origin&&u.pathname.startsWith('/storage/v1/object/public/asrar-assets/'))return u.href}catch(e){}
+ if(/^\/?shop\/[a-z0-9._-]+$/i.test(raw))return raw;
+ return '';
+}
+async function listAsrarAssets(){
+ const bucket=client.storage.from('asrar-assets'),files=[];
+ async function walk(folder='',depth=0){
+  let offset=0;
+  while(true){
+   const {data,error}=await bucket.list(folder,{limit:500,offset,sortBy:{column:'created_at',order:'desc'}});
+   if(error)throw error;
+   const rows=data||[];
+   for(const item of rows){
+    if((item.id===null||item.metadata===null)&&depth<3){const child=folder?folder+'/'+item.name:item.name;await walk(child,depth+1);continue}
+    const path=folder?folder+'/'+item.name:item.name;
+    if(item.name)files.push({path,name:item.name,mime:item.metadata?.mimetype||'',size:Number(item.metadata?.size)||0,created:item.created_at||item.updated_at||''});
+   }
+   if(rows.length<500)break;
+   offset+=rows.length;
+  }
+ }
+ await walk();
+ return files;
+}
+function mediaPathUsed(url,path){
+ const value=String(url||'');
+ return !!value&&(value.includes(path)||value.includes(encodeURIComponent(path)));
+}
+async function mediaPanelMarkup(){
+ if(!window.ASRAR_MEDIA_CONTENT?.load)throw new Error('پل ارتباطی محتوای سایت بارگذاری نشده است؛ صفحه را تازه‌سازی کنید.');
+ const content=await window.ASRAR_MEDIA_CONTENT.load();
+ const pr=await client.from('asrar_products').select('id,title,image_url').order('created_at',{ascending:false});
+ if(pr.error)throw pr.error;
+ const products=pr.data||[],files=await listAsrarAssets(),refs=[];
+ if(content.brand?.logo)refs.push({label:'لوگوی برند',url:content.brand.logo});
+ (content.banners||[]).forEach((x,i)=>{if(x?.img)refs.push({label:'بنر '+(i+1),url:x.img})});
+ (content.books||[]).forEach((x,i)=>{if(x?.img)refs.push({label:'جلد '+(x.t||('کتاب '+(i+1))),url:x.img})});
+ products.forEach(x=>{if(x.image_url)refs.push({label:'محصول '+x.title,url:x.image_url})});
+ const slot=(kind,index,title,url,id='')=>{
+  const preview=safeMediaPreview(url);
+  return '<article class="asrar-card asrar-media-slot"><div class="asrar-media-preview">'+(preview?'<img src="'+esc(preview)+'" alt="'+esc(title)+'">':'<span>بدون تصویر</span>')+'</div><div class="asrar-media-info"><b>'+esc(title)+'</b><small>'+(url?'تصویر متصل است':'تصویری انتخاب نشده')+'</small><label class="asrar-secondary asrar-media-pick">انتخاب یا جایگزینی تصویر<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-media-upload="'+kind+'" data-media-index="'+index+'" data-media-id="'+esc(id)+'"></label>'+(url?'<button type="button" class="asrar-danger" data-media-clear="'+kind+'" data-media-index="'+index+'" data-media-id="'+esc(id)+'">حذف از جایگاه</button>':'')+'</div></article>';
+ };
+ let slots='<h3>جایگاه‌های محتوای سایت</h3><div class="asrar-media-grid">';
+ slots+=slot('brand',0,'لوگوی برند',content.brand?.logo||'');
+ (content.banners||[]).forEach((x,i)=>slots+=slot('banner',i,'بنر '+(i+1)+' · '+(x.t||''),x.img||''));
+ (content.books||[]).forEach((x,i)=>slots+=slot('book',i,'جلد کتاب · '+(x.t||('کتاب '+(i+1))),x.img||''));
+ slots+='</div><h3>تصاویر محصولات فروشگاه</h3><div class="asrar-media-grid">';
+ products.forEach(x=>slots+=slot('product',0,'محصول · '+x.title,x.image_url||'',x.id));
+ slots+='</div>';
+ const gallery=files.map(file=>{
+  const used=refs.filter(r=>mediaPathUsed(r.url,file.path));
+  return '<article class="asrar-card asrar-media-file"><img src="'+esc(client.storage.from('asrar-assets').getPublicUrl(file.path).data.publicUrl)+'" alt=""><div><b>'+esc(file.name)+'</b><small>'+esc(file.path)+' · '+(file.size?moneyText(file.size)+' بایت':'حجم نامشخص')+'</small><small>'+(used.length?'در حال استفاده: '+esc(used.map(x=>x.label).join('، ')):'بدون اتصال به جایگاه شناخته‌شده')+'</small>'+(used.length?'<button class="asrar-secondary" disabled>ابتدا از جایگاه جدا کنید</button>':'<button type="button" class="asrar-danger" data-media-delete="'+esc(file.path)+'">حذف امن فایل</button>')+'</div></article>';
+ }).join('');
+ return '<p class="asrar-muted">مدیریت یکپارچه لوگو، بنرها، جلد کتاب‌ها و تصاویر محصولات. حذف فایل فقط وقتی مجاز است که به هیچ جایگاه شناخته‌شده‌ای متصل نباشد.</p>'+slots+'<h3>کتابخانه فایل‌های تصویری · '+files.length+' فایل</h3><div class="asrar-media-gallery">'+(gallery||'<p class="asrar-muted">هنوز فایلی در فضای تصویری اسرار ازل بارگذاری نشده است.</p>')+'</div>';
+}
+async function updateMediaSlot(kind,index,id,url){
+ if(kind==='product'){
+  const r=await client.from('asrar_products').update({image_url:url,updated_at:new Date().toISOString()}).eq('id',id).select('id').maybeSingle();
+  if(r.error)throw r.error;if(!r.data)throw new Error('محصول برای به‌روزرسانی پیدا نشد.');
+  return;
+ }
+ const bridge=window.ASRAR_MEDIA_CONTENT;if(!bridge?.load||!bridge?.save)throw new Error('پل محتوای سایت در دسترس نیست.');
+ const content=await bridge.load();
+ if(kind==='brand'){content.brand=content.brand||{};content.brand.logo=url}
+ else if(kind==='banner'&&content.banners?.[index])content.banners[index].img=url;
+ else if(kind==='book'&&content.books?.[index])content.books[index].img=url;
+ else throw new Error('جایگاه تصویر معتبر نیست.');
+ await bridge.save(content);
+}
+async function mediaReferences(path){
+ const bridge=window.ASRAR_MEDIA_CONTENT,content=await bridge.load();
+ const p=await client.from('asrar_products').select('id,title,image_url');
+ if(p.error)throw p.error;
+ const refs=[];
+ if(content.brand?.logo&&mediaPathUsed(content.brand.logo,path))refs.push('لوگوی برند');
+ (content.banners||[]).forEach((x,i)=>{if(mediaPathUsed(x?.img,path))refs.push('بنر '+(i+1))});
+ (content.books||[]).forEach((x,i)=>{if(mediaPathUsed(x?.img,path))refs.push('جلد کتاب '+(i+1))});
+ (p.data||[]).forEach(x=>{if(mediaPathUsed(x.image_url,path))refs.push('محصول '+x.title)});
+ return refs;
+}
+async function handleMediaUpload(input){
+ const file=input.files?.[0];input.value='';if(!file)return;
+ const allowed={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
+ if(!allowed[file.type]||file.size<1||file.size>5242880){toast('تصویر باید JPG، PNG، WEBP یا GIF و حداکثر ۵ مگابایت باشد.',true);return}
+ const bytes=new Uint8Array(await file.slice(0,12).arrayBuffer()),valid=
+  (file.type==='image/jpeg'&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255)||
+  (file.type==='image/png'&&bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71)||
+  (file.type==='image/webp'&&String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP')||
+  (file.type==='image/gif'&&['GIF87a','GIF89a'].includes(String.fromCharCode(...bytes.slice(0,6))));
+ if(!valid){toast('محتوای واقعی فایل با نوع تصویر اعلام‌شده سازگار نیست.',true);return}
+ const kind=input.dataset.mediaUpload,index=Number(input.dataset.mediaIndex)||0,id=input.dataset.mediaId||'',ext=allowed[file.type],path='library/'+uid()+'.'+ext;
+ const up=await client.storage.from('asrar-assets').upload(path,file,{upsert:false,contentType:file.type});
+ if(up.error)return toast('بارگذاری تصویر ناموفق بود: '+up.error.message,true);
+ const url=client.storage.from('asrar-assets').getPublicUrl(up.data.path).data?.publicUrl;
+ if(!url){await client.storage.from('asrar-assets').remove([up.data.path]);return toast('آدرس تصویر ساخته نشد؛ فایل موقت پاک شد.',true)}
+ try{await updateMediaSlot(kind,index,id,url);toast('تصویر بارگذاری و به جایگاه متصل شد.');adminPage('media')}
+ catch(err){await client.storage.from('asrar-assets').remove([up.data.path]);toast('اتصال تصویر ذخیره نشد؛ فایل بارگذاری‌شده پاک شد: '+(err.message||'خطای نامشخص'),true)}
+}
 async function adminPage(tab){
 if(!S.admin)return gateView('admin');
-const tabs=[['dashboard','نمای کلی'],['products','محصولات و موجودی'],['orders','سفارش‌ها'],['packages','بسته‌های سکه'],['requests','درخواست سکه'],['discounts','کدهای تخفیف'],['costs','هزینه مودال‌ها'],['ledger','گردش سکه'],['users','کاربران و دسترسی'],['support','پیام‌ها'],['notifications','اعلان‌ها'],['payments','تنظیمات پرداخت'],['content','محتوا']];
+const tabs=[['dashboard','نمای کلی'],['media','مدیریت تصاویر'],['products','محصولات و موجودی'],['orders','سفارش‌ها'],['packages','بسته‌های سکه'],['requests','درخواست سکه'],['discounts','کدهای تخفیف'],['costs','هزینه مودال‌ها'],['ledger','گردش سکه'],['users','کاربران و دسترسی'],['support','پیام‌ها'],['notifications','اعلان‌ها'],['payments','تنظیمات پرداخت'],['content','محتوا']];
 const moneyText=v=>money(v==null?0:v);
 const dateText=v=>v?new Date(v).toLocaleString('fa-IR'):'هنوز ثبت نشده';
 const fail=(r,label)=>{if(r?.error)throw new Error(label+': '+r.error.message);return r};
 frame('کنترل پنل مدیریت','<p class="asrar-muted">در حال بارگذاری بخش مدیریت…</p>');
 try{
 let body='';
+if(tab==='media'){body=await mediaPanelMarkup();}
 if(tab==='dashboard'){
 const [u,o,r,m,p,w,n]=await Promise.all([
 client.from('profiles').select('id',{count:'exact',head:true}),
