@@ -1,0 +1,22 @@
+name: Modal engine validation
+on:
+  push:
+    branches:
+      - work/modal-rebuild-from-kafe-20261211
+  pull_request:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check asrar-modal-engine.js
+          node --check asrar-modals.js
+          node --check asrar-platform.js
+      - name: Validate modal contracts
+        run: node scripts/validate-modal-contract.mjs
