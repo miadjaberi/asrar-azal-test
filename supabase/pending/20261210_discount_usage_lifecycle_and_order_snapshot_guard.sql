@@ -145,7 +145,7 @@ begin
     where id = old.product_id;
   end if;
 
-  if old.status not in ('rejected', 'cancelled')
+  if old.status not in ('rejected', 'cancelled', 'completed')
      and new.status in ('rejected', 'cancelled')
      and nullif(btrim(old.discount_code), '') is not null then
     update public.asrar_discount_codes
@@ -189,6 +189,10 @@ begin
 
     if new.payment_status not in ('unpaid', 'pending', 'paid', 'rejected') then
       raise exception 'invalid_order_payment_status';
+    end if;
+
+    if old.status = 'completed' and new.status is distinct from 'completed' then
+      raise exception 'completed_order_cannot_be_reopened_or_cancelled';
     end if;
 
     if old.status in ('rejected', 'cancelled')
