@@ -218,7 +218,7 @@ async function handleMediaUpload(input){
   (file.type==='image/webp'&&String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP')||
   (file.type==='image/gif'&&['GIF87a','GIF89a'].includes(String.fromCharCode(...bytes.slice(0,6))));
  if(!valid){toast('محتوای واقعی فایل با نوع تصویر اعلام‌شده سازگار نیست.',true);return}
- const kind=input.dataset.mediaUpload,index=Number(input.dataset.mediaIndex)||0,id=input.dataset.mediaId||'',ext=allowed[file.type],path='library/'+uid()+'.'+ext;
+ const kind=input.dataset.mediaUpload,index=Number(input.dataset.mediaIndex)||0,id=input.dataset.mediaId||'',ext=allowed[file.type],path=(kind==='product'?'products/':'library/')+uid()+'.'+ext;
  const up=await client.storage.from('asrar-assets').upload(path,file,{upsert:false,contentType:file.type});
  if(up.error)return toast('بارگذاری تصویر ناموفق بود: '+up.error.message,true);
  const url=client.storage.from('asrar-assets').getPublicUrl(up.data.path).data?.publicUrl;
