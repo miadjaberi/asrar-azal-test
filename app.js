@@ -1022,7 +1022,7 @@ window.ASRAR_MODAL_EDITOR_API=Object.freeze({
   const meta=C.modals?.[Number(index)];if(!meta)throw new Error('مودال پیدا نشد.');
   const template=ASRAR_MODAL_TEMPLATE_INDEX[Number(index)],raw=window.ASRAR_MODAL_HTML?.[template]||'',html=applyModalFormOverrides(Number(index),raw);
   const doc=new DOMParser().parseFromString(html,'text/html');
-  const fields=[...doc.querySelectorAll('input[id],textarea[id],select[id]')].map(el=>{
+  const fields=[...doc.querySelectorAll('input[id]:not([type="hidden"]),textarea[id],select[id]')].map(el=>{
    const label=el.closest('.input-group')?.querySelector('label');
    return {id:el.id,label:label&&!label.contains(el)?label.textContent.trim():'',placeholder:el.getAttribute('placeholder')||'',type:el.tagName.toLowerCase(),options:el.tagName==='SELECT'?[...el.options].map(o=>({value:o.value,text:o.textContent.trim()})):[]};
   });
