@@ -440,8 +440,42 @@ if(f.id==='asrar-product-add'){
  finally{f.dataset.busy='0';if(submitButton)submitButton.disabled=false}
  return
 }
-if(f.id==='asrar-discount-add'){e.preventDefault();let d=new FormData(f),exp=d.get('expires_at'),start=d.get('starts_at'),value=Number(d.get('value'));if(!Number.isFinite(value)||value<=0)return toast('مقدار تخفیف باید بیشتر از صفر باشد.',true);if(d.get('type')==='percent'&&value>100)return toast('تخفیف درصدی نمی‌تواند بیشتر از ۱۰۰ باشد.',true);let r=await client.from('asrar_discount_codes').insert({code:String(d.get('code')).trim().toUpperCase(),discount_type:d.get('type'),discount_value:value,max_uses:d.get('max_uses')?Number(d.get('max_uses')):null,starts_at:start?new Date(start).toISOString():null,expires_at:exp?new Date(exp).toISOString():null,is_active:true});if(r.error)toast(r.error.message,true);else{toast('کد تخفیف ثبت شد.');adminPage('discounts')}}
-if(f.id==='asrar-package-add'){e.preventDefault();let d=new FormData(f),coins=Number(d.get('coins')),bonus=Number(d.get('bonus')||0),price=Number(d.get('price'));if(!Number.isInteger(coins)||coins<1||!Number.isInteger(bonus)||bonus<0||!Number.isFinite(price)||price<0)return toast('مقادیر بسته سکه معتبر نیست.',true);let r=await client.from('asrar_coin_packages').insert({title:String(d.get('title')).trim(),description:String(d.get('description')||''),coins,bonus_coins:bonus,price,currency:'IRT',sort_order:Number(d.get('sort_order')||0),is_active:true});if(r.error)toast(r.error.message,true);else{toast('بسته سکه ثبت شد.');adminPage('packages')}}
+if(f.id==='asrar-discount-add'){
+ e.preventDefault();if(f.dataset.busy==='1')return;f.dataset.busy='1';const submitButton=f.querySelector('button[type="submit"]');if(submitButton)submitButton.disabled=true;
+ try{
+  const d=new FormData(f),id=String(d.get('discount_id')||'').trim(),code=String(d.get('code')||'').trim().toUpperCase(),type=String(d.get('type')||''),value=Number(d.get('value')),maxRaw=String(d.get('max_uses')??'').trim(),maxUses=maxRaw===''?null:Number(maxRaw),start=String(d.get('starts_at')||'').trim(),expires=String(d.get('expires_at')||'').trim(),startDate=start?new Date(start):null,expiresDate=expires?new Date(expires):null;
+  if(!/^[A-Z0-9_-]{3,60}$/.test(code)||!['percent','fixed'].includes(type)||!Number.isFinite(value)||value<=0||value>999999999999.99||(type==='percent'&&value>100))return toast('کد یا مقدار تخفیف معتبر نیست.',true);
+  if(maxUses!==null&&(!Number.isSafeInteger(maxUses)||maxUses<1))return toast('حداکثر استفاده باید عدد صحیح مثبت باشد.',true);
+  if((startDate&&Number.isNaN(startDate.getTime()))||(expiresDate&&Number.isNaN(expiresDate.getTime()))||(startDate&&expiresDate&&startDate>=expiresDate))return toast('بازه اعتبار کد تخفیف معتبر نیست.',true);
+  const payload={code,discount_type:type,discount_value:value,max_uses:maxUses,starts_at:startDate?startDate.toISOString():null,expires_at:expiresDate?expiresDate.toISOString():null};
+  let r;
+  if(id){
+   const current=await client.from('asrar_discount_codes').select('id,code,used_count').eq('id',id).maybeSingle();if(current.error||!current.data)throw current.error||new Error('کد تخفیف پیدا نشد.');
+   const pattern=String(current.data.code).replace(/[\\%_]/g,'\\$&'),orders=await client.from('asrar_orders').select('id',{count:'exact',head:true}).ilike('discount_code',pattern);if(orders.error)throw orders.error;
+   const uses=Math.max(Number(current.data.used_count)||0,Number(orders.count)||0);
+   if(code!==String(current.data.code).toUpperCase()&&uses>0)return toast('این کد در سفارش‌ها سابقه دارد و متن آن قابل تغییر نیست.',true);
+   if(maxUses!==null&&maxUses<Number(current.data.used_count||0))return toast('حداکثر استفاده نمی‌تواند کمتر از تعداد استفاده‌شده باشد.',true);
+   r=await client.from('asrar_discount_codes').update(payload).eq('id',id).select('id').maybeSingle();
+  }else{
+   r=await client.from('asrar_discount_codes').insert({...payload,is_active:true}).select('id').maybeSingle();
+  }
+  if(r.error||!r.data)toast('ذخیره کد تخفیف ناموفق بود: '+(r.error?.message||'رکورد ذخیره نشد.'),true);else{toast(id?'کد تخفیف ویرایش شد.':'کد تخفیف ثبت شد.');adminPage('discounts')}
+ }catch(err){toast('ذخیره کد تخفیف ناموفق بود: '+(err.message||'خطای نامشخص'),true)}
+ finally{f.dataset.busy='0';if(submitButton)submitButton.disabled=false}
+ return
+}
+if(f.id==='asrar-package-add'){
+ e.preventDefault();if(f.dataset.busy==='1')return;f.dataset.busy='1';const submitButton=f.querySelector('button[type="submit"]');if(submitButton)submitButton.disabled=true;
+ try{
+  const d=new FormData(f),id=String(d.get('package_id')||'').trim(),title=String(d.get('title')||'').trim(),description=String(d.get('description')||''),coins=Number(d.get('coins')),bonus=Number(d.get('bonus_coins')||0),price=Number(d.get('price')),currency=String(d.get('currency')||'IRT'),sort=Number(d.get('sort_order')||0);
+  if(title.length<2||title.length>120||description.length>500||!Number.isSafeInteger(coins)||coins<1||!Number.isSafeInteger(bonus)||bonus<0||!Number.isFinite(price)||price<0||price>9999999999.99||Math.abs(price*100-Math.round(price*100))>1e-8||!Number.isSafeInteger(sort)||sort<-2147483648||sort>2147483647||!['IRT','IRR'].includes(currency))return toast('عنوان، تعداد سکه، هدیه، قیمت، واحد پول یا ترتیب بسته معتبر نیست.',true);
+  const payload={title,description,coins,bonus_coins:bonus,price,currency,sort_order:sort,updated_at:new Date().toISOString()};
+  const r=id?await client.from('asrar_coin_packages').update(payload).eq('id',id).select('id').maybeSingle():await client.from('asrar_coin_packages').insert({...payload,is_active:true}).select('id').maybeSingle();
+  if(r.error||!r.data)toast('ذخیره بسته سکه ناموفق بود: '+(r.error?.message||'رکورد ذخیره نشد.'),true);else{toast(id?'بسته سکه ویرایش شد.':'بسته سکه ثبت شد.');adminPage('packages')}
+ }catch(err){toast('ذخیره بسته سکه ناموفق بود: '+(err.message||'خطای نامشخص'),true)}
+ finally{f.dataset.busy='0';if(submitButton)submitButton.disabled=false}
+ return
+}
 if(f.id==='asrar-user-search'){e.preventDefault();let phone=digits(new FormData(f).get('phone')).replace(/\s/g,''),out=$('#asrar-user-result');if(!/^09\d{9}$/.test(phone)){out.innerHTML='<p class="asrar-error">شماره تلفن باید ۱۱ رقم و با 09 شروع شود.</p>';return}let r=await client.from('profiles').select('id,name,phone,role,registered_at,last_login_at').eq('phone',phone).maybeSingle();if(r.error){out.innerHTML='<p class="asrar-error">جست‌وجوی کاربر ناموفق بود: '+esc(r.error.message)+'</p>';return}if(!r.data){out.innerHTML='<p class="asrar-muted">کاربری با این شماره پیدا نشد.</p>';return}let w=await client.from('asrar_coin_wallets').select('balance').eq('user_id',r.data.id).maybeSingle();if(w.error){out.innerHTML='<p class="asrar-error">دریافت موجودی این حساب ناموفق بود؛ برای جلوگیری از نمایش یا اصلاح اطلاعات ناقص، عملیات مدیریتی متوقف شد: '+esc(w.error.message)+'</p>';return}if(!w.data){out.innerHTML='<div class="asrar-card"><b>'+esc(r.data.name)+'</b><p>'+esc(r.data.phone)+' · نقش: '+esc(r.data.role)+'</p><small>ثبت‌نام: '+dateText(r.data.registered_at)+' · آخرین ورود: '+dateText(r.data.last_login_at)+'</small><p class="asrar-error">برای این حساب رکورد کیف پول وجود ندارد. به‌دلیل نامشخص بودن وضعیت موجودی، فرم‌های تغییر نقش و موجودی نمایش داده نمی‌شوند. این وضعیت باید به‌عنوان ناهماهنگی داده بررسی شود.</p></div>';return}const balance=Number(w.data.balance);if(!Number.isSafeInteger(balance)||balance<0){out.innerHTML='<p class="asrar-error">موجودی کیف پول معتبر نیست؛ عملیات مدیریتی تا بررسی داده متوقف شد.</p>';return}out.innerHTML='<div class="asrar-card"><b>'+esc(r.data.name)+'</b><p>'+esc(r.data.phone)+' · '+money(balance)+' سکه · نقش: '+esc(r.data.role)+'</p><small>ثبت‌نام: '+dateText(r.data.registered_at)+' · آخرین ورود: '+dateText(r.data.last_login_at)+'</small><form id="asrar-role-form" class="asrar-form"><input type="hidden" name="user_id" value="'+r.data.id+'"><label>سطح دسترسی<select name="role"><option value="user" '+(r.data.role==='user'?'selected':'')+'>کاربر</option><option value="admin" '+(r.data.role==='admin'?'selected':'')+'>مدیر</option></select></label><button class="asrar-primary">ذخیره نقش</button><small>برای اعمال نقش جدید، کاربر باید یک‌بار خارج و دوباره وارد شود.</small></form><form id="asrar-coin-adjust" class="asrar-form" data-balance="'+balance+'"><input type="hidden" name="user_id" value="'+r.data.id+'"><label>تغییر موجودی سکه (+/-)<input name="delta" type="number" step="1" required></label><label>دلیل<input name="reason" maxlength="500" required></label><button class="asrar-primary">ثبت تغییر موجودی</button><small>تغییر موجودی در دفتر گردش سکه ثبت می‌شود.</small></form></div>'}
 if(f.id==='asrar-role-form'){
  e.preventDefault();if(f.dataset.busy==='1')return;f.dataset.busy='1';const submitButton=f.querySelector('button[type="submit"]');if(submitButton)submitButton.disabled=true;
