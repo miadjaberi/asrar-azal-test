@@ -86,10 +86,15 @@ jobs:
           grep -q "async function productDetail" asrar-platform.js
           grep -q "async function orderProduct" asrar-platform.js
           grep -q "async function shop" asrar-platform.js
+          grep -q "asrar-store-list" asrar-platform.js
+          grep -q "asrar-store-list" asrar-platform.css
+          grep -q "asrar-order-product-summary" asrar-platform.js
+          ! sed -n '/async function productDetail(id)/,/async function orderProduct(id)/p' asrar-platform.js | grep -q '<img src='
+          grep -q "asrar-platform.css?v=9" index.html
           grep -q "data-shop-retry" asrar-platform.js
           grep -q "Promise.race" asrar-platform.js
           grep -q "ثبت سفارش ممکن نیست؛ موجودی محصول صفر است" asrar-platform.js
-          grep -q "asrar-platform.js?v=84" index.html
+          grep -q "asrar-platform.js?v=85" index.html
           grep -q "data-online-order" asrar-platform.js
           grep -q "data-order-back" asrar-platform.js
           grep -q "support_phone" asrar-platform.js
