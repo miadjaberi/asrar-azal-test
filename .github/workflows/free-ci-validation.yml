@@ -83,6 +83,11 @@ jobs:
           grep -q "async function pollNotifications" asrar-platform.js
           grep -q "setInterval(()=>pollNotifications()" asrar-platform.js
           grep -q "asrar_support_messages" asrar-platform.js
+          grep -q "async function productDetail" asrar-platform.js
+          grep -q "async function orderProduct" asrar-platform.js
+          grep -q "data-online-order" asrar-platform.js
+          grep -q "data-order-back" asrar-platform.js
+          grep -q "support_phone" asrar-platform.js
           ! grep -q "asrar_plans" asrar-platform.js
           ! grep -q "asrar_subscriptions" asrar-platform.js
           echo "Critical source invariants passed."
@@ -95,6 +100,7 @@ jobs:
             echo "- JavaScript syntax: checked"
             echo "- Required assets: checked"
             echo "- Subscription/notification source invariants: checked"
+            echo "- Product detail, online order and phone contact paths: checked"
             echo "- No secrets or external paid services are required by this workflow."
             echo ""
             echo "This is a source-integrity check. It is not a live-browser or real-payment end-to-end test."
