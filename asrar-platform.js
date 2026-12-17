@@ -92,7 +92,7 @@ async function loadHomeProducts(){
  if(!items.length){host.insertAdjacentHTML('beforeend','<p class="home-products-loading">هنوز محصول فعالی در فروشگاه ثبت نشده است.</p>');return}
  items.forEach((p,k)=>{
   const e=document.createElement('button');e.type='button';e.className='bk home-product-card';e.dataset.productId=p.id;
-  const shortTitle=String(p.title||'').trim().split(/\\s+/).slice(0,3).join(' ');
+  const shortTitle=String(p.title||'').trim().split(/\s+/).slice(0,3).join(' ');
   const photo=p.image_url?'background-image:url("'+esc(p.image_url)+'")':'background-image:linear-gradient(140deg,#34294b,#17142a)';
   e.innerHTML='<span class="home-product-photo" style="'+photo+'"></span><b class="cap home-product-caption">'+esc(shortTitle)+'</b>';
   e.onclick=()=>productDetail(p.id);host.appendChild(e);
