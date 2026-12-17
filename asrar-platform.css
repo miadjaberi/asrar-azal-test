@@ -106,3 +106,10 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 #asrar-platform-layer .asrar-order-product-summary>p{margin:3px 0;font-weight:700;color:#fff;}
 #asrar-platform-layer .asrar-product-detail{gap:9px;padding-bottom:calc(12px + env(safe-area-inset-bottom));}
 #asrar-platform-layer .asrar-product-detail>.asrar-order-method{margin:0;}
+
+/* Manager phone contact disclosure in the test storefront */
+#asrar-platform-layer .asrar-contact-details{margin-top:10px;padding:12px;border:1px solid #8e7547;border-radius:12px;background:#211b30;color:#e9dfc9;line-height:1.9}
+#asrar-platform-layer .asrar-contact-details[hidden]{display:none!important}
+#asrar-platform-layer .asrar-contact-details p{margin:4px 0}
+#asrar-platform-layer .asrar-contact-details b[dir="ltr"]{unicode-bidi:isolate;letter-spacing:.04em}
+#asrar-platform-layer .asrar-contact-details a{margin-top:7px}
