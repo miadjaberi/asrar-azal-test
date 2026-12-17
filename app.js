@@ -44,7 +44,7 @@ function render(){
  $('#qk').innerHTML=C.quick.map((q,i)=>`<button class="q" data-go="${esc(q.pg)}"><div class="ic"><svg class="i"><use href="#${['book','cup','star','users'][i%4]}"/></svg></div><b>${esc(q.t)}</b><small>${esc(q.s)}</small></button>`).join('');
  $('#st').textContent=C.secT;$('#al').textContent=C.all;
  cv.querySelectorAll('.bk').forEach(e=>e.remove());
- cv.dataset.homeProducts='1';cv.innerHTML='<button class="arr" style="left:-6px" data-c="-1"><svg class="i"><use href="#cl"></use></svg></button><button class="arr" style="right:-6px" data-c="1"><svg class="i"><use href="#cr"></use></svg></button><div class="home-products-loading">در حال دریافت محصولات فروشگاه…</div>';
+ cv.dataset.homeProducts='1';cv.querySelectorAll('.home-products-loading').forEach(e=>e.remove());cv.insertAdjacentHTML('beforeend','<div class="home-products-loading">در حال دریافت محصولات فروشگاه…</div>');
  const shopTitle=$('#st');if(shopTitle)shopTitle.textContent='فروشگاه محصولات';
  const allLink=$('#al');if(allLink)allLink.textContent='مشاهده همه محصولات';
  cc(0);
@@ -56,7 +56,8 @@ function render(){
  if(cur!='home')show(cur,curArg);
 }
 function go(k){const n=C.banners.length||1;bi=(k+n)%n;const track=tr.querySelector('.track');if(track)track.style.transform='translate3d('+(-bi*100)+'%,0,0)';[...dots.children].forEach((d,j)=>d.classList.toggle('on',j==bi));clearInterval(bt);if(n>1)bt=setInterval(()=>go(bi+1),((C.set||{}).slide||5)*1000)}
-function cc(k){const n=C.books.length;if(!n)return;ci=(k+n)%n;[...cv.querySelectorAll('.bk')].forEach((e,j)=>{let o=j-ci;if(o>n/2)o-=n;if(o<-n/2)o+=n;const a=Math.abs(o);e.style.opacity=a>2?0:a==2?.45:a==1?.8:1;e.style.zIndex=10-a;e.style.pointerEvents=a>2?'none':'auto';e.style.transform='translateX('+(o*78)+'px) scale('+(1.08-a*.2)+') rotateY('+(-o*22)+'deg)';if(a<=1&&e.dataset.bg&&!e.dataset.bgLoaded){e.style.backgroundImage=`url("${e.dataset.bg}")`;e.dataset.bgLoaded='1'}})}
+function cc(k){const n=cv.dataset.homeProducts==='1'?cv.querySelectorAll('.bk').length:C.books.length;if(!n)return;ci=(k+n)%n;[...cv.querySelectorAll('.bk')].forEach((e,j)=>{let o=j-ci;if(o>n/2)o-=n;if(o<-n/2)o+=n;const a=Math.abs(o);e.style.opacity=a>2?0:a==2?.45:a==1?.8:1;e.style.zIndex=10-a;e.style.pointerEvents=a>2?'none':'auto';e.style.transform='translateX('+(o*78)+'px) scale('+(1.08-a*.2)+') rotateY('+(-o*22)+'deg)';if(a<=1&&e.dataset.bg&&!e.dataset.bgLoaded){e.style.backgroundImage=`url("${e.dataset.bg}")`;e.dataset.bgLoaded='1'}})}
+window.ASRARHomeProductsReady=()=>cc(Math.min(ci,Math.max(0,cv.querySelectorAll('.bk').length-1)));
 function fmtD(l,o,off=0){try{return new Intl.DateTimeFormat(l,o).format(new Date(Date.now()+off*864e5))}catch(e){return '—'}}
 const hd=x=>String(x||'').replace(/[^A-Za-z0-9_.]/g,''),sd=x=>String(x||'').replace(/^https?:\/\//,'').replace(/[^A-Za-z0-9.\-\/]/g,''),ln=x=>esc(x).replace(/\n/g,'<br>');
 function tt(k){ti=(k+5)%5;const a=C.acts,z=C.zekrs[(new Date().getDay()+1)%7]||{};let h='';
