@@ -113,3 +113,9 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 #asrar-platform-layer .asrar-contact-details p{margin:4px 0}
 #asrar-platform-layer .asrar-contact-details b[dir="ltr"]{unicode-bidi:isolate;letter-spacing:.04em}
 #asrar-platform-layer .asrar-contact-details a{margin-top:7px}
+
+/* Store scroll stability: use one scroll owner on mobile (the fixed platform layer). */
+#asrar-platform-layer .asrar-store-list{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;overflow-y:visible!important;overscroll-behavior:auto!important;touch-action:auto!important;}
+#asrar-platform-layer .asrar-store-list>.asrar-stack{width:100%;min-width:0;}
+#asrar-platform-layer{height:100dvh;overflow-x:hidden;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;}
+#asrar-platform-layer .asrar-platform-content{min-height:0;overflow:visible;}

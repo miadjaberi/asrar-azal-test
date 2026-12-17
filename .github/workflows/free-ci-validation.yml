@@ -88,6 +88,9 @@ jobs:
           grep -q "async function shop" asrar-platform.js
           grep -q "asrar-store-list" asrar-platform.js
           grep -q "asrar-store-list" asrar-platform.css
+          grep -q "height:auto!important" asrar-platform.css
+          grep -q "overflow:visible!important" asrar-platform.css
+          grep -q "asrar-platform.css?v=11" index.html
           grep -q "asrar-order-product-summary" asrar-platform.js
           ! sed -n '/async function productDetail(id)/,/async function orderProduct(id)/p' asrar-platform.js | grep -q '<img src='
           grep -q "asrar-platform.css?v=10" index.html
