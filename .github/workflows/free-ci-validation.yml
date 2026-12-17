@@ -1,0 +1,101 @@
+name: Free CI validation
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'PROGRESS_REPORT_*.md'
+      - 'لیست کاری.md'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: free-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate source and project integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout test repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check required application files
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in index.html app.js asrar-platform.js asrar-modals.js; do
+            test -s "$file" || { echo "::error file=$file::Required application file is missing or empty"; exit 1; }
+          done
+          test "$(wc -c < app.js)" -gt 50000
+          test "$(wc -c < asrar-platform.js)" -gt 50000
+          echo "Required source files exist and are non-empty."
+      - name: Validate JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check app.js
+          node --check asrar-platform.js
+          node --check asrar-modals.js
+          echo "JavaScript syntax checks passed."
+      - name: Verify referenced local assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlparse
+          class Assets(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.refs = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  for key in ("src", "href"):
+                      value = a.get(key, "")
+                      if value and not value.startswith(("http://", "https://", "data:", "#", "javascript:")):
+                          path = urlparse(value).path.split("?", 1)[0].split("#", 1)[0]
+                          if path and not path.startswith("/"):
+                              self.refs.append(path)
+          parser = Assets()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          missing = sorted({p for p in parser.refs if not Path(p).is_file()})
+          if missing:
+              raise SystemExit("Missing local assets: " + ", ".join(missing))
+          print(f"Verified {len(parser.refs)} local asset references.")
+          PY
+      - name: Verify critical subscription and notification safeguards
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q "asrar_user_subscriptions" asrar-platform.js
+          grep -q "asrar_subscription_requests" asrar-platform.js
+          grep -q "async function pollNotifications" asrar-platform.js
+          grep -q "setInterval(()=>pollNotifications()" asrar-platform.js
+          grep -q "asrar_support_messages" asrar-platform.js
+          ! grep -q "asrar_plans" asrar-platform.js
+          ! grep -q "asrar_subscriptions" asrar-platform.js
+          echo "Critical source invariants passed."
+      - name: Publish validation summary
+        if: always()
+        run: |
+          {
+            echo "## Free CI validation"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- JavaScript syntax: checked"
+            echo "- Required assets: checked"
+            echo "- Subscription/notification source invariants: checked"
+            echo "- No secrets or external paid services are required by this workflow."
+            echo ""
+            echo "This is a source-integrity check. It is not a live-browser or real-payment end-to-end test."
+          } >> "$GITHUB_STEP_SUMMARY"
