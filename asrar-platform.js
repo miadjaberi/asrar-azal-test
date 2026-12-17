@@ -320,8 +320,9 @@ client.from('asrar_products').select('id',{count:'exact',head:true}).eq('is_acti
 client.from('asrar_subscriptions').select('active_until'),
 client.from('asrar_notifications').select('id',{count:'exact',head:true}).eq('recipient_role','admin').is('read_at',null)
 ]);
-[u,o,r,m,p,w,n].forEach((x,i)=>fail(x,['کاربران','سفارش‌ها','فیش اشتراک','گفت‌وگوها','محصولات','اشتراک‌ها','اعلان‌ها'][i]));
-const activeSubs=(w.data||[]).filter(x=>x.active_until&&new Date(x.active_until).getTime()>Date.now()).length;
+[u,o,m,p,n].forEach((x,i)=>fail(x,['کاربران','سفارش‌ها','گفت‌وگوها','محصولات','اعلان‌ها'][i]));
+const pendingSubs=r.error?null:(r.count||0);
+const activeSubs=w.error?null:(w.data||[]).filter(x=>x.active_until&&new Date(x.active_until).getTime()>Date.now()).length;
 body='<div class="asrar-admin-stats"><div><b>'+(u.count||0)+'</b><small>کاربران</small></div><div><b>'+(o.count||0)+'</b><small>سفارش‌ها</small></div><div><b>'+(r.count||0)+'</b><small>فیش اشتراک در انتظار</small></div><div><b>'+(m.count||0)+'</b><small>گفت‌وگوهای باز</small></div><div><b>'+(p.count||0)+'</b><small>محصول فعال</small></div><div><b>'+activeSubs+'</b><small>اشتراک فعال</small></div><div><b>'+(n.count||0)+'</b><small>اعلان خوانده‌نشده</small></div></div><div class="asrar-row"><b>دسترسی سریع</b><button data-admin-tab="subreqs">فیش‌های اشتراک</button><button data-admin-tab="support">پیام‌های کاربران</button><button data-admin-tab="orders">سفارش‌ها</button></div><p class="asrar-muted">آمار از داده‌های زنده پایگاه داده خوانده شده است.</p>';
 }
 else if(tab==='products'){
