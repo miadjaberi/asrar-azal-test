@@ -13,10 +13,10 @@ create table if not exists public.asrar_plans (
 );
 
 insert into public.asrar_plans (id, title, months, price, sort_order) values
-  ('m1','یک‌ماهه',1,350000,1),
-  ('m3','سه‌ماهه',3,900000,2),
-  ('m6','شش‌ماهه',6,1600000,3),
-  ('m12','یک‌ساله',12,2800000,4)
+  ('m1','یک‌ماهه',1,220000,1),
+  ('m3','سه‌ماهه',3,620000,2),
+  ('m6','شش‌ماهه',6,1200000,3),
+  ('m12','یک‌ساله',12,1800000,4)
 on conflict (id) do update set title=excluded.title, months=excluded.months, price=excluded.price, sort_order=excluded.sort_order;
 
 create table if not exists public.asrar_subscriptions (
