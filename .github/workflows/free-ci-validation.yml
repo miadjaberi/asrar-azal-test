@@ -105,8 +105,15 @@ jobs:
           grep -q "data-contact-info" asrar-platform.js
           grep -q "09392979200" asrar-platform.js
           grep -q "۱۸ تا ۲۱" asrar-platform.js
-          grep -q "asrar-platform.js?v=87" index.html
+          grep -q "asrar-platform.js?v=88" index.html
           grep -q "asrar-platform.css?v=12" index.html
+          grep -q "app.css?v=4" index.html
+          grep -q "home-product-photo" asrar-platform.js
+          grep -q "home-product-caption" asrar-platform.js
+          grep -q "slice(0,3)" asrar-platform.js
+          ! sed -n '/async function loadHomeProducts()/,/async function init()/p' asrar-platform.js | grep -q 'money('
+          grep -q "image_file.*file" asrar-platform.js
+          grep -q "قیمت اصلی (تومان؛ برای حذف قیمت از نمایش عدد صفر وارد کنید)" asrar-platform.js
           grep -q "data-product-details" asrar-platform.js
           grep -q "data-product-description" asrar-platform.js
           grep -q "مشاهده جزئیات" asrar-platform.js
