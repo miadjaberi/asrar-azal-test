@@ -82,7 +82,23 @@ async function watchNotifications(){
 }
 async function accept(user,profile){if(!user)throw new Error('نشست معتبر نیست.');S.user=user;S.admin=user.app_metadata?.role==='admin';if(profile)S.profile=profile;else{let r=await client.from('profiles').select('id,name,phone,role,registered_at').eq('id',user.id).maybeSingle();if(r.error)throw r.error;S.profile=r.data}
 if(!S.admin&&(!S.profile||S.profile.role!=='user')){await client.auth.signOut();S.user=null;throw new Error('پروفایل کاربر تأیید نشد.')}
-gate.style.display='none';document.body.classList.remove('asrar-needs-auth');document.body.classList.toggle('asrar-is-admin',S.admin);watchNotifications().catch(e=>console.warn('Notification subscription failed',e))}
+gate.style.display='none';document.body.classList.remove('asrar-needs-auth');document.body.classList.toggle('asrar-is-admin',S.admin);watchNotifications().catch(e=>console.warn('Notification subscription failed',e));loadHomeProducts().catch(e=>console.warn('Home products unavailable',e))}
+async function loadHomeProducts(){
+ const host=document.getElementById('cv');if(!host)return;
+ const r=await client.from('asrar_products').select('id,title,description,price,sale_price,stock,image_url').eq('is_active',true).order('sort_order');
+ if(r.error){host.innerHTML='<p class="home-products-loading">دریافت محصولات فروشگاه انجام نشد.</p>';return}
+ host.querySelectorAll('.bk,.home-product-card,.home-products-loading').forEach(x=>x.remove());
+ const items=r.data||[];
+ if(!items.length){host.insertAdjacentHTML('beforeend','<p class="home-products-loading">هنوز محصول فعالی در فروشگاه ثبت نشده است.</p>');return}
+ items.forEach((p,k)=>{
+  const e=document.createElement('button');e.type='button';e.className='bk home-product-card';e.dataset.productId=p.id;
+  e.style.backgroundImage=p.image_url?'linear-gradient(0deg,#080614dd 0%,#08061418 58%),url("'+esc(p.image_url)+'")':'linear-gradient(140deg,#34294b,#17142a)';
+  e.style.backgroundSize='cover';e.style.backgroundPosition='center';
+  e.innerHTML='<b class="cap">'+esc(p.title)+'</b><small>'+money(Number(p.sale_price)>0&&Number(p.sale_price)<Number(p.price)?p.sale_price:p.price)+' تومان</small>';
+  e.onclick=()=>productDetail(p.id);host.appendChild(e);
+ });
+ host.querySelectorAll('.home-product-card').forEach((e,j)=>{e.style.opacity='1';e.style.zIndex=String(items.length-j);});
+}
 async function init(){if(!client)return gateView('login','تنظیمات اتصال سرور کامل نیست.');try{let r=await client.auth.getSession();if(r.data.session?.user){try{await accept(r.data.session.user)}catch(e){gateView('login','برای ادامه دوباره وارد شوید.')}}else gateView('login')}catch(e){gateView('login','اتصال به سرور برقرار نشد.')}}
 function rulesBody(){
  return '<article class="asrar-card"><b>ماهیت نتیجه</b><p>نتایج ابزارها بر پایه روش‌های سنتی است و جایگزین توکل، مشورت با عالم دینی یا مراجعه به پزشک نیست.</p></article>'
@@ -132,7 +148,7 @@ $('#asrar-receipt-form').onsubmit=async e=>{e.preventDefault();let f=e.currentTa
 async function shop(){
  let r=await client.from('asrar_products').select('*').eq('is_active',true).order('sort_order');
  if(r.error)return frame('فروشگاه','<p class="asrar-error">دریافت محصولات انجام نشد.</p>');
- let h=(r.data||[]).map(p=>'<article class="asrar-card asrar-product-card"><div class="asrar-product-placeholder">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.title)+'">':'✦')+'</div><div class="asrar-product-info"><b>'+esc(p.title)+'</b><p>'+esc(p.description||'')+'</p><strong>'+money(Number(p.sale_price)>0?p.sale_price:p.price)+' تومان</strong><small>'+(Number(p.stock)>0?'موجود · تعداد: '+money(p.stock):'برای اطلاع از موجودی تماس بگیرید')+'</small><button class="asrar-primary" type="button" data-order-product="'+p.id+'">مشاهده محصول و روش خرید</button></div></article>').join('')||'<p class="asrar-muted">هنوز محصولی در فروشگاه ثبت نشده است.</p>';
+ let h=(r.data||[]).map(p=>'<article class="asrar-card asrar-product-card"><div class="asrar-product-image">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.title)+'" loading="lazy">':'<div class="asrar-product-placeholder">✦</div>')+'</div><div class="asrar-product-info"><b>'+esc(p.title)+'</b><p>'+esc(p.description||'')+'</p><strong>'+money(Number(p.sale_price)>0&&Number(p.sale_price)<Number(p.price)?p.sale_price:p.price)+' تومان</strong><small>'+(Number(p.stock)>0?'موجود · تعداد: '+money(p.stock):'برای اطلاع از موجودی تماس بگیرید')+'</small><button class="asrar-primary" type="button" data-order-product="'+p.id+'">مشاهده روش‌های سفارش</button></div></article>').join('')||'<p class="asrar-muted">هنوز محصولی در فروشگاه ثبت نشده است.</p>';
  frame('فروشگاه','<div class="asrar-stack">'+h+'</div>');
 }
 async function productDetail(id){
@@ -143,7 +159,7 @@ async function productDetail(id){
  const image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.title)+'" style="width:100%;max-height:230px;object-fit:contain;border-radius:14px;background:#100d20">':'<div class="asrar-product-placeholder" style="width:100%;height:130px">✦</div>';
  const stock=Number(p.stock)>0?'<span class="asrar-status">موجود · '+money(p.stock)+' عدد</span>':'<span class="asrar-status">موجودی ثبت‌شده: صفر</span>';
  const phoneBlock=phone?'<p>شماره تماس مدیریت: <b dir="ltr">'+esc(phone)+'</b></p><a class="asrar-primary" style="display:block;text-align:center;text-decoration:none" href="tel:'+esc(phone)+'">تماس با مدیریت</a><p class="asrar-muted">ساعت تماس در تنظیمات فعلی سایت ثبت نشده است؛ ساعات پاسخ‌گویی را از مدیریت استعلام کنید.</p>':'<p class="asrar-muted">شماره تماس مدیریت هنوز در تنظیمات سایت ثبت نشده است. این مسیر پس از ثبت شماره توسط مدیریت فعال می‌شود.</p>';
- frame('جزئیات محصول','<section class="asrar-product-detail">'+image+'<div class="asrar-card" style="display:block;margin-top:12px"><h3>'+esc(p.title)+'</h3><p style="white-space:pre-line">'+esc(p.description||'توضیحی برای این محصول ثبت نشده است.')+'</p><strong>'+money(price)+' تومان</strong><div style="margin-top:8px">'+stock+'</div></div><h3 style="margin:18px 0 10px">روش خرید را انتخاب کنید</h3><article class="asrar-card" style="display:block"><b>روش اول: خرید سیستمی از سایت</b><p class="asrar-muted">فرم سفارش را تکمیل کنید تا سفارش در حساب شما و پنل مدیریت ثبت و قابل پیگیری باشد.</p><button class="asrar-primary" type="button" data-online-order="'+p.id+'" '+(Number(p.stock)>0?'':'disabled')+'>تکمیل فرم خرید اینترنتی</button>'+(Number(p.stock)>0?'':'<p class="asrar-muted">ثبت اینترنتی تا زمان موجود شدن محصول غیرفعال است.</p>')+'</article><article class="asrar-card" style="display:block"><b>روش دوم: سفارش تلفنی</b><p class="asrar-muted">برای هماهنگی خرید، موجودی و جزئیات محصول با مدیریت تماس بگیرید.</p>'+phoneBlock+'</article><button type="button" class="asrar-secondary" data-view="shop">بازگشت به فروشگاه</button></section>');
+ frame('سفارش محصول','<section class="asrar-product-detail">'+image+'<div class="asrar-card" style="display:block;margin-top:12px"><h3>'+esc(p.title)+'</h3><p style="white-space:pre-line">'+esc(p.description||'توضیحی برای این محصول ثبت نشده است.')+'</p><strong>'+money(price)+' تومان</strong><div style="margin-top:8px">'+stock+'</div></div><h3 style="margin:18px 0 10px">روش سفارش را انتخاب کنید</h3><article class="asrar-card asrar-order-method" style="display:block"><b>روش اول: خرید سیستمی از سایت</b><p class="asrar-muted">فرم سفارش را تکمیل کنید تا سفارش در حساب شما و پنل مدیریت ثبت و قابل پیگیری باشد.</p><button class="asrar-primary" type="button" data-online-order="'+p.id+'" '+(Number(p.stock)>0?'':'disabled')+'>تکمیل فرم خرید اینترنتی</button>'+(Number(p.stock)>0?'':'<p class="asrar-muted">ثبت اینترنتی تا زمان موجود شدن محصول غیرفعال است.</p>')+'</article><article class="asrar-card asrar-order-method" style="display:block"><b>روش دوم: سفارش تلفنی</b><p class="asrar-muted">برای هماهنگی خرید، موجودی و جزئیات محصول با مدیریت تماس بگیرید.</p>'+phoneBlock+'</article><button type="button" class="asrar-secondary" data-view="shop">بازگشت به فروشگاه</button></section>');
 }
 async function orderProduct(id){
  let r=await client.from('asrar_products').select('*').eq('id',id).eq('is_active',true).single();
@@ -676,6 +692,6 @@ const logoHost=$('#lw')||$('#lg');
 if(logoHost){logoHost.style.cursor='pointer';logoHost.setAttribute('role','button');logoHost.setAttribute('aria-label','ورود مدیریت');logoHost.title='برای ورود مدیریت دقیقاً پنج بار در سه ثانیه ضربه بزنید';logoHost.onclick=null;}
 document.addEventListener('click',function(e){const target=e.target&&e.target.closest?e.target.closest('#lw,#lg,.asrar-auth-mark'):null;if(!target)return;handleAdminLogoTap(e)},true);
 const fab=$('#fab');if(fab)fab.onclick=()=>open('support');
-window.ASRARPlatform={open,openAdmin:adminPage,showGate:gateView,get state(){return S}};
+window.ASRARPlatform={open,openProduct:productDetail,openAdmin:adminPage,showGate:gateView,get state(){return S}};
 init();
 })();
