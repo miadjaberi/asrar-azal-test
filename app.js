@@ -20,6 +20,8 @@ duas:[{t:'دعای ویژه ۱',b:'متن این دعا را از پنل مدی�
 pages:{prof:{t:'پروفایل',b:'اطلاعات حساب شما در این بخش نمایش داده می‌شود.'}},modalOverrides:{forms:{},ramlQuestions:{},mokashefeHouses:{},asmaDatabase:{},resultTexts:{hamzad:{},marriageSeparation:{}}},rev:4};
 function normalizeModalContent(content){
  if(!content||typeof content!=='object')return content;
+ (content.banners||[]).forEach(item=>{if(item.go==='lib')item.go='shop'});
+ (content.quick||[]).forEach(item=>{if(item.pg==='lib')item.pg='shop'});
  content.modals=structuredClone(D.modals);
  if(content.modalOverrides&&content.modalOverrides.forms)delete content.modalOverrides.forms;
  return content;
@@ -30,6 +32,7 @@ window.asrarClient=sbClient;
 const art0=$('.art');ART=art0?art0.outerHTML:'';if(art0)art0.remove();
 const lg0=$('#lg');const lw=document.createElement('span');lw.id='lw';let LG=lg0?lg0.outerHTML:'';if(lg0)lg0.replaceWith(lw);else{const host=document.querySelector('.ttl');if(host)host.appendChild(lw);}
 const tr=$('#tr'),dots=$('#dots'),cv=$('#cv');
+try{localStorage.removeItem('mine')}catch(e){}
 function swipe(el,fn){let x=null;el.addEventListener('pointerdown',e=>x=e.clientX);el.addEventListener('pointerup',e=>{if(x!==null&&Math.abs(e.clientX-x)>40)fn(e.clientX-x);x=null})}
 function render(){
  $('#bn1').textContent=C.brand.name;$('#bn2').textContent=C.brand.sub;
@@ -92,7 +95,7 @@ function modalCover(i){
 }
 function show(p,a=0){cur=p;curArg=a;if(p=='home'){pg.style.display='none';setNav(0);return}
  pg.style.display='block';pg.scrollTop=0;let h='';
- if(p=='shop'||p=='lib'){if(window.ASRARPlatform?.open){window.ASRARPlatform.open('shop');return}toast('فروشگاه در حال بارگذاری است؛ کمی بعد دوباره تلاش کنید.',true);return}
+ if(p=='shop'){if(window.ASRARPlatform?.open){window.ASRARPlatform.open('shop');return}toast('فروشگاه در حال بارگذاری است؛ کمی بعد دوباره تلاش کنید.',true);return}
  else if(p=='cafe'){setNav(-1);h=head('اشتراک')+'<div class="box"><b>اشتراک</b><p class="mm">یک‌ماهه، سه‌ماهه، شش‌ماهه و یک‌ساله. بعد از تأیید فیش، محاسبه فوری است.</p><button class="btn" data-go="cafe">خرید اشتراک</button></div>'}else if(p=='istk'){setNav(2);h=head(C.quick[2].t)+`<div class="grid">${C.modals.map((m,i)=>`<div class="gc" data-md="${i}"><div class="cov" style="height:110px;background:${GR[i%5]};overflow:hidden"><img alt="" src="${modalCover(i)}" style="width:100%;height:100%;object-fit:cover;display:block"></div><b>${esc(m.t)}</b><small>${esc(m.s)}</small></div>`).join('')}</div>`}
  else if(p=='modal'){setNav(2);const m=C.modals[a]||{t:'',b:''};const mids=window.ASRAR_MODAL_MIDS||[];const logo=im(C.brand.logo)?`<img class="modal-logo-img" src="${im(C.brand.logo)}" alt="لوگو">`:($('#lg')?$('#lg').outerHTML.replace('id="lg"','class="modal-logo-svg"'):'<span class="modal-logo-fallback">✦</span>');h=head('مودال‌ها','istk')+`<section class="modal-panel"><div class="modal-brand">${logo}</div><img alt="" src="${modalCover(a)}" style="width:100%;height:92px;object-fit:cover;border-radius:14px;margin:8px 0 4px;display:block"><h2 class="modal-title">${esc(m.t)}</h2><section class="toolform" id="${mids[a]||('modalTool'+a)}">${applyModalFormOverrides(a,(window.ASRAR_MODAL_HTML&&window.ASRAR_MODAL_HTML[a])||'')}</section><details class="modal-guide"><summary>راهنمای استفاده از این پنجره</summary><div class="txt">${esc(m.b||'راهنمایی برای این بخش ثبت نشده است.').split('\n').map(l=>`<p>${l}</p>`).join('')}</div></details></section>`}
  else if(p=='tools'){setNav(3);h=head('ابزارها')+'<div class="box"><b>اشتراک و پیام‌ها</b><p class="mm">خرید مدت ثابت و گفت‌وگو با مدیریت.</p><button class="btn" data-go="cafe">ورود به اشتراک و پیام‌ها</button></div><div class="box"><b>دعاها و اذکار</b><p class="mm">دسترسی به دعاها، ذکر روز و مطالب معنوی برنامه.</p><button class="btn" data-go="comm">مشاهده دعاها و اذکار</button></div><div class="box"><b>قوانین و مقررات</b><p class="mm">اشتراک، سفارش، پشتیبانی و حدود استفاده از نتایج.</p><button class="btn" data-go="rules">مشاهده قوانین</button></div><p class="mm">مودال‌های اصلی در بخش مستقل خودشان باقی می‌مانند و در این صفحه نمایش داده نمی‌شوند.</p>'}
