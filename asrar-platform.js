@@ -97,7 +97,7 @@ async function loadHomeProducts(){
   e.innerHTML='<b class="cap">'+esc(p.title)+'</b><small>'+money(Number(p.sale_price)>0&&Number(p.sale_price)<Number(p.price)?p.sale_price:p.price)+' تومان</small>';
   e.onclick=()=>productDetail(p.id);host.appendChild(e);
  });
- host.querySelectorAll('.home-product-card').forEach((e,j)=>{e.style.opacity='1';e.style.zIndex=String(items.length-j);});
+ if(typeof window.ASRARHomeProductsReady==='function')window.ASRARHomeProductsReady();
 }
 async function init(){if(!client)return gateView('login','تنظیمات اتصال سرور کامل نیست.');try{let r=await client.auth.getSession();if(r.data.session?.user){try{await accept(r.data.session.user)}catch(e){gateView('login','برای ادامه دوباره وارد شوید.')}}else gateView('login')}catch(e){gateView('login','اتصال به سرور برقرار نشد.')}}
 function rulesBody(){
