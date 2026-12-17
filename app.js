@@ -185,7 +185,7 @@ if(sbClient)loadSupabaseContent();
 
 // قفل کردن حرکت صفحه (جلوگیری از کشیده شدن کل اپ)
 document.addEventListener('touchmove', function(e){
-  if(e.target&&typeof e.target.closest==='function'&&e.target.closest('.scroll, .pg, .banner, .cv, .track')) return;
+  if(e.target&&typeof e.target.closest==='function'&&e.target.closest('.scroll, .pg, .banner, .cv, .track, #asrar-platform-layer')) return;
   e.preventDefault();
 }, {passive:false});
 
