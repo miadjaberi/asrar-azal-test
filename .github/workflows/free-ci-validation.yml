@@ -105,6 +105,14 @@ jobs:
           grep -q "data-contact-info" asrar-platform.js
           grep -q "09392979200" asrar-platform.js
           grep -q "۱۸ تا ۲۱" asrar-platform.js
+          grep -q "asrar-platform.js?v=87" index.html
+          grep -q "asrar-platform.css?v=12" index.html
+          grep -q "data-product-details" asrar-platform.js
+          grep -q "data-product-description" asrar-platform.js
+          grep -q "مشاهده جزئیات" asrar-platform.js
+          grep -q "ثبت سفارش" asrar-platform.js
+          grep -q "asrar-product-description-wrap.is-open" asrar-platform.css
+          grep -q "form.elements.description.value=p.description" asrar-platform.js
           grep -q "asrar-contact-details" asrar-platform.css
           ! grep -q "asrar_plans" asrar-platform.js
           ! grep -q "asrar_subscriptions" asrar-platform.js
