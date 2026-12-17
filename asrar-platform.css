@@ -70,17 +70,16 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 .asrar-media-file>img{width:72px;height:72px;flex:0 0 72px;border-radius:10px;background:#101827}
 .asrar-media-file button:disabled{opacity:.55;cursor:not-allowed}
 
-/* Product-first storefront layout and single-owner mobile scrolling */
-#asrar-platform-layer{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden!important;overscroll-behavior:none;touch-action:auto}
-#asrar-platform-layer .asrar-platform-shell{width:100%;height:100%;height:100dvh;min-height:0;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
-#asrar-platform-layer .asrar-platform-head{position:relative;top:auto;flex:0 0 auto}
-#asrar-platform-layer .asrar-platform-content{display:block;flex:1 1 auto;min-height:0;width:100%;height:auto;overflow-x:hidden;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;scroll-behavior:auto;overflow-wrap:anywhere;padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+/* Product-first storefront layout and reliable mobile order scrolling */
+#asrar-platform-layer{overflow-x:hidden;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;scroll-behavior:auto}
+#asrar-platform-layer .asrar-platform-shell{width:100%;display:flex;flex-direction:column}
+#asrar-platform-layer .asrar-platform-content{display:block;width:100%;overflow:visible}
 #asrar-platform-layer .asrar-stack{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
 #asrar-platform-layer .asrar-product-detail{display:grid;gap:12px;width:100%;min-width:0}
 #asrar-platform-layer .asrar-product-detail>.asrar-card,#asrar-platform-layer .asrar-order-method{width:100%;min-width:0}
 #asrar-platform-layer .asrar-form{width:100%;min-width:0;padding-bottom:24px}
 #asrar-platform-layer .asrar-form button{width:100%;min-height:48px;white-space:normal}
-.asrar-platform-shell{min-height:0;height:100dvh}
+.asrar-platform-shell{min-height:100dvh;height:auto}
 .asrar-platform-content{min-height:0;padding-bottom:calc(34px + env(safe-area-inset-bottom))}
 .asrar-product-card{display:grid!important;grid-template-columns:1fr;align-items:stretch;gap:10px;padding:12px}
 .asrar-product-image{width:100%;height:clamp(190px,58vw,290px);display:grid;place-items:center;overflow:hidden;border:1px solid #665238;border-radius:13px;background:linear-gradient(140deg,#34294b,#17142a)}
@@ -98,7 +97,12 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 #asrar-platform-layer .asrar-store-retry{width:100%;min-height:48px;margin-top:12px}
 #asrar-platform-layer .asrar-form button:disabled{opacity:.55;cursor:not-allowed}
 
-/* Keep the modal body as the sole touch-scroll surface on small screens */
-#asrar-platform-layer .asrar-platform-content>*{max-width:100%}
-#asrar-platform-layer .asrar-product-card{width:100%;min-width:0}
-#asrar-platform-layer .asrar-order-method{display:block}
+/* Dedicated scroll viewport for the storefront product catalogue */
+#asrar-platform-layer .asrar-store-list{height:calc(100dvh - 104px);max-height:calc(100vh - 104px);min-height:180px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;scrollbar-width:thin;padding:0 0 calc(18px + env(safe-area-inset-bottom));}
+#asrar-platform-layer .asrar-store-list>.asrar-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
+#asrar-platform-layer .asrar-store-list .asrar-store-retry{width:100%;min-height:48px;margin:12px 0 0;}
+#asrar-platform-layer .asrar-order-product-summary{display:block;margin:0;padding:10px 13px;}
+#asrar-platform-layer .asrar-order-product-summary>b{display:block;color:#f0d98f;font-size:15px;}
+#asrar-platform-layer .asrar-order-product-summary>p{margin:3px 0;font-weight:700;color:#fff;}
+#asrar-platform-layer .asrar-product-detail{gap:9px;padding-bottom:calc(12px + env(safe-area-inset-bottom));}
+#asrar-platform-layer .asrar-product-detail>.asrar-order-method{margin:0;}
