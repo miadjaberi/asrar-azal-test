@@ -91,6 +91,22 @@ jobs:
           ! grep -q "asrar_plans" asrar-platform.js
           ! grep -q "asrar_subscriptions" asrar-platform.js
           echo "Critical source invariants passed."
+      - name: Verify legacy bookstore UI is removed
+        shell: bash
+        run: |
+          set -euo pipefail
+          ! grep -q "معرفی کتاب" app.js
+          ! grep -q "افزودن به کتاب‌های من" app.js
+          ! grep -q "C.books" app.js
+          ! grep -q "data-bk" app.js
+          ! grep -q "data-mine" app.js
+          ! grep -q "کارت‌های نمایشی فروشگاه" asrar-platform.js
+          ! grep -q "content.books" asrar-platform.js
+          ! grep -q "next.books" asrar-platform.js
+          grep -q "async function productDetail" asrar-platform.js
+          grep -q "data-order-product" asrar-platform.js
+          grep -q "data-go=\"shop\"" index.html
+          echo "Legacy bookstore UI references are absent; real storefront routes remain."
       - name: Publish validation summary
         if: always()
         run: |
@@ -101,6 +117,7 @@ jobs:
             echo "- Required assets: checked"
             echo "- Subscription/notification source invariants: checked"
             echo "- Product detail, online order and phone contact paths: checked"
+            echo "- Legacy bookstore UI removal checks: checked"
             echo "- No secrets or external paid services are required by this workflow."
             echo ""
             echo "This is a source-integrity check. It is not a live-browser or real-payment end-to-end test."
