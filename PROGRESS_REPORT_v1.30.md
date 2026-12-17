@@ -29,9 +29,10 @@
 ## ۴. نسخهٔ کش و CI
 - نسخهٔ فایل پلتفرم در `index.html` از `v=76` به `v=77` افزایش یافت.
 - workflow رایگان به کنترل‌های منبع برای وجود `productDetail`، `orderProduct`، `data-online-order`، `data-order-back` و `support_phone` گسترش یافت.
-- اجرای CI برای commit اصلاح UI: [49959130516](https://github.com/miadjaberi/asrar-azal-test/actions/runs/49959130516) — در زمان تهیهٔ این گزارش هنوز در حال اجرا بود.
-- اجرای CI برای commit به‌روزرسانی کنترل‌ها: [49959143009](https://github.com/miadjaberi/asrar-azal-test/actions/runs/49959143009) — در زمان تهیهٔ این گزارش pending بود.
-- اجرای Pages برای commit نهایی نیز باید پس از پایان تغییرات بررسی شود. اجرای Pages قبلی در اثر pushهای بعدی لغو شد؛ بنابراین هنوز موفقیت انتشار نسخهٔ تازه ادعا نمی‌شود.
+- اولین CI روی اصلاح UI به‌دلیل یک newline اشتباه در handler شکست خورد؛ خطا از log واقعی Actions شناسایی و اصلاح شد. دو اجرای میانی نیز به‌دلیل pushهای بعدی لغو شدند.
+- اجرای نهایی CI: [49959315445](https://github.com/miadjaberi/asrar-azal-test/actions/runs/49959315445) — completed/success؛ تمام مراحل از بررسی فایل‌ها تا نحو JavaScript، ارجاع assetها و کنترل مسیرهای محصول موفق شدند.
+- commit نهایی کد و cache: `0fd6fd30bcc01f618d48228393050f2b0f08642d`؛ فایل پلتفرم با cache نسخهٔ `v=79` بارگذاری می‌شود.
+- اجرای Pages مربوط به همین commit: [49959312002](https://github.com/miadjaberi/asrar-azal-test/actions/runs/49959312002) — در زمان اصلاح گزارش queued بود؛ موفقیت انتشار تا تکمیل این اجرا ادعا نمی‌شود.
 
 ## ۵. نسخه پشتیبان و commitها
 - شاخهٔ پشتیبان پیش از اصلاح: [backup/test-2026-12-17-before-product-order-ui](https://github.com/miadjaberi/asrar-azal-test/tree/backup/test-2026-12-17-before-product-order-ui)
@@ -39,6 +40,8 @@
 - اصلاح جزئیات و مسیرهای خرید: [5076ea73dff8a074aa5eb2d72c2eb19780bc5cf7](https://github.com/miadjaberi/asrar-azal-test/commit/5076ea73dff8a074aa5eb2d72c2eb19780bc5cf7)
 - افزایش نسخهٔ کش: [bf0ba2793a17cad5be44e98f5a2dc1e78e957a2e](https://github.com/miadjaberi/asrar-azal-test/commit/bf0ba2793a17cad5be44e98f5a2dc1e78e957a2e)
 - توسعهٔ کنترل‌های CI: [682dbbf100faf4c634d474db4470de988f41a618](https://github.com/miadjaberi/asrar-azal-test/commit/682dbbf100faf4c634d474db4470de988f41a618)
+- اصلاح خطای newline در handler: [6ee3d3fa9ea759ac48eac6ce35ad5d61d969b703](https://github.com/miadjaberi/asrar-azal-test/commit/6ee3d3fa9ea759ac48eac6ce35ad5d61d969b703)
+- cache نهایی v79: [0fd6fd30bcc01f618d48228393050f2b0f08642d](https://github.com/miadjaberi/asrar-azal-test/commit/0fd6fd30bcc01f618d48228393050f2b0f08642d)
 
 ## ۶. موارد باقی‌مانده و محدودیت
 1. مدیریت باید شمارهٔ واقعی تماس را در بخش تنظیمات پرداخت/پشتیبانی ثبت کند.
