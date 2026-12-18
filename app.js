@@ -17,7 +17,7 @@ ann:{on:'0',t:'اعلان ویژه',b:'متن اعلان را از پنل مدی
 modals:[],
 plans:[],
 duas:[{t:'دعای ویژه ۱',b:'متن این دعا را از پنل مدیریت وارد کنید.'},{t:'ذکر ویژه ۱',b:'متن این ذکر را از پنل مدیریت وارد کنید.'}],
-pages:{prof:{t:'پروفایل',b:'اطلاعات حساب شما در این بخش نمایش داده می‌شود.'}},modalOverrides:{forms:{},ramlQuestions:{},mokashefeHouses:{},asmaDatabase:{},resultTexts:{hamzad:{},marriageSeparation:{}}},rev:4};
+pages:{prof:{t:'پروفایل',b:'اطلاعات حساب شما در این بخش نمایش داده می‌شود.'}},modalOverrides:{modalImages:{},forms:{},ramlQuestions:{},mokashefeHouses:{},asmaDatabase:{},resultTexts:{hamzad:{},marriageSeparation:{}}},rev:4};
 function normalizeModalContent(content){
  if(!content||typeof content!=='object')return content;
  (content.banners||[]).forEach(item=>{if(item.go==='lib')item.go='shop'});
@@ -88,12 +88,11 @@ const navs=$$('nav button');
 function setNav(i){navs.forEach((b,j)=>b.classList.toggle('on',j==i&&j!=2))}
 function head(t,b='home'){return `<div class="ph"><button class="back" data-go="${b}"><svg class="i"><use href="#cr"/></svg></button><h3>${esc(t)}</h3></div>`}
 function modalCover(i){
+ const saved=im(C?.modalOverrides?.modalImages?.[String(i)]);
+ if(saved)return saved;
  const palettes=[['#1a1030','#c6a15b','#f3e6c4'],['#10243a','#d4af37','#e8f1ff'],['#2a1420','#e0b15a','#ffe8d2'],['#0e2420','#c9a227','#e7fff4'],['#241808','#e6c27a','#fff6e4']];
- const [bg,gold,ink]=palettes[i%palettes.length];
- const glyphs=['✦','☽','☀','❀','⌘','✡','✺','✪','✶','❁','⚙','☰','✶','✦','☽','✡','✪','⌘','❀','✺','⚙','☰','✶','❁','✦'];
- const g=(window.ASRAR_MODAL_ICONS&&window.ASRAR_MODAL_ICONS[i])||glyphs[i%glyphs.length];
- const n=String(i+1).padStart(2,'0');
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="${bg}"/><circle cx="250" cy="36" r="48" fill="${gold}" opacity="0.18"/><circle cx="40" cy="150" r="36" fill="${gold}" opacity="0.12"/><text x="28" y="78" fill="${gold}" font-size="42" font-family="Tahoma,sans-serif">${g}</text><text x="28" y="128" fill="${ink}" font-size="22" font-family="Tahoma,sans-serif">${n}</text></svg>`;
+ const [bg,gold,ink]=palettes[i%palettes.length],n=String(i+1).padStart(2,'0');
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="${bg}"/><circle cx="250" cy="36" r="48" fill="${gold}" opacity="0.18"/><circle cx="40" cy="150" r="36" fill="${gold}" opacity="0.12"/><text x="28" y="112" fill="${ink}" font-size="42" font-family="Tahoma,sans-serif">${n}</text><path d="M28 132H292" stroke="${gold}" stroke-width="2" opacity=".65"/></svg>`;
  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 }
 function show(p,a=0){cur=p;curArg=a;if(p=='home'){pg.style.display='none';setNav(0);return}
@@ -1068,7 +1067,7 @@ function applyModalFormOverrides(index,html){
  return doc.body.innerHTML;
 }
 window.ASRAR_MODAL_EDITOR_API=Object.freeze({
- async load(){const content=await window.ASRAR_MEDIA_CONTENT.load();const ref=window.ASRAR_MODAL_REFERENCE_DATA||{};return {modals:(content.modals||[]).map((m,index)=>({index,title:m.t||'',subtitle:m.s||'',guide:m.b||''})),ramlQuestions:ramlQuestions.map(q=>({id:q.id,title:q.title,opts:[...q.opts]})),mokashefeHouses:(ref.mokashefeHouses||[]).map(x=>({...x})),asmaEntries:Object.entries(ref.asmaDatabase||{}).sort((a,b)=>Number(a[0])-Number(b[0])).map(([key,value])=>({key:Number(key),value})),hamzadResults:Object.entries(HAMZAD_RESULTS).sort((a,b)=>Number(a[0])-Number(b[0])).map(([key,value])=>({key:Number(key),value})),marriageResults:Object.entries(marriageSeparationResults).sort((a,b)=>Number(a[0])-Number(b[0])).map(([key,value])=>({key:Number(key),value}))}},
+ async load(){const content=await window.ASRAR_MEDIA_CONTENT.load();const ref=window.ASRAR_MODAL_REFERENCE_DATA||{};return {modals:(content.modals||[]).map((m,index)=>({index,title:m.t||'',subtitle:m.s||'',guide:m.b||'',imageUrl:String(content.modalOverrides?.modalImages?.[String(index)]||'')})),ramlQuestions:ramlQuestions.map(q=>({id:q.id,title:q.title,opts:[...q.opts]})),mokashefeHouses:(ref.mokashefeHouses||[]).map(x=>({...x})),asmaEntries:Object.entries(ref.asmaDatabase||{}).sort((a,b)=>Number(a[0])-Number(b[0])).map(([key,value])=>({key:Number(key),value})),hamzadResults:Object.entries(HAMZAD_RESULTS).sort((a,b)=>Number(a[0])-Number(b[0])).map(([key,value])=>({key:Number(key),value})),marriageResults:Object.entries(marriageSeparationResults).sort((a,b)=>Number(a[0])-Number(b[0])).map(([key,value])=>({key:Number(key),value}))}},
  getModal(index){
   const meta=C.modals?.[Number(index)];if(!meta)throw new Error('مودال پیدا نشد.');
   const raw=window.ASRAR_MODAL_HTML?.[Number(index)]||'',html=applyModalFormOverrides(Number(index),raw);
@@ -1079,7 +1078,7 @@ window.ASRAR_MODAL_EDITOR_API=Object.freeze({
   });
   const buttons=[...doc.querySelectorAll('.calculate-btn[onclick]')].map((b,index)=>({index,text:b.textContent.trim(),handler:(b.getAttribute('onclick')||'').trim().split('(')[0]}));
   const choices=[...doc.querySelectorAll('[data-type],[data-gender]')].map(el=>{const attr=el.hasAttribute('data-type')?'type':'gender';return {key:attr+':'+el.getAttribute('data-'+attr),text:el.textContent.trim()}});
-  return {index:Number(index),title:meta.t||'',subtitle:meta.s||'',guide:meta.b||'',fullText:String(doc.body.innerText||doc.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim(),fields,buttons,choices,templateIndex:Number(index)};
+  return {index:Number(index),title:meta.t||'',subtitle:meta.s||'',guide:meta.b||'',imageUrl:String(C.modalOverrides?.modalImages?.[String(index)]||''),fullText:String(doc.body.innerText||doc.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim(),fields,buttons,choices,templateIndex:Number(index)};
  },
  async saveModal(index,payload){
   const content=await window.ASRAR_MEDIA_CONTENT.load(),n=Number(index),meta=content.modals?.[n];if(!meta)throw new Error('مودال معتبر نیست.');
