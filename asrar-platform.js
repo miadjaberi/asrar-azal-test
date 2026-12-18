@@ -286,7 +286,11 @@ async function mediaPanelMarkup(){
  const dalilFiles=files.filter(file=>file.path.startsWith('dalil/')||refs.some(ref=>ref.kind==='dalil'&&mediaPathUsed(ref.url,file.path)));
  const productSet=new Set(productFiles.map(file=>file.path)),dalilSet=new Set(dalilFiles.map(file=>file.path));
  const generalFiles=files.filter(file=>!productSet.has(file.path)&&!dalilSet.has(file.path));
- const slot=(kind,index,title,url,id='')=>{
+ const gallery=groupFiles=>groupFiles.map(file=>{
+  const used=refs.filter(r=>mediaPathUsed(r.url,file.path)),genericUsed=!used.length&&(contentSerialized.includes(file.path)||contentSerialized.includes(encodeURIComponent(file.path)));
+  return '<article class="asrar-card asrar-media-file"><img src="'+esc(client.storage.from('asrar-assets').getPublicUrl(file.path).data.publicUrl)+'" alt=""><div><b>'+esc(file.name)+'</b><small>'+esc(file.path)+' · '+(file.size?Number(file.size).toLocaleString('fa-IR')+' بایت':'حجم نامشخص')+'</small><small>'+(used.length?'در حال استفاده: '+esc(used.map(x=>x.label).join('، ')):genericUsed?'در حال استفاده در محتوای مرتبط':'بدون اتصال به جایگاه شناخته‌شده')+'</small>'+(used.length||genericUsed?'<button class="asrar-secondary" disabled>ابتدا از تمام جایگاه‌ها جدا کنید</button>':'<button type="button" class="asrar-danger" data-media-delete="'+esc(file.path)+'">حذف امن فایل</button>')+'</div></article>';
+ }).join('');
+const slot=(kind,index,title,url,id='')=>{
   const availableFiles=kind==='product'?productFiles:kind==='dalil'?[...dalilFiles,...generalFiles]:generalFiles;
   const preview=safeMediaPreview(url);
   return '<article class="asrar-card asrar-media-slot"><div class="asrar-media-preview">'+(preview?'<img src="'+esc(preview)+'" alt="'+esc(title)+'">':'<span>بدون تصویر</span>')+'</div><div class="asrar-media-info"><b>'+esc(title)+'</b><small>'+(url?'تصویر متصل است':'تصویری انتخاب نشده')+'</small><label class="asrar-secondary asrar-media-pick">بارگذاری و جایگزینی تصویر<input type="file" accept="image/jpeg,image/png,image/webp" data-media-upload="'+kind+'" data-media-index="'+index+'" data-media-id="'+esc(id)+'"></label>'+(availableFiles.length?'<div class="asrar-media-reuse"><select data-media-existing><option value="">انتخاب تصویر از دسته مرتبط</option>'+availableFiles.map(file=>'<option value="'+esc(file.path)+'">'+esc(file.name)+' · '+esc(file.path)+'</option>').join('')+'</select><button type="button" class="asrar-secondary" data-media-use="true" data-media-use-kind="'+kind+'" data-media-use-index="'+index+'" data-media-use-id="'+esc(id)+'">اتصال تصویر موجود</button></div>':'<small>تصویر مرتبطی در این دسته نیست؛ از گالری گوشی بارگذاری کنید.</small>')+(url?'<button type="button" class="asrar-danger" data-media-clear="'+kind+'" data-media-index="'+index+'" data-media-id="'+esc(id)+'">حذف از جایگاه</button>':'')+'</div></article>';
@@ -306,13 +310,10 @@ async function mediaPanelMarkup(){
     slots+=slot('dalil',key,label+' · مرتبه '+rank+' · تصویر '+imageNo,dalilImages[key]||'');
    }
   }
-  slots+='</div><h4>فایل‌های مرتبط با دلیل‌الحیران · '+dalilFiles.length+' فایل</h4><div class="asrar-media-gallery">'+(gallery(dalilFiles)||'<p class="asrar-muted">فایلی در دسته دلیل‌الحیران نیست.</p>')+'</div></details>';
+  slots+='</div></details>';
  });
- const gallery=groupFiles=>groupFiles.map(file=>{
-  const used=refs.filter(r=>mediaPathUsed(r.url,file.path)),genericUsed=!used.length&&(contentSerialized.includes(file.path)||contentSerialized.includes(encodeURIComponent(file.path)));
-  return '<article class="asrar-card asrar-media-file"><img src="'+esc(client.storage.from('asrar-assets').getPublicUrl(file.path).data.publicUrl)+'" alt=""><div><b>'+esc(file.name)+'</b><small>'+esc(file.path)+' · '+(file.size?Number(file.size).toLocaleString('fa-IR')+' بایت':'حجم نامشخص')+'</small><small>'+(used.length?'در حال استفاده: '+esc(used.map(x=>x.label).join('، ')):genericUsed?'در حال استفاده در محتوای مرتبط':'بدون اتصال به جایگاه شناخته‌شده')+'</small>'+(used.length||genericUsed?'<button class="asrar-secondary" disabled>ابتدا از تمام جایگاه‌ها جدا کنید</button>':'<button type="button" class="asrar-danger" data-media-delete="'+esc(file.path)+'">حذف امن فایل</button>')+'</div></article>';
- }).join('');
- return '<p class="asrar-muted">تصاویر در سه دسته مستقل نمایش داده می‌شوند: محصولات، دلیل‌الحیران و تصاویر عمومی. تصاویر محصول و دلیل‌الحیران در گالری عمومی تکرار نمی‌شوند.</p><div class="asrar-card"><h3>افزودن تصویر عمومی به کتابخانه</h3><label class="asrar-secondary asrar-media-pick">بارگذاری فایل عمومی<input type="file" accept="image/jpeg,image/png,image/webp" data-media-upload="library" data-media-index="0" data-media-id=""></label><small>این دسته برای لوگو، بنر و تصاویر عمومی است.</small></div>'+slots+'<h3>کتابخانه عمومی · '+generalFiles.length+' فایل</h3><div class="asrar-media-gallery">'+(gallery(generalFiles)||'<p class="asrar-muted">فایل عمومی در کتابخانه نیست.</p>')+'</div>';
+ slots+='<h4>فایل‌های مرتبط با دلیل‌الحیران · '+dalilFiles.length+' فایل</h4><div class="asrar-media-gallery">'+(gallery(dalilFiles)||'<p class="asrar-muted">فایلی در دسته دلیل‌الحیران نیست.</p>')+'</div>';
+  return '<p class="asrar-muted">تصاویر در سه دسته مستقل نمایش داده می‌شوند: محصولات، دلیل‌الحیران و تصاویر عمومی. تصاویر محصول و دلیل‌الحیران در گالری عمومی تکرار نمی‌شوند.</p><div class="asrar-card"><h3>افزودن تصویر عمومی به کتابخانه</h3><label class="asrar-secondary asrar-media-pick">بارگذاری فایل عمومی<input type="file" accept="image/jpeg,image/png,image/webp" data-media-upload="library" data-media-index="0" data-media-id=""></label><small>این دسته برای لوگو، بنر و تصاویر عمومی است.</small></div>'+slots+'<h3>کتابخانه عمومی · '+generalFiles.length+' فایل</h3><div class="asrar-media-gallery">'+(gallery(generalFiles)||'<p class="asrar-muted">فایل عمومی در کتابخانه نیست.</p>')+'</div>';
 }
 async function updateMediaSlot(kind,index,id,url){
  if(kind==='product'){
