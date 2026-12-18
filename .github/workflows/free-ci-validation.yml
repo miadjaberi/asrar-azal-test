@@ -33,7 +33,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in index.html app.js asrar-platform.js asrar-modals.js; do
+          for file in index.html app.js asrar-platform.js asrar-modals.js asrar-modal-answer-data.js; do
             test -s "$file" || { echo "::error file=$file::Required application file is missing or empty"; exit 1; }
           done
           test "$(wc -c < app.js)" -gt 50000
@@ -45,6 +45,7 @@ jobs:
           set -euo pipefail
           node --check app.js
           node --check asrar-platform.js
+          node --check asrar-modal-answer-data.js
           node --check asrar-modals.js
           echo "JavaScript syntax checks passed."
       - name: Verify referenced local assets
@@ -142,12 +143,14 @@ jobs:
           grep -q "if(b.dataset.mediaDelete)" asrar-platform.js
           grep -q "async saveModal(index,payload)" app.js
           grep -q "modalOverrides.vipLocks" app.js
-          grep -q "modalOverrides.resultTemplates" app.js
+grep -q "modalOverrides.modalAnswers" app.js
           grep -q "data-modal-vip-lock" asrar-platform.js
           grep -q "if(vipLocked)" asrar-platform.js
-          grep -q "name=\"result_template\"" asrar-platform.js
+grep -q "پاسخ‌ها و گزینه‌های واقعی نتیجه" asrar-platform.js
+          ! grep -q "name=\"result_template\"" asrar-platform.js
+          ! grep -q "name=\"subtitle\"" asrar-platform.js
           grep -q "const savedModals=" app.js
-          grep -q "content.modalOverrides.forms\[String(n)\]=form" app.js
+          grep -q "content.modalOverrides.modalAnswers\\[String(n)\\]=answerCopy" app.js
           grep -q "const saved=C?.modalOverrides?.forms?.\[String(index)\]" app.js
           ! sed -n '/function applyModalFormOverrides/,/^}/p' app.js | grep -q 'return html;'
           echo "Admin media routes, media actions, and modal edit persistence/rendering checks passed."
@@ -193,6 +196,8 @@ jobs:
           const a=fs.readFileSync('app.js','utf8');
           const m=fs.readFileSync('asrar-modals.js','utf8');
           const css=fs.readFileSync('asrar-platform.css','utf8');
+          const answerData=fs.readFileSync('asrar-modal-answer-data.js','utf8');
+          const answerCatalog=(answerData.match(/\"groups\"/g)||[]).length;
           const mediaPanel=p.slice(p.indexOf('async function mediaPanelMarkup'),p.indexOf('async function updateMediaSlot'));
           const checks=[
             ['Dalil upload folder',p.includes("kind==='dalil'?'dalil'")],
@@ -207,7 +212,12 @@ jobs:
             ['modal editor layout',css.includes('#asrar-modal-content-form{')],
             ['per-modal VIP checkbox and immediate persistence',p.includes('data-modal-vip-lock')&&p.includes('content.modalOverrides.vipLocks')],
             ['per-modal VIP subscription enforcement',p.includes('if(vipLocked)')&&a.includes('vipLocks')],
-            ['per-modal answer template editor',p.includes('name=\"result_template\"')&&a.includes('resultTemplates')],
+            ['per-modal real answer editor',p.includes('پاسخ‌ها و گزینه‌های واقعی نتیجه')&&p.includes('answerGroups')&&p.includes('name=\\\"answer_')],
+            ['answer overrides persisted in shared content',a.includes('modalOverrides.modalAnswers')&&a.includes('modalAnswerText')],
+            ['generic result-template observer removed',!a.includes('installAsrarResultTemplateObserver')&&!a.includes('resultTemplates')],
+            ['21-modal answer catalog included',answerCatalog===21],
+            ['stable result keys retained',a.includes('modalAnswerText(3,\\\'main\\\'')&&a.includes('modalAnswerText(16,\\\'main\\\'')&&a.includes('raml_question_')&&a.includes('mokashefe_house_')],
+            ['irrelevant per-modal form fields removed',!p.includes('ورودی‌ها و گزینه‌های فرم')&&!p.includes('name=\\\"result_template\\\"')&&!p.includes('name=\\\"subtitle\\\"')],
             ['per-modal image upload control',p.includes('data-modal-image-upload="true"')&&p.includes('handleModalImageUpload')],
             ['modal image clear is isolated',p.includes('data-modal-image-clear="true"')&&p.includes("updateModalImage(index,'')")],
             ['modal image index validation uses digits',p.includes("if(!/^(0|[1-9]\\d*)$/.test(key)||!content.modals?.[Number(key)])")],

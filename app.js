@@ -1,5 +1,8 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function modalAnswerText(modalIndex,groupId,key,fallback){const saved=C?.modalOverrides?.modalAnswers?.[String(modalIndex)]?.[String(groupId)]?.[String(key)];return typeof saved==='string'&&saved.trim()?saved:String(fallback??'')}
+function resolveModalAnswerText(fallback){const index=Number(window.__ASRAR_ACTIVE_MODAL_INDEX),groups=window.ASRAR_MODAL_ANSWER_CATALOG?.[index]?.groups||[];if(!Number.isInteger(index))return fallback;for(const group of groups){for(const option of group.options||[]){if(String(option[1])===String(fallback))return modalAnswerText(index,group.id,option[0],fallback)}}return fallback}
+
 const im=u=>{u=String(u||'');if((/^(\/_blob\/[0-9a-f]+|data:image\/)/.test(u)||/^\/?shop\/[a-z0-9._-]+$/i.test(u)))return u;try{const cfg=window.ASRAR_SUPABASE_CONFIG||{},base=new URL(cfg.url),x=new URL(u);return x.protocol==='https:'&&x.origin===base.origin?x.href:''}catch(e){return''}};
 const bgObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const el=entry.target,url=el.dataset.bg;if(url){el.style.backgroundImage=`url("${url}")`;el.dataset.bgLoaded='1'}bgObserver.unobserve(el)}},{rootMargin:'180px 0px'}):null;
 function observeBackgrounds(root=document){root.querySelectorAll('[data-bg]').forEach(el=>{if(!el.dataset.bg||el.dataset.bgLoaded)return;if(bgObserver)bgObserver.observe(el);else{el.style.backgroundImage=`url("${el.dataset.bg}")`;el.dataset.bgLoaded='1'}})}
@@ -494,7 +497,7 @@ function calculateSetare() {
     var r = reduceByX(calculateAbjad(name, 'kabir') + calculateAbjad(mother, 'kabir'), 12);
     var st = stars[r - 1];
     setElementText('setareValue', 'عدد ' + r);
-    setElementText('setareDescription', 'برج: ' + st.star + ' - طالع: ' + st.taleh + ' - طبیعت: ' + st.nature);
+    setElementText('setareDescription', 'برج: ' + modalAnswerText(12,'main','star_'+r,st.star) + ' - طالع: ' + modalAnswerText(12,'main','planet_'+r,st.taleh) + ' - طبیعت: ' + modalAnswerText(12,'main','nature_'+r,st.nature));
     document.getElementById('setareResult').style.display = 'block';
     showNotification('محاسبه ستاره طالع انجام شد');
 }
@@ -674,7 +677,7 @@ function calculateRaml() {
     setElementText('ramlStep4', 'عدد انتخابی: ' + number);
     setElementText('ramlStep5', 'جمع: ' + total + ' → باقیمانده ۱۶ = ' + result);
     setElementText('ramlQuestionTitle', question.title);
-    setElementText('ramlAnswer', 'پاسخ شماره ' + result + ': ' + (question.opts[(result - 1) % question.opts.length] || 'نامشخص'));
+    setElementText('ramlAnswer', 'پاسخ شماره ' + result + ': ' + modalAnswerText(15,'raml_question_'+qid,result,question.opts[(result - 1) % question.opts.length] || 'نامشخص'));
     document.getElementById('ramlResult').style.display = 'block';
     showNotification('رمل امام علی با موفقیت انجام شد');
 }
@@ -692,8 +695,8 @@ function calculateMokashefe() {
     const house=data.find(h=>Number(h.number)===result);
     if(!house){showNotification('خانه متناظر پیدا نشد؛ محاسبه انجام نشد.','error');return;}
     setElementText('mokashefeHouseName','خانه '+house.number+' — '+(house.houseArabicName||house.persianName||house.name));
-    setElementText('mokashefeArabicText','① متن عربی کامل\n'+(house.arabicText||'—'));
-    setElementText('mokashefeDescription','② ترجمه فارسی کامل\n'+(house.persianText||'—')+'\n\n③ نتیجه‌گیری\n'+(house.conclusion||house.shortResult||house.summary||'—'));
+    setElementText('mokashefeArabicText','① متن عربی کامل\n'+modalAnswerText(17,'mokashefe_house_'+result,'arabicText',house.arabicText||'—'));
+    setElementText('mokashefeDescription','② ترجمه فارسی کامل\n'+modalAnswerText(17,'mokashefe_house_'+result,'persianText',house.persianText||'—')+'\n\n③ نتیجه‌گیری\n'+modalAnswerText(17,'mokashefe_house_'+result,'conclusion',house.conclusion||house.shortResult||house.summary||'—'));
     document.getElementById('mokashefeResult').style.display='block';
     showNotification('مکاشفه با موفقیت انجام شد');
 }
@@ -723,7 +726,7 @@ function safeText(text) {
 }
 function setElementText(id, text) {
     var el = document.getElementById(id);
-    if (el) { el.innerHTML = ''; el.appendChild(document.createTextNode(safeText(text))); }
+    if (el) { text=resolveModalAnswerText(text); el.innerHTML = ''; el.appendChild(document.createTextNode(safeText(text))); }
 }
 function showNotification(msg, type) {
     type = type || 'success';
@@ -785,7 +788,7 @@ function selectType(v){
  document.querySelectorAll('#dalilModal [data-type]').forEach(x=>x.classList.toggle('active',x.dataset.type===v));
 }
 function selectGender(v){selectedGender=v;document.querySelectorAll('#dalilModal [data-gender]').forEach(x=>x.classList.toggle('active',x.dataset.gender===v))}
-function calcChineseStar(){const ids=['csMan','csManMother','csWoman','csWomanMother'];const vals=ids.map(id=>calculateAbjad(document.getElementById(id).value,'kabir'));if(ids.some(id=>!document.getElementById(id).value.trim()))return showNotification('همه نام‌ها را وارد کنید','error');const total=vals.reduce((a,b)=>a+b,0),r=total%5;const msg=r===1||r===3?'سازگار':r===2||r===4?'ناسازگار':'احتمال دخالت خانواده';document.getElementById('csResult').innerHTML='<b>'+msg+'</b>';document.getElementById('csResult').style.display='block'}
+function calcChineseStar(){const ids=['csMan','csManMother','csWoman','csWomanMother'];const vals=ids.map(id=>calculateAbjad(document.getElementById(id).value,'kabir'));if(ids.some(id=>!document.getElementById(id).value.trim()))return showNotification('همه نام‌ها را وارد کنید','error');const total=vals.reduce((a,b)=>a+b,0),r=total%5;const key=r===1||r===3?'1':r===2||r===4?'2':'0',msg=modalAnswerText(5,'main',key,r===1||r===3?'سازگار':r===2||r===4?'ناسازگار':'احتمال دخالت خانواده');document.getElementById('csResult').innerHTML='<b>'+msg+'</b>';document.getElementById('csResult').style.display='block'}
 function displayMokelRequest(){const input=document.getElementById('mokelRequest'),box=document.getElementById('mokelRequestResult'),value=(input?.value||'').trim();if(!value){showNotification('ابتدا متن درخواست را وارد کنید','error');return}if(!box)return;box.textContent='درخواست شما: '+value;box.style.display='block'}
 function calcMokel(){return calculateMokel()}
 function calcAsma(){return calculateAsmani()}
@@ -840,7 +843,7 @@ function calculateHamzad(){
     const heading=document.createElement('b');
     heading.textContent='نتیجه '+result.number+' از ۲۸';
     const paragraph=document.createElement('p');
-    paragraph.textContent=HAMZAD_RESULTS[result.number]||'نتیجه‌ای برای این شماره ثبت نشده است.';
+    paragraph.textContent=modalAnswerText(16,'main',result.number,HAMZAD_RESULTS[result.number]||'نتیجه‌ای برای این شماره ثبت نشده است.');
     el.appendChild(heading);
     el.appendChild(paragraph);
     el.style.display='block';
@@ -851,6 +854,8 @@ function calculateHamzad(){
 // User-supplied data: Chinese star, mokel extraction, Asma al-Husna, and marriage-age modal.
 const asmaDatabase = (window.ASRAR_MODAL_REFERENCE_DATA && window.ASRAR_MODAL_REFERENCE_DATA.asmaDatabase) || {};
 function findAsma(number) {
+    const answerMap=C?.modalOverrides?.modalAnswers?.['19']?.asma||{};
+    if(answerMap[String(number)])return {found:true,exact:true,name:answerMap[String(number)],number:number};
     if (asmaDatabase[number]) return { found:true, exact:true, name:asmaDatabase[number], number:number };
     let closest=null, minDiff=Infinity;
     for (const key in asmaDatabase) {
@@ -876,9 +881,9 @@ function calculateSotareChini(){
  const manSum=calculateAbjad(vals[0],'kabir')+calculateAbjad(vals[1],'kabir');
  const womanSum=calculateAbjad(vals[2],'kabir')+calculateAbjad(vals[3],'kabir');
  const remainder=(manSum+womanSum)%5;let resultType,resultText;
- if(remainder===1||remainder===3){resultType='✅ سازگار';resultText='این دو نفر از لحاظ اخلاقی و رفتاری با هم سازگاری دارند. تفاهم و همدلی خوبی بین آنها وجود خواهد داشت.';}
- else if(remainder===2||remainder===4){resultType='❌ ناسازگار';resultText='این دو نفر از لحاظ اخلاقی و رفتاری سازگاری ندارند. نیاز به تلاش و گذشت بیشتری برای تفاهم دارند.';}
- else{resultType='⚠️ دخالت خانواده';resultText='ممکن است مخالفت و دخالت خانواده‌ها باعث ایجاد مشکل در این ارتباط شود. نیاز به مدیریت روابط خانوادگی دارید.';}
+ if(remainder===1||remainder===3){resultType='✅ '+modalAnswerText(5,'main','1','سازگار');resultText=modalAnswerText(5,'detail','1','این دو نفر از لحاظ اخلاقی و رفتاری با هم سازگاری دارند. تفاهم و همدلی خوبی بین آنها وجود خواهد داشت.');}
+ else if(remainder===2||remainder===4){resultType='❌ '+modalAnswerText(5,'main','2','ناسازگار');resultText=modalAnswerText(5,'detail','2','این دو نفر از لحاظ اخلاقی و رفتاری سازگاری ندارند. نیاز به تلاش و گذشت بیشتری برای تفاهم دارند.');}
+ else{resultType='⚠️ '+modalAnswerText(5,'main','0','احتمال دخالت خانواده');resultText=modalAnswerText(5,'detail','0','ممکن است مخالفت و دخالت خانواده‌ها باعث ایجاد مشکل در این ارتباط شود. نیاز به مدیریت روابط خانوادگی دارید.');}
  const box=document.getElementById('sotareResult');box.innerHTML='<h3>'+resultType+'</h3><p>'+resultText+'</p>';box.style.display='block';showNotification('نتیجه آماده شد');
 }
 function calculateMokel(){
@@ -894,15 +899,15 @@ function calculateMokel(){
     const asmaCall=asma.startsWith('ال')?'ب'+asma:'بال'+asma;
     const tokil='یا '+mokelName+' أقسم علیک '+asmaCall+' الا ما فعلت '+request;
     const box=document.getElementById('mokelResult');
-    box.innerHTML='<h3>📿 نتیجه استخراج</h3>'+
-      '<p><strong>اسم شخص:</strong> '+esc(name)+'</p>'+
-      '<p><strong>ابجد اسم:</strong> '+abjadValue+'</p>'+
-      '<p><strong>اسم موکل:</strong> '+esc(mokelName)+'</p>'+
-      '<p><strong>اسم متناظر از اسماء الحسنی ('+asmaLabel+'):</strong> '+esc(asma)+'</p>'+
+    box.innerHTML='<h3>📿 '+esc(modalAnswerText(18,'main','heading','نتیجه استخراج'))+'</h3>'+
+      '<p><strong>'+esc(modalAnswerText(18,'main','personLabel','اسم شخص:'))+'</strong> '+esc(name)+'</p>'+
+      '<p><strong>'+esc(modalAnswerText(18,'main','abjadLabel','ابجد اسم:'))+'</strong> '+abjadValue+'</p>'+
+      '<p><strong>'+esc(modalAnswerText(18,'main','mokelLabel','اسم موکل:'))+'</strong> '+esc(mokelName)+'</p>'+
+      '<p><strong>'+esc(modalAnswerText(18,'main','asmaLabel','اسم متناظر از اسماء الحسنی ('+asmaLabel+'):'))+'</strong> '+esc(asma)+'</p>'+
       '<div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,204,0,.10)">'+
-      '<p><strong>خواسته:</strong> '+esc(request)+'</p>'+
-      '<p><strong>📿 توکیل:</strong></p><p style="font-family:monospace;font-size:14px;overflow-wrap:anywhere">'+esc(tokil)+'</p>'+
-      '<p><small>🔁 تعداد تکرار: '+abjadValue+' بار</small></p><p><small>🕯️ عمل: عود + صلوات</small></p></div>';
+      '<p><strong>'+esc(modalAnswerText(18,'main','requestLabel','خواسته:'))+'</strong> '+esc(request)+'</p>'+
+      '<p><strong>'+esc(modalAnswerText(18,'main','tokilLabel','📿 توکیل:'))+'</strong></p>'<p style="font-family:monospace;font-size:14px;overflow-wrap:anywhere">'+esc(tokil)+'</p>'+
+      '<p><small>'+esc(modalAnswerText(18,'main','repeatLabel','🔁 تعداد تکرار:'))+' '+abjadValue+' بار</small></p><p><small>🕯️ عمل: عود + صلوات</small></p></div>';
     box.style.display='block';showNotification('نتیجه استخراج موکل آماده شد');
 }
 function calculateAsmani(){
@@ -911,9 +916,9 @@ function calculateAsmani(){
     const match=findAsma(number);
     const exact=match.exact?'دقیق':'نزدیک‌ترین';
     const extra=match.found&&!match.exact?' (عدد '+match.number+'، اختلاف '+match.diff+')':'';
-    const resultText='<h3 style="color:#ffd700;text-align:center">🌟 اسماء الحسنی</h3>'+
-      '<p><strong>عدد مورد نظر:</strong> '+number+'</p>'+
-      '<p><strong>اسم متناظر ('+exact+'):</strong> '+esc((match.name||'یافت نشد')+extra)+'</p>'+
+    const resultText='<h3 style="color:#ffd700;text-align:center">🌟 '+esc(modalAnswerText(19,'main','heading','اسماء الحسنی'))+'</h3>'+
+      '<p><strong>'+esc(modalAnswerText(19,'main','numberLabel','عدد مورد نظر:'))+'</strong> '+number+'</p>'+
+      '<p><strong>'+esc(modalAnswerText(19,'main','nameLabel','اسم متناظر ('+exact+'):'))+'</strong> '+esc((match.name||'یافت نشد')+extra)+'</p>'+
       '<div style="margin-top:10px;padding:8px;background:rgba(255,255,255,.1);border-radius:8px"><small>✨ برای عبادت و ذکر روزانه می‌توانید این اسم را تکرار کنید</small></div>';
     const box=document.getElementById('asmaniResult');box.innerHTML=resultText;box.style.display='block';
     showNotification('جستجوی اسماء الحسنی انجام شد');
@@ -924,7 +929,7 @@ function calculateMarriageAge(){
  if(!day||!month||!year||day<1||day>31||month<1||month>12||year<1200||year>1450){showNotification('لطفاً روز، ماه و سال تولد را درست وارد کن.','error');return;}
  const dm=String(day).padStart(2,'0')+String(month).padStart(2,'0');const dmNum=parseInt(dm,10);const product=dmNum*year;const digits=String(product).split('').map(d=>parseInt(d,10));
  const maxDigit=Math.max(...digits);const hitIndices=digits.map((d,i)=>d===maxDigit?i:-1).filter(i=>i!==-1);const primaryIndex=hitIndices[0];
- const ages=[17+primaryIndex,17+primaryIndex+8,17+primaryIndex+16];const labels=['نخست','دوم','سوم'];
+ const ages=[17+primaryIndex,17+primaryIndex+8,17+primaryIndex+16];const labels=[modalAnswerText(4,'age','label1','نخست'),modalAnswerText(4,'age','label2','دوم'),modalAnswerText(4,'age','label3','سوم')];
  const points=ages.map((age,idx)=>'<div style="display:inline-flex;flex-direction:column;align-items:center;gap:6px;min-width:68px;margin:6px"><strong style="font-size:'+(idx===0?'34px':'27px')+';color:'+(idx===0?'#e8c65a':'#cfc3a5')+'">'+String(age).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])+'</strong><span style="font-size:12px;color:#cfc3a5">'+labels[idx]+'</span></div>').join('');
  resultBox.innerHTML='<h3 style="text-align:center;color:#e8c65a">سه نقطه‌ی روشن در مسیر عمر</h3><div style="display:flex;justify-content:center;align-items:flex-end;gap:8px;flex-wrap:wrap;padding:12px 0">'+points+'</div><div style="padding:14px;border:1px solid rgba(201,162,39,.25);border-radius:12px;color:#cfc3a5;line-height:2;text-align:center"><p>سن ازدواج شما احتمالاً یکی از همین سه عدد است — البته قطعیت و سرنوشت تنها در دست خداوند است، الله اعلم بالصواب. اگر دقیقاً با هیچ‌کدام از این اعداد مطابقت نداشت، جای نگرانی نیست؛ معمولاً با یک سال کمتر یا بیشتر نسبت به همین سه عدد همراه است.</p><p style="color:#e8c65a">پیشنهاد می‌کنیم بین خانواده، اقوام و دوستان خود امتحانش کنید و ببینید چقدر دقیق است ✦</p></div>';
  resultBox.style.display='block';showNotification('محاسبه سن ازدواج انجام شد');resultBox.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -988,7 +993,7 @@ function calculateMarriageSeparation(){
  const sum=raw.map(calculateMarriageSeparationNameValue).reduce((n,x)=>n+x.total,0);
  const remainder=(sum+184)%28, resultNumber=remainder===0?28:remainder;
  const box=document.getElementById('marSepResult');
- box.innerHTML='<h3>💍 نتیجه ازدواج یا جدایی</h3><p>'+esc(marriageSeparationResults[resultNumber])+'</p><small style="display:block;margin-top:9px;color:#dcecff">این نتیجه بر پایه یک روش سنتی است و پیش‌بینی قطعی آینده یا مبنای تصمیم مهم زندگی نیست.</small>';
+ box.innerHTML='<h3>💍 نتیجه ازدواج یا جدایی</h3><p>'+esc(modalAnswerText(3,'main',resultNumber,marriageSeparationResults[resultNumber]))+'</p><small style="display:block;margin-top:9px;color:#dcecff">این نتیجه بر پایه یک روش سنتی است و پیش‌بینی قطعی آینده یا مبنای تصمیم مهم زندگی نیست.</small>';
  box.style.display='block';showNotification('نتیجه آماده شد');
 }
 
@@ -1013,7 +1018,7 @@ document.addEventListener('click',function(e){const b=e.target.closest('.calcula
     let n=get('t1UserName').trim(),m=get('t1MotherName').trim(),h=get('t1HajatSubject'),note=get('t1ExtraNote').trim();
     if(!n||!m){showNotification('لطفاً نام و نام مادر را وارد کنید','error');return}
     let z=zodiac(n,m),total=z.total+(h?ab(h):0),sn=total;while(sn>114)sn-=114;if(sn===0)sn=114;let si=S[sn]||['نامشخص',1],ay=sn%si[1]||si[1],days=sn;
-    let html=`<div class="v8-talisman-output"><b>🔢 ابجد کل:</b> ${total}<br><b>🌟 برج:</b> ${z.d[0]} (${z.r}) ${z.d[2]}<br><b>🔥 عنصر:</b> ${z.d[1]}<br><b>🪐 سیاره:</b> ${z.d[3]}<br><b>📅 روز مناسب:</b> ${z.d[4]}<br><b>📖 سوره:</b> ${si[0]} (${sn})<br><b>📄 آیه:</b> ${ay} از ${si[1]}<br><b>🎯 حاجت:</b> ${safe(h||'بدون حاجت')}${note?'<br><b>📝 توضیح:</b> '+safe(note):''}<hr><b>📖 روش ختم:</b><br>به مدت ${days} روز، هر روز ۱ بار سوره ${safe(si[0])} خوانده شود؛ یا در ۱ روز ${days} بار. پس از هر بار یک صلوات و در پایان دعا برای حاجت.</div>`;
+    let html=`<div class="v8-talisman-output"><b>${safe(modalAnswerText(20,'part1','abjadLabel','🔢 ابجد کل:'))}</b> ${total}<br><b>${safe(modalAnswerText(20,'part1','zodiacLabel','🌟 برج:'))}</b> ${z.d[0]} (${z.r}) ${z.d[2]}<br><b>${safe(modalAnswerText(20,'part1','elementLabel','🔥 عنصر:'))}</b> ${z.d[1]}<br><b>${safe(modalAnswerText(20,'part1','planetLabel','🪐 سیاره:'))}</b> ${z.d[3]}<br><b>${safe(modalAnswerText(20,'part1','dayLabel','📅 روز مناسب:'))}</b> ${z.d[4]}<br><b>${safe(modalAnswerText(20,'part1','surahLabel','📖 سوره:'))}</b> ${si[0]} (${sn})<br><b>${safe(modalAnswerText(20,'part1','ayahLabel','📄 آیه:'))}</b> ${ay} از ${si[1]}<br><b>${safe(modalAnswerText(20,'part1','needLabel','🎯 حاجت:'))}</b> ${safe(h||'بدون حاجت')}${note?'<br><b>📝 توضیح:</b> '+safe(note):''}<hr><b>${safe(modalAnswerText(20,'part1','methodLabel','📖 روش ختم:'))}</b><br>به مدت ${days} روز، هر روز ۱ بار سوره ${safe(si[0])} خوانده شود؛ یا در ۱ روز ${days} بار. پس از هر بار یک صلوات و در پایان دعا برای حاجت.</div>`;
     document.getElementById('talismanPart1Result').innerHTML=html;document.getElementById('talismanPart1Result').style.display='block';
     saveEvent('talisman_part1',{name:n,mother:m,hajat:h,birthDate:get('t1BirthDate'),result:{abjad:total,zodiac:z.r,surah:sn,ayah:ay}});
   };
@@ -1026,7 +1031,7 @@ document.addEventListener('click',function(e){const b=e.target.closest('.calcula
     let amc=al.reduce((a,x)=>a+x.calc,0)-51,smc=sf.reduce((a,x)=>a+x.calc,0);let am=n2l(amc,false)+'ئیل',sm=n2l(smc,true)+'طیش';
     let grid=w.flat().map(x=>`<div class="v8-waqf-cell">${x}</div>`).join('');
     let text=`یا العون العلوی ${al.map(x=>x.name).join(' و ')}\nو بحق الملک الحاکم علیکم ${am}\n\nیا العون السفلی ${sf.map(x=>x.name).join(' و ')}\nو بحق الملک الحاکم علیکم ${sm}\n\n${target?`اجیبوا و احضرولی ${target} ابن ${m}`:'بحق هذه الأسماء المباركة اقضوا حاجتی'}\n\n${h?`﴿ برای ${h} ﴾`:''}`;
-    let html=`<div class="v8-talisman-output"><b>🌟 برج:</b> ${z.d[0]} (${z.r})<div class="v8-waqf-grid">${grid}</div><b>🌟 موکلین علوی:</b> ${al.map(x=>safe(x.name)).join(' — ')}<br><b>👑 ملک حاکم علوی:</b> ${safe(am)}<br><br><b>👿 موکلین سفلی:</b> ${sf.map(x=>safe(x.name)).join(' — ')}<br><b>👑 ملک حاکم سفلی:</b> ${safe(sm)}<br><br><b>🎯 حاجت:</b> ${safe(h)}<pre style="white-space:pre-wrap;direction:rtl;text-align:right;color:#f5d76e;font-family:inherit;line-height:2;margin-top:10px;">${safe(text)}</pre><button class="v8-copy-btn" type="button" onclick="copyV8TalismanText()">📋 کپی متن توکیل</button></div>`;
+    let html=`<div class="v8-talisman-output"><b>🌟 برج:</b> ${z.d[0]} (${z.r})<div class="v8-waqf-grid">${grid}</div><b>${safe(modalAnswerText(20,'part2','alawiLabel','🌟 موکلین علوی:'))}</b> ${al.map(x=>safe(x.name)).join(' — ')}<br><b>${safe(modalAnswerText(20,'part2','alawiMaster','👑 ملک حاکم علوی:'))}</b> ${safe(am)}<br><br><b>${safe(modalAnswerText(20,'part2','safliLabel','👿 موکلین سفلی:'))}</b> ${sf.map(x=>safe(x.name)).join(' — ')}<br><b>${safe(modalAnswerText(20,'part2','safliMaster','👑 ملک حاکم سفلی:'))}</b> ${safe(sm)}<br><br><b>🎯 حاجت:</b> ${safe(h)}<pre style="white-space:pre-wrap;direction:rtl;text-align:right;color:#f5d76e;font-family:inherit;line-height:2;margin-top:10px;">${safe(text)}</pre><button class="v8-copy-btn" type="button" onclick="copyV8TalismanText()">📋 کپی متن توکیل</button></div>`;
     document.getElementById('talismanPart2Result').innerHTML=html;document.getElementById('talismanPart2Result').style.display='block';window._v8TalismanText=text;
     saveEvent('talisman_part2',{name:n,mother:m,hajat:h,target:target,zodiac:z.r,base:base,waqf:w,alawi:al,safli:sf,masters:{alawi:am,safli:sm},text:text});
   };
@@ -1069,27 +1074,9 @@ function applyModalFormOverrides(index,html){
  });
  return doc.body.innerHTML;
 }
-function applyAsrarResultTemplate(form){
- const index=Number(window.__ASRAR_ACTIVE_MODAL_INDEX);
- if(!Number.isInteger(index)||index<0||!form)return;
- const template=String(C?.modalOverrides?.resultTemplates?.[String(index)]||'').trim();
- if(!template||!template.includes('{{result}}'))return;
- const candidates=[...form.querySelectorAll('.result-box,.resultBox,[id$="Result"],[id$="result"]')].filter(el=>getComputedStyle(el).display!=='none'&&(el.innerText||el.textContent||'').trim());
- const box=candidates[candidates.length-1];if(!box)return;
- const result=String(box.innerText||box.textContent||'').trim();if(!result||box.dataset.asrarResultRendered===result)return;
- const inputs=new Map([...form.querySelectorAll('input[id],select[id],textarea[id]')].map(el=>[el.id,String(el.value||'').trim()]));
- const rendered=template.replace(/\{\{result\}\}/g,result).replace(/\{\{input:([a-zA-Z0-9_-]+)\}\}/g,(_,id)=>inputs.get(id)||'');
- if(box.dataset.asrarResultRendered===rendered)return;
- box.dataset.asrarResultRendered=rendered;box.textContent=rendered;box.style.whiteSpace='pre-line';
-}
-(function installAsrarResultTemplateObserver(){
- if(window.__ASRAR_RESULT_TEMPLATE_OBSERVER||typeof MutationObserver!=='function')return;
- const observer=new MutationObserver(records=>{const forms=new Set();records.forEach(record=>{const target=record.target&&record.target.nodeType===1?record.target:record.target?.parentElement;const form=target?.closest?.('.toolform');if(form)forms.add(form)});forms.forEach(applyAsrarResultTemplate)});
- observer.observe(document.body,{subtree:true,childList:true,characterData:true});window.__ASRAR_RESULT_TEMPLATE_OBSERVER=observer;
-})();
 window.ASRAR_MODAL_EDITOR_API=Object.freeze({
  async load(){const content=await window.ASRAR_MEDIA_CONTENT.load();const ref=window.ASRAR_MODAL_REFERENCE_DATA||{};return {modals:(content.modals||[]).map((m,index)=>({index,title:m.t||'',subtitle:m.s||'',guide:m.b||'',imageUrl:String(content.modalOverrides?.modalImages?.[String(index)]||''),vipLocked:content.modalOverrides?.vipLocks?.[String(index)]===true,resultTemplate:String(content.modalOverrides?.resultTemplates?.[String(index)]||'')})),ramlQuestions:ramlQuestions.map(q=>({id:q.id,title:q.title,opts:[...q.opts]})),mokashefeHouses:(ref.mokashefeHouses||[]).map(x=>({...x})),asmaEntries:Object.entries(ref.asmaDatabase||{}).sort((a,b)=>Number(a[0])-Number(b[0])).map(([key,value])=>({key:Number(key),value})),hamzadResults:Object.entries(HAMZAD_RESULTS).sort((a,b)=>Number(a[0])-Number(b[0])).map(([key,value])=>({key:Number(key),value})),marriageResults:Object.entries(marriageSeparationResults).sort((a,b)=>Number(a[0])-Number(b[0])).map(([key,value])=>({key:Number(key),value}))}},
- getModal(index){
+ getModal(index,answerContext={}){
   const meta=C.modals?.[Number(index)];if(!meta)throw new Error('مودال پیدا نشد.');
   const raw=window.ASRAR_MODAL_HTML?.[Number(index)]||'',html=applyModalFormOverrides(Number(index),raw);
   const doc=new DOMParser().parseFromString(html,'text/html');
@@ -1099,31 +1086,24 @@ window.ASRAR_MODAL_EDITOR_API=Object.freeze({
   });
   const buttons=[...doc.querySelectorAll('.calculate-btn[onclick]')].map((b,index)=>({index,text:b.textContent.trim(),handler:(b.getAttribute('onclick')||'').trim().split('(')[0]}));
   const choices=[...doc.querySelectorAll('[data-type],[data-gender]')].map(el=>{const attr=el.hasAttribute('data-type')?'type':'gender';return {key:attr+':'+el.getAttribute('data-'+attr),text:el.textContent.trim()}});
-  return {index:Number(index),title:meta.t||'',subtitle:meta.s||'',guide:meta.b||'',imageUrl:String(C.modalOverrides?.modalImages?.[String(index)]||''),vipLocked:C.modalOverrides?.vipLocks?.[String(index)]===true,resultTemplate:String(C.modalOverrides?.resultTemplates?.[String(index)]||''),fullText:String(doc.body.innerText||doc.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim(),fields,buttons,choices,templateIndex:Number(index)};
+  const catalog=window.ASRAR_MODAL_ANSWER_CATALOG?.[Number(index)]?.groups||[],savedAnswers=C.modalOverrides?.modalAnswers?.[String(index)]||{};
+  const answers=catalog.map(group=>({id:group.id,title:group.title,options:(group.options||[]).map(([key,text])=>({key:String(key),text:String(savedAnswers?.[group.id]?.[String(key)]??text)}))}));
+  if(Number(index)===15){const q=ramlQuestions.find(x=>Number(x.id)===Number(answerContext.ramlQuestionId))||ramlQuestions[0];if(q)answers.push({id:'raml_question_'+q.id,title:'پاسخ‌های سؤال '+q.id+' · '+q.title,options:q.opts.map((text,i)=>({key:String(i+1),text:String(savedAnswers?.['raml_question_'+q.id]?.[String(i+1)]??text)}))})}
+  if(Number(index)===16)answers[0]={id:'main',title:'۲۸ پاسخ همزاد قرین',options:Object.entries(HAMZAD_RESULTS).sort((x,y)=>Number(x[0])-Number(y[0])).map(([key,text])=>({key:String(key),text:String(savedAnswers?.main?.[key]??text)}))};
+  if(Number(index)===17){const h=(window.ASRAR_MODAL_REFERENCE_DATA?.mokashefeHouses||[]).find(x=>Number(x.id)===Number(answerContext.houseId))||(window.ASRAR_MODAL_REFERENCE_DATA?.mokashefeHouses||[])[0];if(h)answers.push({id:'mokashefe_house_'+h.id,title:'متن پاسخ خانه '+h.id,options:['arabicText','persianText','conclusion'].map(key=>({key,text:String(savedAnswers?.['mokashefe_house_'+h.id]?.[key]??h[key]??'')}))})}
+  if(Number(index)===19){const entryKey=String(answerContext.asmaKey||Object.keys(asmaDatabase||{})[0]||''),value=asmaDatabase?.[entryKey];if(entryKey&&value)answers.push({id:'asma',title:'نام اسماء الحسنی · شماره '+entryKey,options:[{key:entryKey,text:String(savedAnswers?.asma?.[entryKey]??value)}]})}
+  return {index:Number(index),title:meta.t||'',subtitle:meta.s||'',guide:meta.b||'',imageUrl:String(C.modalOverrides?.modalImages?.[String(index)]||''),vipLocked:C.modalOverrides?.vipLocks?.[String(index)]===true,answers,fields,buttons,choices};
  },
  async saveModal(index,payload){
-  const content=await window.ASRAR_MEDIA_CONTENT.load(),n=Number(index),meta=content.modals?.[n];if(!meta)throw new Error('مودال معتبر نیست.');
-  const current=this.getModal(n),allowedFields=new Map(current.fields.map(x=>[x.id,x])),allowedButtons=new Set(current.buttons.map(x=>String(x.index))),allowedChoices=new Set(current.choices.map(x=>x.key));
-  const title=String(payload?.title||'').trim(),subtitle=String(payload?.subtitle||'').trim(),guide=String(payload?.guide||'');
-  if(!title||title.length>100||subtitle.length>160||guide.length>6000)throw new Error('عنوان، زیرعنوان یا راهنمای مودال معتبر نیست.');
-  meta.t=title;meta.s=subtitle;meta.b=guide;
-  content.modalOverrides=content.modalOverrides||{};content.modalOverrides.forms=content.modalOverrides.forms||{};content.modalOverrides.vipLocks=content.modalOverrides.vipLocks||{};content.modalOverrides.resultTemplates=content.modalOverrides.resultTemplates||{};
-  const vipLocked=payload?.vipLocked===true,resultTemplate=String(payload?.resultTemplate||'').trim();
-  if(resultTemplate.length>6000||(resultTemplate&&!resultTemplate.includes('{{result}}')))throw new Error('قالب پاسخ باید حداکثر ۶۰۰۰ نویسه باشد و حتماً جای‌نگهدار {{result}} را داشته باشد.');
-  content.modalOverrides.vipLocks[String(n)]=vipLocked;content.modalOverrides.resultTemplates[String(n)]=resultTemplate;
-  const form={fields:{},buttons:{},choices:{}};
-  Object.entries(payload?.fields||{}).forEach(([id,value])=>{
-   const base=allowedFields.get(id);if(!base)return;
-   const field={};
-   if(base.label){field.label=String(value?.label??base.label).trim().slice(0,200);if(!field.label)throw new Error('متن برچسب ورودی نمی‌تواند خالی باشد: '+id)}
-   field.placeholder=String(value?.placeholder??base.placeholder).slice(0,200);
-   if(base.type==='select'){field.options=base.options.map((o,i)=>String(value?.options?.[i]??o.text).trim().slice(0,250));if(field.options.some(x=>!x))throw new Error('متن گزینه‌های فهرست نمی‌تواند خالی باشد: '+id)}
-   form.fields[id]=field;
-  });
-  Object.entries(payload?.buttons||{}).forEach(([id,value])=>{if(allowedButtons.has(id)){const text=String(value||'').trim().slice(0,120);if(!text)throw new Error('متن دکمه محاسبه نمی‌تواند خالی باشد.');form.buttons[id]=text}});
-  Object.entries(payload?.choices||{}).forEach(([id,value])=>{if(allowedChoices.has(id)){const text=String(value||'').trim().slice(0,120);if(!text)throw new Error('متن گزینه انتخابی نمی‌تواند خالی باشد.');form.choices[id]=text}});
-  content.modalOverrides.forms[String(n)]=form;
-  await window.ASRAR_MEDIA_CONTENT.save(content);C.modalOverrides=content.modalOverrides;window.ASRAR_MODAL_VIP_LOCKS={...content.modalOverrides.vipLocks};window.__ASRAR_MODAL_VIP_LOCKS_READY=true;return true;
+  const content=await window.ASRAR_MEDIA_CONTENT.load(),n=Number(index),meta=content.modals?.[n];if(!meta||!Number.isInteger(n)||n<0||n>20)throw new Error('مودال معتبر نیست.');
+  const current=this.getModal(n,payload?.answerContext||{}),title=String(payload?.title||'').trim(),guide=String(payload?.guide||'');if(!title||title.length>100||guide.length>6000)throw new Error('نام مودال یا راهنمای آن معتبر نیست.');
+  meta.t=title;meta.b=guide;content.modalOverrides=content.modalOverrides||{};content.modalOverrides.vipLocks=content.modalOverrides.vipLocks||{};content.modalOverrides.modalAnswers=content.modalOverrides.modalAnswers||{};content.modalOverrides.vipLocks[String(n)]=payload?.vipLocked===true;
+  const answers=payload?.answers||{},allowed=new Map((current.answers||[]).map(group=>[group.id,new Set(group.options.map(option=>String(option.key)))])),answerCopy={};
+  if(n===15){for(const q of ramlQuestions)allowed.set('raml_question_'+q.id,new Set(Array.from({length:16},(_,i)=>String(i+1))))}
+  if(n===17){for(const h of (window.ASRAR_MODAL_REFERENCE_DATA?.mokashefeHouses||[]))allowed.set('mokashefe_house_'+h.id,new Set(['arabicText','persianText','summary','shortResult','conclusion']))}
+  if(n===19)allowed.set('asma',new Set(Object.keys(asmaDatabase||{})));
+  Object.entries(answers).forEach(([groupId,values])=>{const keys=allowed.get(groupId);if(!keys)throw new Error('گروه پاسخ ناشناخته است: '+groupId);answerCopy[groupId]={};Object.entries(values||{}).forEach(([key,value])=>{if(!keys.has(String(key)))throw new Error('کلید پاسخ معتبر نیست: '+key);const text=String(value??'').trim();if(!text||text.length>12000)throw new Error('متن پاسخ خالی یا بیش از حد طولانی است.');answerCopy[groupId][String(key)]=text})});
+  content.modalOverrides.modalAnswers[String(n)]=answerCopy;await window.ASRAR_MEDIA_CONTENT.save(content);C.modalOverrides=content.modalOverrides;window.ASRAR_MODAL_VIP_LOCKS={...content.modalOverrides.vipLocks};window.__ASRAR_MODAL_VIP_LOCKS_READY=true;return true;
  },
  async saveMokashefeHouse(id,payload){
   const house=window.ASRAR_MODAL_REFERENCE_DATA?.mokashefeHouses?.find(x=>Number(x.id)===Number(id));if(!house)throw new Error('خانه مکاشفه پیدا نشد.');

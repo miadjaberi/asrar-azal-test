@@ -208,3 +208,6 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 .asrar-modal-index-action{font-size:10px;font-weight:800;color:#e6c477}
 @media(min-width:650px){.asrar-modal-index-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:360px){.asrar-modal-index-grid{grid-template-columns:1fr}}
+
+/* Per-modal answer editor: only true result text fields are exposed. */
+.asrar-modal-answer-group{margin:12px 0;padding:14px;border:1px solid rgba(194,155,56,.28);border-radius:12px}.asrar-modal-answer-group h4{margin:0 0 12px;color:#c29b38}.asrar-modal-answer-option{display:block;margin:10px 0}.asrar-modal-answer-option span{display:block;margin-bottom:5px;font-size:12px;color:var(--muted,#aeb8c8)}.asrar-modal-answer-option textarea{width:100%;min-height:64px;resize:vertical;box-sizing:border-box}
