@@ -97,7 +97,7 @@ jobs:
           grep -q "data-shop-retry" asrar-platform.js
           grep -q "Promise.race" asrar-platform.js
           grep -q "ثبت سفارش ممکن نیست؛ موجودی محصول صفر است" asrar-platform.js
-          grep -q "asrar-platform.js?v=90" index.html
+          grep -q "asrar-platform.js?v=91" index.html
           grep -q "closest('.scroll, .pg, .banner, .cv, .track, #asrar-platform-layer')" app.js
           grep -q "data-online-order" asrar-platform.js
           grep -q "data-order-back" asrar-platform.js
@@ -105,7 +105,7 @@ jobs:
           grep -q "data-contact-info" asrar-platform.js
           grep -q "09392979200" asrar-platform.js
           grep -q "۱۸ تا ۲۱" asrar-platform.js
-          grep -q "asrar-platform.js?v=90" index.html
+          grep -q "asrar-platform.js?v=91" index.html
           grep -q "asrar-platform.css?v=12" index.html
           grep -q "app.css?v=4" index.html
           grep -q "home-product-photo" asrar-platform.js
@@ -196,7 +196,9 @@ jobs:
             ['full modal text display',p.includes('m.fullText')],
             ['full modal text extraction',a.includes('doc.body.innerText||doc.body.textContent')],
             ['modal editor layout',css.includes('#asrar-modal-content-form{')],
-            ['per-modal image upload control',p.includes('data-media-upload="modal"')],
+            ['per-modal image upload control',p.includes('data-modal-image-upload="true"')&&p.includes('handleModalImageUpload')],
+            ['modal image clear is isolated',p.includes('data-modal-image-clear="true"')&&p.includes("updateModalImage(index,'')")],
+            ['generic media uploader excludes modal kind',!p.includes("kind==='modal'?'modals'")],
             ['modal image storage map',p.includes('modalOverrides.modalImages')&&a.includes('modalImages:{')],
             ['modal images excluded from media management',mediaPanel.includes("!file.path.startsWith('modals/')")&&!mediaPanel.includes('modalFiles')&&!mediaPanel.includes('فایل‌های تصاویر کارت‌های مودال')],
             ['modal image used in card renderer',a.includes('C?.modalOverrides?.modalImages?.[String(i)]')],
