@@ -408,8 +408,8 @@ frame('کنترل پنل مدیریت','<p class="asrar-muted">در حال با�
 try{
 let body='';
 if(tab==='media'){body=await mediaPanelMarkup();}
-if(tab==='modal-content'){body=await modalEditorMarkup();}
-if(tab==='dashboard'){
+else if(tab==='modal-content'){body=await modalEditorMarkup();}
+else if(tab==='dashboard'){
 const [u,o,r,m,p,w,n]=await Promise.all([
 client.from('profiles').select('id',{count:'exact',head:true}),
 client.from('asrar_orders').select('id',{count:'exact',head:true}),
