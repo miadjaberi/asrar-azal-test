@@ -173,3 +173,29 @@ jobs:
             echo ""
             echo "This is a source-integrity check. It is not a live-browser or real-payment end-to-end test."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify separated media categories and complete modal editor
+        run: |
+          node --check asrar-platform.js
+          node --check app.js
+          node - <<'NODE'
+          const fs=require('fs');
+          const p=fs.readFileSync('asrar-platform.js','utf8');
+          const a=fs.readFileSync('app.js','utf8');
+          const m=fs.readFileSync('asrar-modals.js','utf8');
+          const css=fs.readFileSync('asrar-platform.css','utf8');
+          const checks=[
+            ['Dalil upload folder',p.includes("kind==='dalil'?'dalil'")],
+            ['product gallery separated',p.includes('gallery(productFiles')],
+            ['Dalil gallery separated',p.includes('gallery(dalilFiles')],
+            ['category-specific picker',p.includes("kind==='product'?productFiles")],
+            ['dynamic modal count',p.includes("modalList.length+' مودال ثبت‌شده")],
+            ['full modal text display',p.includes('m.fullText')],
+            ['full modal text extraction',a.includes('doc.body.innerText||doc.body.textContent')],
+            ['modal editor layout',css.includes('#asrar-modal-content-form{')]
+          ];
+          for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)process.exitCode=1;}
+          const count=(m.match(/\{"t":/g)||[]).length;
+          console.log('Registered modal records: '+count);
+          if(count!==21)process.exitCode=1;
+          NODE
