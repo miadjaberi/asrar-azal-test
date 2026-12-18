@@ -579,8 +579,10 @@ function calculateHayran() {
     if (selectedType === 'adult') {
         total = calculateAbjad(name, 'hejai') + calculateAbjad(mother, 'hejai');
     } else {
-        var dayEl = document.getElementById('hayranDay');
-        total = calculateAbjad(name, 'hejai') + calculateAbjad(mother, 'hejai') + (dayEl ? calculateAbjad(dayEl.value, 'hejai') : 0);
+        var day = getHayranDayInfo();
+        total = calculateAbjad(name, 'hejai') + calculateAbjad(mother, 'hejai') + day.value;
+        var dayDisplay = document.getElementById('hayranDayDisplay');
+        if (dayDisplay) dayDisplay.textContent = 'روز محاسبه: ' + day.label + ' (' + day.name + ') — ابجد کبیر: ' + day.value;
     }
     var result = calculateRemainder(total, 9);
     var results = {
@@ -702,7 +704,36 @@ function getMokashefeData() {
 }
 // Ensure the supplied Persian letters are counted by abjad kabir.
 Object.assign(abjadKabir, {'پ':2,'چ':3,'ژ':7,'گ':20});
-let selectedType='adult', selectedGender='male';function selectType(v){selectedType=v;const g=document.getElementById('genderSection'),d=document.getElementById('daySection');if(g)g.style.display=v==='child'?'none':'block';if(d)d.style.display=v==='child'?'block':'none';document.querySelectorAll('#dalilModal [data-type]').forEach(x=>x.classList.toggle('active',x.dataset.type===v))}function selectGender(v){selectedGender=v;document.querySelectorAll('#dalilModal [data-gender]').forEach(x=>x.classList.toggle('active',x.dataset.gender===v))}
+let selectedType='adult', selectedGender='male';
+const HAYRAN_SUNSET_HOUR = 19;
+const HAYRAN_WEEK_DAYS = [
+ {name:'السبت',label:'شنبه'},
+ {name:'الاحد',label:'یکشنبه'},
+ {name:'الاثنین',label:'دوشنبه'},
+ {name:'الثلاثا',label:'سه‌شنبه'},
+ {name:'الاربعا',label:'چهارشنبه'},
+ {name:'الخمیس',label:'پنجشنبه'},
+ {name:'الجمعه',label:'جمعه'}
+];
+function getHayranDayInfo(now){
+ const current=now instanceof Date?now:new Date();
+ let index=(current.getDay()+1)%7;
+ if(current.getHours()>=HAYRAN_SUNSET_HOUR) index=(index+1)%7;
+ const day=HAYRAN_WEEK_DAYS[index];
+ return {name:day.name,label:day.label,value:calculateAbjad(day.name,'kabir')};
+}
+function selectType(v){
+ selectedType=v;
+ const g=document.getElementById('genderSection'),d=document.getElementById('daySection');
+ if(g)g.style.display=v==='child'?'none':'block';
+ if(d)d.style.display=v==='child'?'block':'none';
+ if(v==='child'){
+  const display=document.getElementById('hayranDayDisplay');
+  if(display){const day=getHayranDayInfo();display.textContent='روز محاسبه: '+day.label+' ('+day.name+')';}
+ }
+ document.querySelectorAll('#dalilModal [data-type]').forEach(x=>x.classList.toggle('active',x.dataset.type===v));
+}
+function selectGender(v){selectedGender=v;document.querySelectorAll('#dalilModal [data-gender]').forEach(x=>x.classList.toggle('active',x.dataset.gender===v))}
 function calcChineseStar(){const ids=['csMan','csManMother','csWoman','csWomanMother'];const vals=ids.map(id=>calculateAbjad(document.getElementById(id).value,'kabir'));if(ids.some(id=>!document.getElementById(id).value.trim()))return showNotification('همه نام‌ها را وارد کنید','error');const total=vals.reduce((a,b)=>a+b,0),r=total%5;const msg=r===1||r===3?'سازگار':r===2||r===4?'ناسازگار':'احتمال دخالت خانواده';document.getElementById('csResult').innerHTML='<b>'+msg+'</b>';document.getElementById('csResult').style.display='block'}
 function displayMokelRequest(){const input=document.getElementById('mokelRequest'),box=document.getElementById('mokelRequestResult'),value=(input?.value||'').trim();if(!value){showNotification('ابتدا متن درخواست را وارد کنید','error');return}if(!box)return;box.textContent='درخواست شما: '+value;box.style.display='block'}
 function calcMokel(){return calculateMokel()}
