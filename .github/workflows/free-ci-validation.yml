@@ -90,10 +90,10 @@ jobs:
           grep -q "asrar-store-list" asrar-platform.css
           grep -q "height:auto!important" asrar-platform.css
           grep -q "overflow:visible!important" asrar-platform.css
-          grep -q "asrar-platform.css?v=12" index.html
+          grep -q "asrar-platform.css?v=13" index.html
           grep -q "asrar-order-product-summary" asrar-platform.js
           ! sed -n '/async function productDetail(id)/,/async function orderProduct(id)/p' asrar-platform.js | grep -q '<img src='
-          grep -q "asrar-platform.css?v=12" index.html
+          grep -q "asrar-platform.css?v=13" index.html
           grep -q "data-shop-retry" asrar-platform.js
           grep -q "Promise.race" asrar-platform.js
           grep -q "ثبت سفارش ممکن نیست؛ موجودی محصول صفر است" asrar-platform.js
@@ -106,7 +106,7 @@ jobs:
           grep -q "09392979200" asrar-platform.js
           grep -q "۱۸ تا ۲۱" asrar-platform.js
           grep -q "asrar-platform.js?v=92" index.html
-          grep -q "asrar-platform.css?v=12" index.html
+          grep -q "asrar-platform.css?v=13" index.html
           grep -q "app.css?v=4" index.html
           grep -q "home-product-photo" asrar-platform.js
           grep -q "home-product-caption" asrar-platform.js
