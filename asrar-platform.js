@@ -385,7 +385,7 @@ async function modalEditorMarkup(){
  if(m.index===15&&q)m.answers=[{id:'raml_question_'+q.id,title:'پاسخ‌های سؤال: '+q.title,options:q.opts.map((text,i)=>({key:String(i+1),text}))}];
  if(m.index===16)m.answers=[{id:'main',title:'۲۸ پاسخ همزاد قرین',options:(data.hamzadResults||[]).map(x=>({key:String(x.key),text:String(x.value)}))}];
  if(m.index===17){const house=(data.mokashefeHouses||[]).find(x=>Number(x.id)===Number(selectedMokashefeHouseId))||(data.mokashefeHouses||[])[0];if(house){selectedMokashefeHouseId=house.id;m.answers=[{id:'mokashefe_house_'+house.id,title:'متن پاسخ خانه '+house.id,options:['arabicText','persianText','conclusion'].map(key=>({key,text:String(house[key]||'')}))}]}}
- if(m.index===19){const entry=(data.asmaEntries||[]).find(x=>Number(x.key)===Number(selectedAsmaKey))||(data.asmaEntries||[])[0];if(entry){selectedAsmaKey=entry.key;m.answers=[{id:'asma',title:'نام اسماء الحسنی · شماره '+entry.key,options:[{key:String(entry.key),text:String(entry.value)}]}]}}
+ if(m.index===19){const entry=(data.asmaEntries||[]).find(x=>Number(x.key)===Number(selectedAsmaKey))||(data.asmaEntries||[])[0];if(entry){selectedAsmaKey=entry.key;m.answers.push({id:'asma',title:'نام اسماء الحسنی · شماره '+entry.key,options:[{key:String(entry.key),text:String(entry.value)}]})}}
  const modalOptions=modalList.map(x=>'<option value="'+x.index+'" '+(x.index===selectedModalEditorIndex?'selected':'')+'>'+(x.index+1)+'. '+esc(x.title)+'</option>').join('');
  const modalCards=modalList.map(item=>{
   const preview=safeMediaPreview(item.imageUrl),active=item.index===selectedModalEditorIndex;

@@ -517,10 +517,10 @@ function calculateAbjadCalc() {
     }
     setElementText('abjadCalc', calc);
     setElementText('abjadValue', 'مجموع: ' + total);
-    var desc = total % 2 === 1 ? 'عدد فرد' : 'عدد زوج';
-    if (total % 3 === 0) desc += ' | مضرب 3';
-    if (total % 7 === 0) desc += ' | مضرب 7';
-    if (total % 9 === 0) desc += ' | مضرب 9';
+    var desc = total % 2 === 1 ? modalAnswerText(13,'abjad','odd','عدد فرد') : modalAnswerText(13,'abjad','even','عدد زوج');
+    if (total % 3 === 0) desc += ' | ' + modalAnswerText(13,'abjad','multiple3','مضرب 3');
+    if (total % 7 === 0) desc += ' | ' + modalAnswerText(13,'abjad','multiple7','مضرب 7');
+    if (total % 9 === 0) desc += ' | ' + modalAnswerText(13,'abjad','multiple9','مضرب 9');
     setElementText('abjadDescription', desc);
     document.getElementById('abjadResult').style.display = 'block';
     showNotification('محاسبه ابجد انجام شد');
@@ -1030,8 +1030,8 @@ document.addEventListener('click',function(e){const b=e.target.closest('.calcula
     let al=right.map(x=>{let c=x-51;return {num:x,calc:c,name:n2l(c,false)+'ئیل'}}),sf=left.map(x=>{let c=x-319;return {num:x,calc:c,name:n2l(c,true)+'طیش'}});
     let amc=al.reduce((a,x)=>a+x.calc,0)-51,smc=sf.reduce((a,x)=>a+x.calc,0);let am=n2l(amc,false)+'ئیل',sm=n2l(smc,true)+'طیش';
     let grid=w.flat().map(x=>`<div class="v8-waqf-cell">${x}</div>`).join('');
-    let text=`یا العون العلوی ${al.map(x=>x.name).join(' و ')}\nو بحق الملک الحاکم علیکم ${am}\n\nیا العون السفلی ${sf.map(x=>x.name).join(' و ')}\nو بحق الملک الحاکم علیکم ${sm}\n\n${target?`اجیبوا و احضرولی ${target} ابن ${m}`:'بحق هذه الأسماء المباركة اقضوا حاجتی'}\n\n${h?`﴿ برای ${h} ﴾`:''}`;
-    let html=`<div class="v8-talisman-output"><b>🌟 برج:</b> ${z.d[0]} (${z.r})<div class="v8-waqf-grid">${grid}</div><b>${safe(modalAnswerText(20,'part2','alawiLabel','🌟 موکلین علوی:'))}</b> ${al.map(x=>safe(x.name)).join(' — ')}<br><b>${safe(modalAnswerText(20,'part2','alawiMaster','👑 ملک حاکم علوی:'))}</b> ${safe(am)}<br><br><b>${safe(modalAnswerText(20,'part2','safliLabel','👿 موکلین سفلی:'))}</b> ${sf.map(x=>safe(x.name)).join(' — ')}<br><b>${safe(modalAnswerText(20,'part2','safliMaster','👑 ملک حاکم سفلی:'))}</b> ${safe(sm)}<br><br><b>🎯 حاجت:</b> ${safe(h)}<pre style="white-space:pre-wrap;direction:rtl;text-align:right;color:#f5d76e;font-family:inherit;line-height:2;margin-top:10px;">${safe(text)}</pre><button class="v8-copy-btn" type="button" onclick="copyV8TalismanText()">📋 کپی متن توکیل</button></div>`;
+    let text=`یا العون العلوی ${al.map(x=>x.name).join(' و ')}\nو بحق الملک الحاکم علیکم ${am}\n\nیا العون السفلی ${sf.map(x=>x.name).join(' و ')}\nو بحق الملک الحاکم علیکم ${sm}\n\n${target?`اجیبوا و احضرولی ${target} ابن ${m}`:'${safe(modalAnswerText(20,'part2','invocation','بحق هذه الأسماء المباركة اقضوا حاجتی'))}'}\n\n${h?`﴿ برای ${h} ﴾`:''}`;
+    let html=`<div class="v8-talisman-output"><b>🌟 برج:</b> ${z.d[0]} (${z.r})<div class="v8-waqf-grid">${grid}</div><b>${safe(modalAnswerText(20,'part2','alawiLabel','🌟 موکلین علوی:'))}</b> ${al.map(x=>safe(x.name)).join(' — ')}<br><b>${safe(modalAnswerText(20,'part2','alawiMaster','👑 ملک حاکم علوی:'))}</b> ${safe(am)}<br><br><b>${safe(modalAnswerText(20,'part2','safliLabel','👿 موکلین سفلی:'))}</b> ${sf.map(x=>safe(x.name)).join(' — ')}<br><b>${safe(modalAnswerText(20,'part2','safliMaster','👑 ملک حاکم سفلی:'))}</b> ${safe(sm)}<br><br><b>${safe(modalAnswerText(20,'part2','needLabel','🎯 حاجت:'))}</b> ${safe(h)}<pre style="white-space:pre-wrap;direction:rtl;text-align:right;color:#f5d76e;font-family:inherit;line-height:2;margin-top:10px;">${safe(text)}</pre><button class="v8-copy-btn" type="button" onclick="copyV8TalismanText()">📋 کپی متن توکیل</button></div>`;
     document.getElementById('talismanPart2Result').innerHTML=html;document.getElementById('talismanPart2Result').style.display='block';window._v8TalismanText=text;
     saveEvent('talisman_part2',{name:n,mother:m,hajat:h,target:target,zodiac:z.r,base:base,waqf:w,alawi:al,safli:sf,masters:{alawi:am,safli:sm},text:text});
   };
