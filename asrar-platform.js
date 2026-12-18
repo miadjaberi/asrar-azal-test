@@ -624,7 +624,7 @@ document.addEventListener('click',async e=>{
   const sub=await client.from('asrar_user_subscriptions').select('expires_at').eq('user_id',S.user.id).eq('status','active').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:false}).limit(1).maybeSingle();
    if(sub.error)throw sub.error;
    const until=sub.data?.expires_at?new Date(sub.data.expires_at):null;
-   if(!until||until.getTime()<=Date.now()){toast('اشتراک فعال ندارید. یک‌ماهه، سه‌ماهه، شش‌ماهه یا یک‌ساله را بخرید.',true);open('wallet');return}
+   if(!until||until.getTime()<=Date.now()){toast('اشتراک فعال ندارید. طرح هفتگی، ماهانه یا سالانه را بخرید.',true);open('wallet');return}
     outputs=[...form.querySelectorAll('.result-box,.resultBox,[id$="Result"],[id$="result"]')];
   const prev=outputs.map(el=>({el,display:el.style.display,hidden:el.hidden}));outputs.forEach(el=>{el.style.display='none';el.hidden=false});
   if(typeof b.onclick!=='function')throw new Error('تابع محاسبه تعریف نشده است.');b.onclick.call(b);
