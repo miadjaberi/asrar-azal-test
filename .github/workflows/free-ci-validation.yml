@@ -187,6 +187,7 @@ jobs:
           const checks=[
             ['Dalil upload folder',p.includes("kind==='dalil'?'dalil'")],
             ['product gallery separated',p.includes('gallery(productFiles')],
+            ['gallery helper declared before use',p.indexOf('const gallery=')>=0&&p.indexOf('const gallery=')<p.indexOf('gallery(productFiles')],
             ['Dalil gallery separated',p.includes('gallery(dalilFiles')],
             ['category-specific picker',p.includes("kind==='product'?productFiles")],
             ['dynamic modal count',p.includes("modalList.length+' مودال ثبت‌شده")],
