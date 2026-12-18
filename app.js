@@ -571,16 +571,64 @@ function calculateEzdevaj() {
     document.getElementById('ezdevajResult').style.display = 'block';
     showNotification('محاسبه عاقبت ازدواج انجام شد');
 }
+function renderHayranRankImages(group, rank) {
+    var host = document.getElementById('hayranImages');
+    if (!host) return;
+    var images = C && C.modalOverrides && C.modalOverrides.dalilImages ? C.modalOverrides.dalilImages : {};
+    host.textContent = '';
+    var heading = document.createElement('div');
+    heading.className = 'hayran-images-heading';
+    heading.style.cssText = 'margin-top:14px;color:#c29b38;font-weight:700;text-align:center';
+    heading.textContent = 'تصاویر ' + (group === 'male' ? 'آقایان' : group === 'female' ? 'بانوان' : 'اطفال') + ' — مرتبه ' + rank;
+    host.appendChild(heading);
+    var grid = document.createElement('div');
+    grid.className = 'hayran-images-grid';
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px';
+    for (var slot = 1; slot <= 2; slot++) {
+        var key = group + '-' + rank + '-' + slot;
+        var card = document.createElement('div');
+        card.className = 'hayran-image-slot';
+        card.style.cssText = 'min-height:110px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px dashed #c29b38;border-radius:12px;background:#131c2e;color:#c29b38';
+        var url = String(images[key] || '').trim();
+        var safeUrl = '';
+        if (url) {
+            try {
+                var parsed = new URL(url, window.location.href);
+                if (parsed.protocol === 'https:' || parsed.origin === window.location.origin) safeUrl = parsed.href;
+            } catch (e) {}
+        }
+        if (safeUrl) {
+            var image = document.createElement('img');
+            image.src = safeUrl;
+            image.alt = 'تصویر ' + slot + ' — مرتبه ' + rank;
+            image.loading = 'lazy';
+            image.style.cssText = 'width:100%;height:100%;object-fit:contain';
+            card.appendChild(image);
+        } else {
+            var placeholder = document.createElement('span');
+            placeholder.textContent = 'جایگاه تصویر ' + slot;
+            placeholder.style.cssText = 'font-size:13px;opacity:.8';
+            card.appendChild(placeholder);
+        }
+        grid.appendChild(card);
+    }
+    host.appendChild(grid);
+}
 function calculateHayran() {
     var name = document.getElementById('hayranName').value.trim();
     var mother = document.getElementById('hayranMother').value.trim();
     if (!name || !mother) { showNotification('لطفاً نام و نام مادر را وارد کنید', 'error'); return; }
     var total;
+    var group;
     if (selectedType === 'adult') {
         total = calculateAbjad(name, 'hejai') + calculateAbjad(mother, 'hejai');
+        group = selectedGender === 'female' ? 'female' : 'male';
     } else {
-        var dayEl = document.getElementById('hayranDay');
-        total = calculateAbjad(name, 'hejai') + calculateAbjad(mother, 'hejai') + (dayEl ? calculateAbjad(dayEl.value, 'hejai') : 0);
+        var day = getHayranDayInfo();
+        total = calculateAbjad(name, 'hejai') + calculateAbjad(mother, 'hejai') + day.value;
+        group = 'child';
+        var dayDisplay = document.getElementById('hayranDayDisplay');
+        if (dayDisplay) dayDisplay.textContent = 'روز محاسبه: ' + day.label + ' (' + day.name + ') — ابجد هجایی: ' + day.value;
     }
     var result = calculateRemainder(total, 9);
     var results = {
@@ -596,6 +644,7 @@ function calculateHayran() {
     };
     setElementText('hayranNumber', 'مرتبه ' + result);
     setElementText('hayranDescription', results[result] || '');
+    renderHayranRankImages(group, result);
     document.getElementById('hayranResult').style.display = 'block';
     showNotification('محاسبه دلیل الحیران انجام شد');
 }
@@ -702,7 +751,36 @@ function getMokashefeData() {
 }
 // Ensure the supplied Persian letters are counted by abjad kabir.
 Object.assign(abjadKabir, {'پ':2,'چ':3,'ژ':7,'گ':20});
-let selectedType='adult', selectedGender='male';function selectType(v){selectedType=v;const g=document.getElementById('genderSection'),d=document.getElementById('daySection');if(g)g.style.display=v==='child'?'none':'block';if(d)d.style.display=v==='child'?'block':'none';document.querySelectorAll('#dalilModal [data-type]').forEach(x=>x.classList.toggle('active',x.dataset.type===v))}function selectGender(v){selectedGender=v;document.querySelectorAll('#dalilModal [data-gender]').forEach(x=>x.classList.toggle('active',x.dataset.gender===v))}
+let selectedType='adult', selectedGender='male';
+const HAYRAN_SUNSET_HOUR = 19;
+const HAYRAN_WEEK_DAYS = [
+ {name:'السبت',label:'شنبه'},
+ {name:'الاحد',label:'یکشنبه'},
+ {name:'الاثنین',label:'دوشنبه'},
+ {name:'الثلاثا',label:'سه‌شنبه'},
+ {name:'الاربعا',label:'چهارشنبه'},
+ {name:'الخمیس',label:'پنجشنبه'},
+ {name:'الجمعه',label:'جمعه'}
+];
+function getHayranDayInfo(now){
+ const current=now instanceof Date?now:new Date();
+ let index=(current.getDay()+1)%7;
+ if(current.getHours()>=HAYRAN_SUNSET_HOUR) index=(index+1)%7;
+ const day=HAYRAN_WEEK_DAYS[index];
+ return {name:day.name,label:day.label,value:calculateAbjad(day.name,'hejai')};
+}
+function selectType(v){
+ selectedType=v;
+ const g=document.getElementById('genderSection'),d=document.getElementById('daySection');
+ if(g)g.style.display=v==='child'?'none':'block';
+ if(d)d.style.display=v==='child'?'block':'none';
+ if(v==='child'){
+  const display=document.getElementById('hayranDayDisplay');
+  if(display){const day=getHayranDayInfo();display.textContent='روز محاسبه: '+day.label+' ('+day.name+')';}
+ }
+ document.querySelectorAll('#dalilModal [data-type]').forEach(x=>x.classList.toggle('active',x.dataset.type===v));
+}
+function selectGender(v){selectedGender=v;document.querySelectorAll('#dalilModal [data-gender]').forEach(x=>x.classList.toggle('active',x.dataset.gender===v))}
 function calcChineseStar(){const ids=['csMan','csManMother','csWoman','csWomanMother'];const vals=ids.map(id=>calculateAbjad(document.getElementById(id).value,'kabir'));if(ids.some(id=>!document.getElementById(id).value.trim()))return showNotification('همه نام‌ها را وارد کنید','error');const total=vals.reduce((a,b)=>a+b,0),r=total%5;const msg=r===1||r===3?'سازگار':r===2||r===4?'ناسازگار':'احتمال دخالت خانواده';document.getElementById('csResult').innerHTML='<b>'+msg+'</b>';document.getElementById('csResult').style.display='block'}
 function displayMokelRequest(){const input=document.getElementById('mokelRequest'),box=document.getElementById('mokelRequestResult'),value=(input?.value||'').trim();if(!value){showNotification('ابتدا متن درخواست را وارد کنید','error');return}if(!box)return;box.textContent='درخواست شما: '+value;box.style.display='block'}
 function calcMokel(){return calculateMokel()}
