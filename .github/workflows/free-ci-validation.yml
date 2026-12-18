@@ -125,6 +125,23 @@ jobs:
           ! grep -q "asrar_plans" asrar-platform.js
           ! grep -q "asrar_subscriptions" asrar-platform.js
           echo "Critical source invariants passed."
+      - name: Verify admin media and modal editor wiring
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q "if(tab==='media')" asrar-platform.js
+          grep -q "else if(tab==='modal-content')" asrar-platform.js
+          grep -q "async function mediaPanelMarkup" asrar-platform.js
+          grep -q "async function modalEditorMarkup" asrar-platform.js
+          grep -q "if(b.dataset.mediaClear)" asrar-platform.js
+          grep -q "if(b.dataset.mediaUse)" asrar-platform.js
+          grep -q "if(b.dataset.mediaDelete)" asrar-platform.js
+          grep -q "async saveModal(index,payload)" app.js
+          grep -q "const savedModals=" app.js
+          grep -q "content.modalOverrides.forms\[String(n)\]=form" app.js
+          grep -q "const saved=C?.modalOverrides?.forms?.\[String(index)\]" app.js
+          ! sed -n '/function applyModalFormOverrides/,/^}/p' app.js | grep -q 'return html;'
+          echo "Admin media routes, media actions, and modal edit persistence/rendering checks passed."
       - name: Verify legacy bookstore UI is removed
         shell: bash
         run: |
