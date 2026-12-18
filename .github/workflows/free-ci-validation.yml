@@ -191,6 +191,7 @@ jobs:
             ['Dalil gallery separated',p.includes('gallery(dalilFiles')],
             ['category-specific picker',p.includes("kind==='product'?productFiles")],
             ['dynamic modal count',p.includes("modalList.length+' مودال ثبت‌شده")],
+            ['no hardcoded 25 modal labels',!p.includes('۲۵ مودال')&&!p.includes('۲۵ پنجره')],
             ['full modal text display',p.includes('m.fullText')],
             ['full modal text extraction',a.includes('doc.body.innerText||doc.body.textContent')],
             ['modal editor layout',css.includes('#asrar-modal-content-form{')]
