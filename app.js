@@ -538,7 +538,7 @@ function calculateMath() {
         case '/': if (n2 === 0) { showNotification('تقسیم بر صفر', 'error'); return; } r = n1 / n2; break;
         case '%': r = n1 % n2; break;
     }
-    setElementText('mathValue', r.toString());
+    setElementText('mathValue', modalAnswerText(13,'math','label','نتیجه محاسبه')+': '+r.toString());
     document.getElementById('mathResult').style.display = 'block';
     showNotification('محاسبه انجام شد');
 }
@@ -552,7 +552,7 @@ function calculateAdvancedMath() {
         if (isNaN(result) || !isFinite(result)) { showNotification('نتیجه نامعتبر', 'error'); return; }
         document.getElementById('advancedMathSteps').style.display = 'block';
         setElementText('mathSteps', exp + ' = ' + result);
-        setElementText('advancedMathValue', result.toString());
+        setElementText('advancedMathValue', modalAnswerText(13,'math','label','نتیجه محاسبه')+': '+result.toString());
         document.getElementById('advancedMathResult').style.display = 'block';
         showNotification('محاسبه انجام شد');
     } catch (e) { showNotification('خطا در محاسبه', 'error'); }
@@ -919,7 +919,7 @@ function calculateAsmani(){
     const resultText='<h3 style="color:#ffd700;text-align:center">🌟 '+esc(modalAnswerText(19,'main','heading','اسماء الحسنی'))+'</h3>'+
       '<p><strong>'+esc(modalAnswerText(19,'main','numberLabel','عدد مورد نظر:'))+'</strong> '+number+'</p>'+
       '<p><strong>'+esc(modalAnswerText(19,'main','nameLabel','اسم متناظر ('+exact+'):'))+'</strong> '+esc((match.name||'یافت نشد')+extra)+'</p>'+
-      '<div style="margin-top:10px;padding:8px;background:rgba(255,255,255,.1);border-radius:8px"><small>✨ برای عبادت و ذکر روزانه می‌توانید این اسم را تکرار کنید</small></div>';
+      '<div style="margin-top:10px;padding:8px;background:rgba(255,255,255,.1);border-radius:8px"><small>✨ '+esc(modalAnswerText(19,'main','note','برای عبادت و ذکر روزانه می‌توانید این اسم را تکرار کنید'))+'</small></div>';
     const box=document.getElementById('asmaniResult');box.innerHTML=resultText;box.style.display='block';
     showNotification('جستجوی اسماء الحسنی انجام شد');
 }
