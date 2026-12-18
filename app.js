@@ -571,16 +571,57 @@ function calculateEzdevaj() {
     document.getElementById('ezdevajResult').style.display = 'block';
     showNotification('محاسبه عاقبت ازدواج انجام شد');
 }
+function renderHayranRankImages(group, rank) {
+    var host = document.getElementById('hayranImages');
+    if (!host) return;
+    var images = C && C.modalOverrides && C.modalOverrides.dalilImages ? C.modalOverrides.dalilImages : {};
+    host.textContent = '';
+    var heading = document.createElement('div');
+    heading.className = 'hayran-images-heading';
+    heading.textContent = 'تصاویر ' + (group === 'male' ? 'آقایان' : group === 'female' ? 'بانوان' : 'اطفال') + ' — مرتبه ' + rank;
+    host.appendChild(heading);
+    var grid = document.createElement('div');
+    grid.className = 'hayran-images-grid';
+    for (var slot = 1; slot <= 2; slot++) {
+        var key = group + '-' + rank + '-' + slot;
+        var card = document.createElement('div');
+        card.className = 'hayran-image-slot';
+        var url = String(images[key] || '').trim();
+        var safeUrl = '';
+        if (url) {
+            try {
+                var parsed = new URL(url, window.location.href);
+                if (parsed.protocol === 'https:' || parsed.origin === window.location.origin) safeUrl = parsed.href;
+            } catch (e) {}
+        }
+        if (safeUrl) {
+            var image = document.createElement('img');
+            image.src = safeUrl;
+            image.alt = 'تصویر ' + slot + ' — مرتبه ' + rank;
+            image.loading = 'lazy';
+            card.appendChild(image);
+        } else {
+            var placeholder = document.createElement('span');
+            placeholder.textContent = 'جایگاه تصویر ' + slot;
+            card.appendChild(placeholder);
+        }
+        grid.appendChild(card);
+    }
+    host.appendChild(grid);
+}
 function calculateHayran() {
     var name = document.getElementById('hayranName').value.trim();
     var mother = document.getElementById('hayranMother').value.trim();
     if (!name || !mother) { showNotification('لطفاً نام و نام مادر را وارد کنید', 'error'); return; }
     var total;
+    var group;
     if (selectedType === 'adult') {
         total = calculateAbjad(name, 'hejai') + calculateAbjad(mother, 'hejai');
+        group = selectedGender === 'female' ? 'female' : 'male';
     } else {
         var day = getHayranDayInfo();
         total = calculateAbjad(name, 'hejai') + calculateAbjad(mother, 'hejai') + day.value;
+        group = 'child';
         var dayDisplay = document.getElementById('hayranDayDisplay');
         if (dayDisplay) dayDisplay.textContent = 'روز محاسبه: ' + day.label + ' (' + day.name + ') — ابجد هجایی: ' + day.value;
     }
@@ -598,6 +639,7 @@ function calculateHayran() {
     };
     setElementText('hayranNumber', 'مرتبه ' + result);
     setElementText('hayranDescription', results[result] || '');
+    renderHayranRankImages(group, result);
     document.getElementById('hayranResult').style.display = 'block';
     showNotification('محاسبه دلیل الحیران انجام شد');
 }
