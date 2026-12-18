@@ -131,3 +131,40 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 #asrar-platform-layer .asrar-product-description>b{display:block;color:#f0d98f;margin-bottom:4px}
 #asrar-platform-layer .asrar-product-description>p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 @media(prefers-reduced-motion:reduce){#asrar-platform-layer .asrar-product-description-wrap,#asrar-platform-layer .asrar-product-description{transition:none}}
+
+
+/* Admin tabs: keep labels readable and allow touch-friendly horizontal scrolling. */
+#asrar-platform-layer .asrar-admin-tabs{
+  display:flex;
+  flex:0 0 auto;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:5px 2px 12px;
+  white-space:nowrap;
+  direction:rtl;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x;
+  scrollbar-width:thin;
+}
+#asrar-platform-layer .asrar-admin-tabs button{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  width:auto;
+  min-width:max-content;
+  max-width:none;
+  min-height:38px;
+  padding:8px 14px;
+  margin:0;
+  white-space:nowrap;
+  line-height:1.5;
+}
