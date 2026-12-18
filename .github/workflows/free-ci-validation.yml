@@ -97,7 +97,7 @@ jobs:
           grep -q "data-shop-retry" asrar-platform.js
           grep -q "Promise.race" asrar-platform.js
           grep -q "ثبت سفارش ممکن نیست؛ موجودی محصول صفر است" asrar-platform.js
-          grep -q "asrar-platform.js?v=91" index.html
+          grep -q "asrar-platform.js?v=92" index.html
           grep -q "closest('.scroll, .pg, .banner, .cv, .track, #asrar-platform-layer')" app.js
           grep -q "data-online-order" asrar-platform.js
           grep -q "data-order-back" asrar-platform.js
@@ -105,7 +105,7 @@ jobs:
           grep -q "data-contact-info" asrar-platform.js
           grep -q "09392979200" asrar-platform.js
           grep -q "۱۸ تا ۲۱" asrar-platform.js
-          grep -q "asrar-platform.js?v=91" index.html
+          grep -q "asrar-platform.js?v=92" index.html
           grep -q "asrar-platform.css?v=12" index.html
           grep -q "app.css?v=4" index.html
           grep -q "home-product-photo" asrar-platform.js
@@ -133,6 +133,10 @@ jobs:
           grep -q "else if(tab==='modal-content')" asrar-platform.js
           grep -q "async function mediaPanelMarkup" asrar-platform.js
           grep -q "async function modalEditorMarkup" asrar-platform.js
+          grep -q "asrar-modal-index-grid" asrar-platform.js
+          grep -q "data-modal-edit-index" asrar-platform.js
+          grep -q "asrar-modal-index-item" asrar-platform.css
+          grep -q "ویرایش متن و تصویر" asrar-platform.js
           grep -q "if(b.dataset.mediaClear)" asrar-platform.js
           grep -q "if(b.dataset.mediaUse)" asrar-platform.js
           grep -q "if(b.dataset.mediaDelete)" asrar-platform.js

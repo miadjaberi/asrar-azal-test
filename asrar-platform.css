@@ -192,3 +192,19 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 #asrar-platform-layer .asrar-modal-full-text{margin:12px 0;padding:12px;border:1px solid #554768;border-radius:12px;background:#100e1d;color:#eee4ce;}
 #asrar-platform-layer .asrar-modal-full-text summary{cursor:pointer;color:#e6c477;font-weight:700;}
 #asrar-platform-layer .asrar-modal-full-text pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font:inherit;font-size:12px;max-height:55vh;overflow:auto;margin:10px 0 0;}
+
+/* Modal management list — mirrors Kafe's per-modal edit entry points */
+.asrar-modal-index-panel{display:block!important}
+.asrar-modal-index-panel>h3{margin:0 0 12px!important}
+.asrar-modal-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}
+.asrar-modal-index-item{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px;min-width:0;padding:9px;border:1px solid #40364f;border-radius:12px;background:#171329;color:#f3ecdf;text-align:right;font:inherit;cursor:pointer}
+.asrar-modal-index-item.active{border-color:#e6c477;background:#211b31;box-shadow:0 0 0 1px #e6c47733}
+.asrar-modal-index-thumb{width:62px;height:62px;grid-row:span 3;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:#0d0b1b;border:1px solid #665238;color:#a79cb9;font-size:10px;text-align:center}
+.asrar-modal-index-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.asrar-modal-index-copy{min-width:0;display:grid;gap:3px}
+.asrar-modal-index-copy b{font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.asrar-modal-index-copy small{font-size:9px;line-height:1.5;color:#a79cb9;overflow-wrap:anywhere}
+.asrar-modal-index-status{font-size:9px;color:#c9b989}
+.asrar-modal-index-action{font-size:10px;font-weight:800;color:#e6c477}
+@media(min-width:650px){.asrar-modal-index-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){.asrar-modal-index-grid{grid-template-columns:1fr}}
