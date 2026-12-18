@@ -22,8 +22,11 @@ function normalizeModalContent(content){
  if(!content||typeof content!=='object')return content;
  (content.banners||[]).forEach(item=>{if(item.go==='lib')item.go='shop'});
  (content.quick||[]).forEach(item=>{if(item.pg==='lib')item.pg='shop'});
- content.modals=structuredClone(D.modals);
- if(content.modalOverrides&&content.modalOverrides.forms)delete content.modalOverrides.forms;
+ const savedModals=Array.isArray(content.modals)?content.modals:[];
+ content.modals=structuredClone(D.modals).map((base,index)=>{
+  const saved=savedModals[index]||{};
+  return {...base,t:typeof saved.t==='string'?saved.t:base.t,s:typeof saved.s==='string'?saved.s:base.s,b:typeof saved.b==='string'?saved.b:base.b};
+ });
  return content;
 }
 let C=structuredClone(D),ART='',bi=0,ci=1,ti=0,bt,cur='home';
@@ -1047,7 +1050,6 @@ function applyModalReferenceOverrides(content){
  const marriage=saved.resultTexts?.marriageSeparation||{};Object.entries(marriage).forEach(([key,value])=>{if(Object.prototype.hasOwnProperty.call(marriageSeparationResults,key)&&typeof value==='string')marriageSeparationResults[key]=value});
 }
 function applyModalFormOverrides(index,html){
- return html;
  const saved=C?.modalOverrides?.forms?.[String(index)];if(!saved||typeof DOMParser==='undefined')return html;
  const doc=new DOMParser().parseFromString(String(html||''),'text/html');
  Object.entries(saved.fields||{}).forEach(([id,value])=>{
