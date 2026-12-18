@@ -582,7 +582,7 @@ function calculateHayran() {
         var day = getHayranDayInfo();
         total = calculateAbjad(name, 'hejai') + calculateAbjad(mother, 'hejai') + day.value;
         var dayDisplay = document.getElementById('hayranDayDisplay');
-        if (dayDisplay) dayDisplay.textContent = 'روز محاسبه: ' + day.label + ' (' + day.name + ') — ابجد کبیر: ' + day.value;
+        if (dayDisplay) dayDisplay.textContent = 'روز محاسبه: ' + day.label + ' (' + day.name + ') — ابجد هجایی: ' + day.value;
     }
     var result = calculateRemainder(total, 9);
     var results = {
@@ -720,7 +720,7 @@ function getHayranDayInfo(now){
  let index=(current.getDay()+1)%7;
  if(current.getHours()>=HAYRAN_SUNSET_HOUR) index=(index+1)%7;
  const day=HAYRAN_WEEK_DAYS[index];
- return {name:day.name,label:day.label,value:calculateAbjad(day.name,'kabir')};
+ return {name:day.name,label:day.label,value:calculateAbjad(day.name,'hejai')};
 }
 function selectType(v){
  selectedType=v;
