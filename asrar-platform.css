@@ -168,3 +168,15 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
   white-space:nowrap;
   line-height:1.5;
 }
+
+
+/* Admin modal editor: full-width vertical layout prevents flex cards clipping long forms. */
+#asrar-platform-layer .asrar-modal-editor-card{display:block!important;width:100%;min-width:0;}
+#asrar-platform-layer #asrar-modal-content-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0;}
+#asrar-platform-layer #asrar-modal-content-form>h3{margin-top:12px;}
+#asrar-platform-layer #asrar-modal-content-form>.asrar-card{display:block;min-width:0;width:100%;}
+#asrar-platform-layer #asrar-modal-content-form label{display:grid;gap:6px;min-width:0;}
+#asrar-platform-layer #asrar-modal-content-form input,#asrar-platform-layer #asrar-modal-content-form textarea{width:100%;max-width:100%;box-sizing:border-box;}
+#asrar-platform-layer .asrar-modal-full-text{margin:12px 0;padding:12px;border:1px solid #554768;border-radius:12px;background:#100e1d;color:#eee4ce;}
+#asrar-platform-layer .asrar-modal-full-text summary{cursor:pointer;color:#e6c477;font-weight:700;}
+#asrar-platform-layer .asrar-modal-full-text pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font:inherit;font-size:12px;max-height:55vh;overflow:auto;margin:10px 0 0;}
