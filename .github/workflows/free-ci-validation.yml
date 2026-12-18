@@ -97,7 +97,7 @@ jobs:
           grep -q "data-shop-retry" asrar-platform.js
           grep -q "Promise.race" asrar-platform.js
           grep -q "ثبت سفارش ممکن نیست؛ موجودی محصول صفر است" asrar-platform.js
-          grep -q "asrar-platform.js?v=92" index.html
+          grep -q "asrar-platform.js?v=94" index.html
           grep -q "closest('.scroll, .pg, .banner, .cv, .track, #asrar-platform-layer')" app.js
           grep -q "data-online-order" asrar-platform.js
           grep -q "data-order-back" asrar-platform.js
@@ -105,7 +105,7 @@ jobs:
           grep -q "data-contact-info" asrar-platform.js
           grep -q "09392979200" asrar-platform.js
           grep -q "۱۸ تا ۲۱" asrar-platform.js
-          grep -q "asrar-platform.js?v=92" index.html
+          grep -q "asrar-platform.js?v=94" index.html
           grep -q "asrar-platform.css?v=13" index.html
           grep -q "app.css?v=4" index.html
           grep -q "home-product-photo" asrar-platform.js
@@ -141,6 +141,11 @@ jobs:
           grep -q "if(b.dataset.mediaUse)" asrar-platform.js
           grep -q "if(b.dataset.mediaDelete)" asrar-platform.js
           grep -q "async saveModal(index,payload)" app.js
+          grep -q "modalOverrides.vipLocks" app.js
+          grep -q "modalOverrides.resultTemplates" app.js
+          grep -q "data-modal-vip-lock" asrar-platform.js
+          grep -q "if(vipLocked)" asrar-platform.js
+          grep -q "name=\"result_template\"" asrar-platform.js
           grep -q "const savedModals=" app.js
           grep -q "content.modalOverrides.forms\[String(n)\]=form" app.js
           grep -q "const saved=C?.modalOverrides?.forms?.\[String(index)\]" app.js
@@ -200,6 +205,9 @@ jobs:
             ['full modal text display',p.includes('m.fullText')],
             ['full modal text extraction',a.includes('doc.body.innerText||doc.body.textContent')],
             ['modal editor layout',css.includes('#asrar-modal-content-form{')],
+            ['per-modal VIP checkbox and immediate persistence',p.includes('data-modal-vip-lock')&&p.includes('content.modalOverrides.vipLocks')],
+            ['per-modal VIP subscription enforcement',p.includes('if(vipLocked)')&&a.includes('vipLocks')],
+            ['per-modal answer template editor',p.includes('name=\"result_template\"')&&a.includes('resultTemplates')],
             ['per-modal image upload control',p.includes('data-modal-image-upload="true"')&&p.includes('handleModalImageUpload')],
             ['modal image clear is isolated',p.includes('data-modal-image-clear="true"')&&p.includes("updateModalImage(index,'')")],
             ['modal image index validation uses digits',p.includes("if(!/^(0|[1-9]\\d*)$/.test(key)||!content.modals?.[Number(key)])")],
