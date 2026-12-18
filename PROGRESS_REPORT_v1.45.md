@@ -62,4 +62,4 @@
 - شاخهٔ کاری: [feat/child-hayran-auto-day](https://github.com/miadjaberi/asrar-azal-test/tree/feat/child-hayran-auto-day)
 - فایل‌های تغییرکرده: `app.js` و `asrar-modals.js`؛ این گزارش نیز به‌عنوان فایل سوم افزوده شد.
 - آخرین SHA کد پیش از ثبت این گزارش: `8038dcb6fc4431ea5834f7403617b21fed463795`.
-- وضعیت CI و Pages پس از ساخت PR جداگانه بررسی و در گزارش نهایی اعلام می‌شود.
+- کنترل CI برای SHA کد `133401c7d9bc1254b977978bcf04ce3d9d172d7a` با موفقیت پایان یافت: [اجرای 50218158171](https://github.com/miadjaberi/asrar-azal-test/actions/runs/50218158171). این workflow نحو فایل‌های JavaScript و کنترل‌های ایمنی/یکپارچگی پروژه را بررسی می‌کند؛ آزمون مرورگر روی گوشی نیست. Pages اجرا نشده و تغییری منتشر نشده، چون PR ادغام نشده است.
