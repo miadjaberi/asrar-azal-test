@@ -906,8 +906,8 @@ function calculateMokel(){
       '<p><strong>'+esc(modalAnswerText(18,'main','asmaLabel','اسم متناظر از اسماء الحسنی ('+asmaLabel+'):'))+'</strong> '+esc(asma)+'</p>'+
       '<div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,204,0,.10)">'+
       '<p><strong>'+esc(modalAnswerText(18,'main','requestLabel','خواسته:'))+'</strong> '+esc(request)+'</p>'+
-      '<p><strong>'+esc(modalAnswerText(18,'main','tokilLabel','📿 توکیل:'))+'</strong></p>'<p style="font-family:monospace;font-size:14px;overflow-wrap:anywhere">'+esc(tokil)+'</p>'+
-      '<p><small>'+esc(modalAnswerText(18,'main','repeatLabel','🔁 تعداد تکرار:'))+' '+abjadValue+' بار</small></p><p><small>🕯️ عمل: عود + صلوات</small></p></div>';
+      '<p><strong>'+esc(modalAnswerText(18,'main','tokilLabel','📿 توکیل:'))+'</strong></p><p style="font-family:monospace;font-size:14px;overflow-wrap:anywhere">'+esc(tokil)+'</p>'+
+      '<p><small>'+esc(modalAnswerText(18,'main','repeatLabel','🔁 تعداد تکرار:'))+' '+abjadValue+' بار</small></p><p><small>'+esc(modalAnswerText(18,'main','actionLabel','🕯️ عمل: عود + صلوات'))+'</small></p></div>';
     box.style.display='block';showNotification('نتیجه استخراج موکل آماده شد');
 }
 function calculateAsmani(){
