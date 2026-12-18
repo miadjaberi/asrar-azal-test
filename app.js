@@ -1079,7 +1079,7 @@ window.ASRAR_MODAL_EDITOR_API=Object.freeze({
   });
   const buttons=[...doc.querySelectorAll('.calculate-btn[onclick]')].map((b,index)=>({index,text:b.textContent.trim(),handler:(b.getAttribute('onclick')||'').trim().split('(')[0]}));
   const choices=[...doc.querySelectorAll('[data-type],[data-gender]')].map(el=>{const attr=el.hasAttribute('data-type')?'type':'gender';return {key:attr+':'+el.getAttribute('data-'+attr),text:el.textContent.trim()}});
-  return {index:Number(index),title:meta.t||'',subtitle:meta.s||'',guide:meta.b||'',fields,buttons,choices,templateIndex:Number(index)};
+  return {index:Number(index),title:meta.t||'',subtitle:meta.s||'',guide:meta.b||'',fullText:String(doc.body.innerText||doc.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim(),fields,buttons,choices,templateIndex:Number(index)};
  },
  async saveModal(index,payload){
   const content=await window.ASRAR_MEDIA_CONTENT.load(),n=Number(index),meta=content.modals?.[n];if(!meta)throw new Error('مودال معتبر نیست.');
