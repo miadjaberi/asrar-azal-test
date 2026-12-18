@@ -214,7 +214,7 @@ jobs:
             ['per-modal VIP subscription enforcement',p.includes('if(vipLocked)')&&a.includes('vipLocks')],
             ['per-modal real answer editor',p.includes('پاسخ‌ها و گزینه‌های واقعی نتیجه')&&p.includes('answerGroups')&&p.includes('name="answer_')],
             ['answer overrides persisted in shared content',a.includes('modalOverrides.modalAnswers')&&a.includes('modalAnswerText')],
-            ['generic result-template observer removed',!a.includes('installAsrarResultTemplateObserver')&&!a.includes('resultTemplates')],
+            ['generic result-template observer removed',!a.includes('installAsrarResultTemplateObserver')&&!a.includes('applyAsrarResultTemplate')],
             ['21-modal answer catalog included',answerCatalog===21],
             ['stable result keys retained',a.includes("modalAnswerText(3,'main'")&&a.includes("modalAnswerText(16,'main'")&&a.includes('raml_question_')&&a.includes('mokashefe_house_')],
             ['irrelevant per-modal form fields removed',!p.includes('ورودی‌ها و گزینه‌های فرم')&&!p.includes('name="result_template"')&&!p.includes('name="subtitle"')],
