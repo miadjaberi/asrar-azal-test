@@ -360,7 +360,7 @@ async function handleMediaUpload(input){
 async function updateModalImage(index,url){
  const bridge=window.ASRAR_MEDIA_CONTENT;if(!bridge?.load||!bridge?.save)throw new Error('پل ذخیره تصاویر مودال در دسترس نیست.');
  const content=await bridge.load(),key=String(index??'');
- if(!/^(0|[1-9]\\d*)$/.test(key)||!content.modals?.[Number(key)])throw new Error('مودال انتخاب‌شده برای تصویر معتبر نیست.');
+ if(!/^(0|[1-9]\d*)$/.test(key)||!content.modals?.[Number(key)])throw new Error('مودال انتخاب‌شده برای تصویر معتبر نیست.');
  content.modalOverrides=content.modalOverrides||{};content.modalOverrides.modalImages=content.modalOverrides.modalImages||{};
  if(url)content.modalOverrides.modalImages[key]=url;else delete content.modalOverrides.modalImages[key];
  await bridge.save(content);

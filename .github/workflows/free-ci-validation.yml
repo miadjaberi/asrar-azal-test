@@ -198,6 +198,7 @@ jobs:
             ['modal editor layout',css.includes('#asrar-modal-content-form{')],
             ['per-modal image upload control',p.includes('data-modal-image-upload="true"')&&p.includes('handleModalImageUpload')],
             ['modal image clear is isolated',p.includes('data-modal-image-clear="true"')&&p.includes("updateModalImage(index,'')")],
+            ['modal image index validation uses digits',p.includes("if(!/^(0|[1-9]\\d*)$/.test(key)||!content.modals?.[Number(key)])")],
             ['generic media uploader excludes modal kind',!p.includes("kind==='modal'?'modals'")],
             ['modal image storage map',p.includes('modalOverrides.modalImages')&&a.includes('modalImages:{')],
             ['modal images excluded from media management',mediaPanel.includes("!file.path.startsWith('modals/')")&&!mediaPanel.includes('modalFiles')&&!mediaPanel.includes('فایل‌های تصاویر کارت‌های مودال')],
