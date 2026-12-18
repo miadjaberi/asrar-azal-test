@@ -62,4 +62,4 @@
 - شاخهٔ کاری: [feat/child-hayran-auto-day](https://github.com/miadjaberi/asrar-azal-test/tree/feat/child-hayran-auto-day)
 - فایل‌های تغییرکرده: `app.js` و `asrar-modals.js`؛ این گزارش نیز به‌عنوان فایل سوم افزوده شد.
 - آخرین SHA کد پس از اصلاح روش محاسبهٔ اسم روز: `abab07a3c17a06a5a9f2da43ab02cf9738ce38c1`.
-- کنترل CI برای SHA کد `133401c7d9bc1254b977978bcf04ce3d9d172d7a` با موفقیت پایان یافت: [اجرای 50218158171](https://github.com/miadjaberi/asrar-azal-test/actions/runs/50218158171). این workflow نحو فایل‌های JavaScript و کنترل‌های ایمنی/یکپارچگی پروژه را بررسی می‌کند؛ آزمون مرورگر روی گوشی نیست. Pages اجرا نشده و تغییری منتشر نشده، چون PR ادغام نشده است.
+- کنترل CI برای SHA `58089f8fa71c291f67bd3897ed55a3a5bb0c86fe` با موفقیت پایان یافت: [اجرای 50220008499](https://github.com/miadjaberi/asrar-azal-test/actions/runs/50220008499). این workflow نحو فایل‌های JavaScript، دارایی‌های محلی و کنترل‌های ایمنی/یکپارچگی پروژه را بررسی می‌کند؛ آزمون مرورگر روی گوشی نیست. Pages اجرا نشده و تغییری منتشر نشده، چون PR ادغام نشده است.
