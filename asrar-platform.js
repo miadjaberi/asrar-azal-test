@@ -282,13 +282,10 @@ async function mediaPanelMarkup(){
  products.forEach(x=>{if(x.image_url)refs.push({kind:'product',label:'محصول '+x.title,url:x.image_url})});
  const dalilImages=content.modalOverrides?.dalilImages||{};
  Object.entries(dalilImages).forEach(([key,url])=>{if(url)refs.push({kind:'dalil',label:'دلیل الحیران · '+key,url})});
- const modalImages=content.modalOverrides?.modalImages||{};
- Object.entries(modalImages).forEach(([key,url])=>{if(url)refs.push({kind:'modal',label:'مودال · '+(content.modals?.[Number(key)]?.t||('شماره '+(Number(key)+1))),url})});
  const productFiles=files.filter(file=>file.path.startsWith('products/')||refs.some(ref=>ref.kind==='product'&&mediaPathUsed(ref.url,file.path)));
  const dalilFiles=files.filter(file=>file.path.startsWith('dalil/')||refs.some(ref=>ref.kind==='dalil'&&mediaPathUsed(ref.url,file.path)));
- const modalFiles=files.filter(file=>file.path.startsWith('modals/')||refs.some(ref=>ref.kind==='modal'&&mediaPathUsed(ref.url,file.path)));
- const productSet=new Set(productFiles.map(file=>file.path)),dalilSet=new Set(dalilFiles.map(file=>file.path)),modalSet=new Set(modalFiles.map(file=>file.path));
- const generalFiles=files.filter(file=>!productSet.has(file.path)&&!dalilSet.has(file.path)&&!modalSet.has(file.path));
+ const productSet=new Set(productFiles.map(file=>file.path)),dalilSet=new Set(dalilFiles.map(file=>file.path));
+ const generalFiles=files.filter(file=>!file.path.startsWith('modals/')&&!productSet.has(file.path)&&!dalilSet.has(file.path));
  const gallery=groupFiles=>groupFiles.map(file=>{
   const used=refs.filter(r=>mediaPathUsed(r.url,file.path)),genericUsed=!used.length&&(contentSerialized.includes(file.path)||contentSerialized.includes(encodeURIComponent(file.path)));
   return '<article class="asrar-card asrar-media-file"><img src="'+esc(client.storage.from('asrar-assets').getPublicUrl(file.path).data.publicUrl)+'" alt=""><div><b>'+esc(file.name)+'</b><small>'+esc(file.path)+' · '+(file.size?Number(file.size).toLocaleString('fa-IR')+' بایت':'حجم نامشخص')+'</small><small>'+(used.length?'در حال استفاده: '+esc(used.map(x=>x.label).join('، ')):genericUsed?'در حال استفاده در محتوای مرتبط':'بدون اتصال به جایگاه شناخته‌شده')+'</small>'+(used.length||genericUsed?'<button class="asrar-secondary" disabled>ابتدا از تمام جایگاه‌ها جدا کنید</button>':'<button type="button" class="asrar-danger" data-media-delete="'+esc(file.path)+'">حذف امن فایل</button>')+'</div></article>';
@@ -303,7 +300,7 @@ const slot=(kind,index,title,url,id='')=>{
  (content.banners||[]).forEach((x,i)=>slots+=slot('banner',i,'بنر '+(i+1)+' · '+(x.t||''),x.img||''));
  slots+='</div><h3>تصاویر محصولات فروشگاه</h3><div class="asrar-media-grid">';
  products.forEach(x=>slots+=slot('product',0,'محصول · '+x.title,x.image_url||'',x.id));
- slots+='</div><h4>فایل‌های تصاویر محصولات · '+productFiles.length+' فایل</h4><div class="asrar-media-gallery">'+(gallery(productFiles)||'<p class="asrar-muted">فایلی در دسته تصاویر محصولات نیست.</p>')+'</div><h3>فایل‌های تصاویر کارت‌های مودال‌ها · '+modalFiles.length+' فایل</h3><div class="asrar-media-gallery">'+(gallery(modalFiles)||'<p class="asrar-muted">هنوز تصویری برای کارت‌های مودال بارگذاری نشده است.</p>')+'</div><h3>تصاویر دلیل الحیران · ۵۴ جایگاه</h3><p class="asrar-muted">برای هر مرتبه از آقایان، بانوان و اطفال دو تصویر مستقل در نظر گرفته شده است. جایگاه‌ها فعلاً خالی‌اند و از همین بخش می‌توانید تصویر را از گالری گوشی بارگذاری یا از کتابخانه متصل کنید.</p>';
+ slots+='</div><h4>فایل‌های تصاویر محصولات · '+productFiles.length+' فایل</h4><div class="asrar-media-gallery">'+(gallery(productFiles)||'<p class="asrar-muted">فایلی در دسته تصاویر محصولات نیست.</p>')+'</div><h3>تصاویر دلیل الحیران · ۵۴ جایگاه</h3><p class="asrar-muted">برای هر مرتبه از آقایان، بانوان و اطفال دو تصویر مستقل در نظر گرفته شده است. جایگاه‌ها فعلاً خالی‌اند و از همین بخش می‌توانید تصویر را از گالری گوشی بارگذاری یا از کتابخانه متصل کنید.</p>';
  const dalilGroups=[['male','آقایان'],['female','بانوان'],['child','اطفال']];
  dalilGroups.forEach(([group,label])=>{
   slots+='<details class="asrar-card asrar-dalil-image-group"><summary><b>'+label+'</b><small>۹ مرتبه · ۱۸ جایگاه تصویر</small></summary><div class="asrar-media-grid">';
@@ -316,7 +313,7 @@ const slot=(kind,index,title,url,id='')=>{
   slots+='</div></details>';
  });
  slots+='<h4>فایل‌های مرتبط با دلیل‌الحیران · '+dalilFiles.length+' فایل</h4><div class="asrar-media-gallery">'+(gallery(dalilFiles)||'<p class="asrar-muted">فایلی در دسته دلیل‌الحیران نیست.</p>')+'</div>';
-  return '<p class="asrar-muted">تصاویر در چهار دسته مستقل نمایش داده می‌شوند: محصولات، کارت‌های مودال، دلیل‌الحیران و عمومی. تصاویر دسته‌های اختصاصی در گالری عمومی تکرار نمی‌شوند.</p><div class="asrar-card"><h3>افزودن تصویر عمومی به کتابخانه</h3><label class="asrar-secondary asrar-media-pick">بارگذاری فایل عمومی<input type="file" accept="image/jpeg,image/png,image/webp" data-media-upload="library" data-media-index="0" data-media-id=""></label><small>این دسته برای لوگو، بنر و تصاویر عمومی است.</small></div>'+slots+'<h3>کتابخانه عمومی · '+generalFiles.length+' فایل</h3><div class="asrar-media-gallery">'+(gallery(generalFiles)||'<p class="asrar-muted">فایل عمومی در کتابخانه نیست.</p>')+'</div>';
+  return '<p class="asrar-muted">در این بخش فقط تصاویر عمومی، محصولات و دلیل‌الحیران مدیریت می‌شوند. تصاویر کارت‌های مودال فقط از بخش «مودال‌ها» تنظیم می‌شوند و در این کتابخانه نمایش داده نمی‌شوند.</p><div class="asrar-card"><h3>افزودن تصویر عمومی به کتابخانه</h3><label class="asrar-secondary asrar-media-pick">بارگذاری فایل عمومی<input type="file" accept="image/jpeg,image/png,image/webp" data-media-upload="library" data-media-index="0" data-media-id=""></label><small>این دسته برای لوگو، بنر و تصاویر عمومی است.</small></div>'+slots+'<h3>کتابخانه عمومی · '+generalFiles.length+' فایل</h3><div class="asrar-media-gallery">'+(gallery(generalFiles)||'<p class="asrar-muted">فایل عمومی در کتابخانه نیست.</p>')+'</div>';
 }
 async function updateMediaSlot(kind,index,id,url){
  if(kind==='product'){
