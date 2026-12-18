@@ -578,14 +578,17 @@ function renderHayranRankImages(group, rank) {
     host.textContent = '';
     var heading = document.createElement('div');
     heading.className = 'hayran-images-heading';
+    heading.style.cssText = 'margin-top:14px;color:#c29b38;font-weight:700;text-align:center';
     heading.textContent = 'تصاویر ' + (group === 'male' ? 'آقایان' : group === 'female' ? 'بانوان' : 'اطفال') + ' — مرتبه ' + rank;
     host.appendChild(heading);
     var grid = document.createElement('div');
     grid.className = 'hayran-images-grid';
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px';
     for (var slot = 1; slot <= 2; slot++) {
         var key = group + '-' + rank + '-' + slot;
         var card = document.createElement('div');
         card.className = 'hayran-image-slot';
+        card.style.cssText = 'min-height:110px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px dashed #c29b38;border-radius:12px;background:#131c2e;color:#c29b38';
         var url = String(images[key] || '').trim();
         var safeUrl = '';
         if (url) {
@@ -599,10 +602,12 @@ function renderHayranRankImages(group, rank) {
             image.src = safeUrl;
             image.alt = 'تصویر ' + slot + ' — مرتبه ' + rank;
             image.loading = 'lazy';
+            image.style.cssText = 'width:100%;height:100%;object-fit:contain';
             card.appendChild(image);
         } else {
             var placeholder = document.createElement('span');
             placeholder.textContent = 'جایگاه تصویر ' + slot;
+            placeholder.style.cssText = 'font-size:13px;opacity:.8';
             card.appendChild(placeholder);
         }
         grid.appendChild(card);
