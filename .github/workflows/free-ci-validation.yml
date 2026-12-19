@@ -199,7 +199,7 @@ jobs:
             ['exact seven system image slots', ['registerBanner','headerLogo','homeBanner1','homeBanner2','homeBanner3','homeBanner4','appIcon'].every(k=>systemPanel.includes(k))],
             ['header logo and four homepage promotional cards use existing content fields',p.includes('c.brand.logo=url')&&p.includes('c.banners[index].img=url')],
             ['registration banner and app icon use current site content storage',p.includes('c.systemImages[key]=url')&&p.includes('registerBanner')&&p.includes('appIcon')],
-            ['system image uploads use existing Storage and site-content bridge',p.includes("uploadAsrarImage(file,'system')")&&p.includes('window.ASRAR_MEDIA_CONTENT.save(c)')],
+            ['system image uploads use existing Storage and site-content bridge',p.includes("uploadAsrarImage(file,'system')")&&p.includes('bridge.save(c)')],
             ['registration banner renders in the registration gate',p.includes('data-system-register-banner')&&p.includes('asrar:system-images-updated')],
             ['home banner images use the existing renderer',a.includes('const u=im(b.img)')&&a.includes('C.banners.map')],
             ['app icon updates browser icon links',a.includes("['icon','shortcut icon','apple-touch-icon']")&&a.includes('C.systemImages?.appIcon')],
