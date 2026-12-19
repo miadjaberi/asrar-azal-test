@@ -42,10 +42,10 @@ const lg0=$('#lg');const lw=document.createElement('span');lw.id='lw';let LG=lg0
 const tr=$('#tr'),dots=$('#dots'),cv=$('#cv');
 try{localStorage.removeItem('mine')}catch(e){}
 function swipe(el,fn){let x=null;el.addEventListener('pointerdown',e=>x=e.clientX);el.addEventListener('pointerup',e=>{if(x!==null&&Math.abs(e.clientX-x)>40)fn(e.clientX-x);x=null})}
-function applySystemAppIcon(url){const safe=im(url);if(!safe)return;for(const rel of ['icon','shortcut icon','apple-touch-icon']){let link=document.head.querySelector('link[rel="'+rel+'"]');if(!link){link=document.createElement('link');link.rel=rel;document.head.appendChild(link)}link.href=safe}}
+function applySystemAppIcon(url){const safe=im(url),rels=['icon','shortcut icon','apple-touch-icon'];if(!safe){document.head.querySelectorAll('link[rel="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]').forEach(link=>link.remove());return}for(const rel of rels){let link=document.head.querySelector('link[rel="'+rel+'"]');if(!link){link=document.createElement('link');link.rel=rel;document.head.appendChild(link)}link.href=safe}}
 function render(){
  window.ASRAR_SYSTEM_IMAGES={registerBanner:im(C.systemImages?.registerBanner),appIcon:im(C.systemImages?.appIcon)};
- if(window.ASRAR_SYSTEM_IMAGES.appIcon)applySystemAppIcon(window.ASRAR_SYSTEM_IMAGES.appIcon);
+ applySystemAppIcon(window.ASRAR_SYSTEM_IMAGES.appIcon);
  window.dispatchEvent(new Event('asrar:system-images-updated'));
  $('#bn1').textContent=C.brand.name;$('#bn2').textContent=C.brand.sub;
  lw.innerHTML=im(C.brand.logo)?`<img class="lgi" src="${im(C.brand.logo)}" alt="">`:LG;
