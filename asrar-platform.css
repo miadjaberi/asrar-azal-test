@@ -211,3 +211,14 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 
 /* Per-modal answer editor: only true result text fields are exposed. */
 .asrar-modal-answer-group{margin:12px 0;padding:14px;border:1px solid rgba(194,155,56,.28);border-radius:12px}.asrar-modal-answer-group h4{margin:0 0 12px;color:#c29b38}.asrar-modal-answer-option{display:block;margin:10px 0}.asrar-modal-answer-option span{display:block;margin-bottom:5px;font-size:12px;color:var(--muted,#aeb8c8)}.asrar-modal-answer-option textarea{width:100%;min-height:64px;resize:vertical;box-sizing:border-box}
+
+
+/* System image manager — matching the reference admin gallery workflow */
+.asrar-system-image-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0 18px}
+.asrar-system-image-card{display:grid;gap:10px;margin:0;padding:14px}
+.asrar-system-image-card h3{margin:0;color:#e6c477;font-size:14px}
+.asrar-system-image-card .asrar-media-slot{align-items:center;min-width:0}
+.asrar-system-image-card .asrar-media-info{min-width:0}
+.asrar-system-image-card .asrar-media-preview{background:#101827;flex-shrink:0}
+.asrar-system-image-card .asrar-media-preview img{width:100%;height:100%;object-fit:contain}
+.asrar-auth-register-banner{display:block;width:100%;max-height:150px;object-fit:cover;border:1px solid #e6c47766;border-radius:14px;margin:0 0 14px}

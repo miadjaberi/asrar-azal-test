@@ -7,7 +7,7 @@ const im=u=>{u=String(u||'');if((/^(\/_blob\/[0-9a-f]+|data:image\/)/.test(u)||/
 const bgObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const el=entry.target,url=el.dataset.bg;if(url){el.style.backgroundImage=`url("${url}")`;el.dataset.bgLoaded='1'}bgObserver.unobserve(el)}},{rootMargin:'180px 0px'}):null;
 function observeBackgrounds(root=document){root.querySelectorAll('[data-bg]').forEach(el=>{if(!el.dataset.bg||el.dataset.bgLoaded)return;if(bgObserver)bgObserver.observe(el);else{el.style.backgroundImage=`url("${el.dataset.bg}")`;el.dataset.bgLoaded='1'}})}
 const GR=['linear-gradient(160deg,#3a4a3a,#161a16)','linear-gradient(170deg,#3b1d86,#d9822b)','linear-gradient(170deg,#1c2a5a,#6a5aa8)','linear-gradient(170deg,#6a3a14,#e0a040)','linear-gradient(170deg,#0f4a4a,#3aa890)'];
-const D={brand:{name:'اسرار ازل',sub:'سرکتاب • رمل • مکاشفه',logo:'',tg:'khatmjaberi'},
+const D={brand:{name:'اسرار ازل',sub:'سرکتاب • رمل • مکاشفه',logo:'',tg:'khatmjaberi'},systemImages:{registerBanner:'',appIcon:''},
 banners:[{t:'اسرار ازل\nپرده رازها',p:'در این سرا، سرکتاب و رمل و مکاشفه با هم جمع‌اند. با نیت پاک قدم بگذار.',b:'ورود',img:'',go:'shop'},{t:'اشتراک،\nدسترسی ثابت',p:'با اشتراک یک‌ماهه تا یک‌ساله محاسبه‌ها باز می‌شوند.',b:'خرید اشتراک',img:'',go:'cafe'},{t:'مودال‌های\nتخصصی',p:'بخش مستقل مودال‌ها و محاسبات اصلی اسرار ازل.',b:'مشاهده مودال‌ها',img:'',go:'istk'},{t:'دعاها و اذکار\nویژه',p:'دعاها و اذکار منتخب را بخوانید و در آرامش همراهشان باشید.',b:'مشاهده دعاها',img:'',go:'comm'}],
 quick:[{t:'فروشگاه',s:'مشاهده محصولات و سفارش',pg:'shop'},{t:'اشتراک و پیام‌ها',s:'ارتباط با مدیریت',pg:'cafe'},{t:'مودال‌ها',s:'بخش مستقل محاسبات اصلی',pg:'istk'},{t:'دعاها و اذکار ویژه',s:'منتخب برای شما',pg:'comm'}],
 secT:'فروشگاه',all:'مشاهده همه',
@@ -42,7 +42,11 @@ const lg0=$('#lg');const lw=document.createElement('span');lw.id='lw';let LG=lg0
 const tr=$('#tr'),dots=$('#dots'),cv=$('#cv');
 try{localStorage.removeItem('mine')}catch(e){}
 function swipe(el,fn){let x=null;el.addEventListener('pointerdown',e=>x=e.clientX);el.addEventListener('pointerup',e=>{if(x!==null&&Math.abs(e.clientX-x)>40)fn(e.clientX-x);x=null})}
+function applySystemAppIcon(url){const safe=im(url);if(!safe)return;for(const rel of ['icon','shortcut icon','apple-touch-icon']){let link=document.head.querySelector('link[rel="'+rel+'"]');if(!link){link=document.createElement('link');link.rel=rel;document.head.appendChild(link)}link.href=safe}}
 function render(){
+ window.ASRAR_SYSTEM_IMAGES={registerBanner:im(C.systemImages?.registerBanner),appIcon:im(C.systemImages?.appIcon)};
+ if(window.ASRAR_SYSTEM_IMAGES.appIcon)applySystemAppIcon(window.ASRAR_SYSTEM_IMAGES.appIcon);
+ window.dispatchEvent(new Event('asrar:system-images-updated'));
  $('#bn1').textContent=C.brand.name;$('#bn2').textContent=C.brand.sub;
  lw.innerHTML=im(C.brand.logo)?`<img class="lgi" src="${im(C.brand.logo)}" alt="">`:LG;
  tr.innerHTML=`<div class="track">${C.banners.map((b,i)=>{const u=im(b.img);return `<div class="slide ${u?'':'s'+i%4}" ${u?`style="background:linear-gradient(270deg,#0a081800,#0a0818e0 75%),url(${u}) center/cover"`:''}><div class="bt"><h2>${esc(b.t).replace(/\n/g,'<br>')}</h2><p>${esc(b.p)}</p><button class="btn" data-go="${esc(b.go||'shop')}"><svg class="i"><use href="#cl"/></svg>${esc(b.b)}</button></div>${u?'':ART}</div>`}).join('')}</div>`;
