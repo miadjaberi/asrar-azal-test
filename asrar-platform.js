@@ -308,6 +308,7 @@ async function uploadPwaIconVariant(file,size){
  if(!url)throw new Error('نشانی عمومی آیکون نصب ساخته نشد.');
  return url;
 }
+/* Both fixed manifest paths are replaced after the admin saves a new app icon. */
 async function uploadPwaIconVariants(file){
  await uploadPwaIconVariant(file,192);
  await uploadPwaIconVariant(file,512);
