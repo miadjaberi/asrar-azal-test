@@ -14,5 +14,18 @@
   "theme_color": "#0a0818",
   "lang": "fa",
   "dir": "rtl",
-  "icons": []
+  "icons": [
+    {
+      "src": "https://pgpjlqpelxbunmxodgdj.supabase.co/storage/v1/object/public/asrar-assets/system/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://pgpjlqpelxbunmxodgdj.supabase.co/storage/v1/object/public/asrar-assets/system/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }

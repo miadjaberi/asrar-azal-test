@@ -279,10 +279,85 @@ const pendingSystemImagePreviewUrls=new Map();
 const SYSTEM_IMAGE_KEYS=['registerBanner','headerLogo','homeBanner1','homeBanner2','homeBanner3','homeBanner4','appIcon'];
 function getSystemImageUrl(c,key){if(key==='headerLogo')return c.brand?.logo||'';const m=key.match(/^homeBanner([1-4])$/);if(m)return c.banners?.[Number(m[1])-1]?.img||'';return c.systemImages?.[key]||''}
 function systemImageCard(c,key,title,hint,fit='cover'){let url=getSystemImageUrl(c,key);if(pendingSystemImageFiles.has(key))url=pendingSystemImageFiles.get(key)===null?'':pendingSystemImagePreviewUrls.get(key)||'';const preview=safeMediaPreview(url),icon=key==='appIcon';return '<article class="asrar-card asrar-system-image-card"><h3>'+esc(title)+'</h3><div class="asrar-media-slot"><div class="asrar-media-preview" data-system-preview="'+key+'" style="'+(icon?'width:96px;height:96px;flex:0 0 96px;':'width:118px;height:92px;flex:0 0 118px;')+'">'+(preview?'<img src="'+esc(preview)+'" alt="'+esc(title)+'" style="object-fit:'+fit+'">':'<span>تصویر ثبت نشده</span>')+'</div><div class="asrar-media-info"><small>'+esc(hint)+'</small><label class="asrar-secondary asrar-media-pick">انتخاب از گالری گوشی<input type="file" accept="image/jpeg,image/png,image/webp" data-system-image-file="'+key+'"></label><button type="button" class="asrar-danger" data-system-image-clear="'+key+'">حذف تصویر این جایگاه</button></div></div></article>'}
-async function systemImagePanelMarkup(){const c=await window.ASRAR_MEDIA_CONTENT.load();c.systemImages=c.systemImages||{};const slots=[['registerBanner','یک ـ تصویر بنر ثبت‌نام','در بالای فرم ثبت‌نام نمایش داده می‌شود.','cover'],['headerLogo','دو ـ تصویر لوگوی هدر','لوگوی کنار عنوان اسرار ازل در سربرگ برنامه.','contain'],['homeBanner1','سه ـ تصویر تبلیغاتی صفحه اصلی · کارت اول','تصویر اسلاید تبلیغاتی اول صفحه اصلی.','cover'],['homeBanner2','تصویر تبلیغاتی صفحه اصلی · کارت دوم','تصویر اسلاید تبلیغاتی دوم صفحه اصلی.','cover'],['homeBanner3','تصویر تبلیغاتی صفحه اصلی · کارت سوم','تصویر اسلاید تبلیغاتی سوم صفحه اصلی.','cover'],['homeBanner4','تصویر تبلیغاتی صفحه اصلی · کارت چهارم','تصویر اسلاید تبلیغاتی چهارم صفحه اصلی.','cover'],['appIcon','چهار ـ تصویر آیکون نصبی و دانلودی برنامه','تصویر مربعی آیکون برنامه؛ پس از ذخیره، آیکون مرورگر نیز به‌روز می‌شود.','contain']];return '<p class="asrar-muted">مدیریت تصویر سیستم به سبک پنل کافه: انتخاب تصویر از گالری گوشی، پیش‌نمایش، سپس ذخیره و اعمال یک‌جای تصاویر. این بخش دقیقاً همین هفت جایگاه را مدیریت می‌کند.</p><div class="asrar-system-image-grid">'+slots.map(x=>systemImageCard(c,x[0],x[1],x[2],x[3])).join('')+'</div><div class="asrar-card"><button type="button" class="asrar-primary" data-system-save>ذخیره و اعمال همه تصاویر</button><small id="systemImageStatus" class="asrar-muted">پس از انتخاب تصاویر، دکمه ذخیره را بزنید.</small><small class="asrar-muted">آیکون مرورگر و تصویر قابل دریافت از این جایگاه اعمال می‌شود؛ آیکون برنامه نصب‌شده قبلی ممکن است برای به‌روزرسانی به نصب مجدد نیاز داشته باشد.</small></div>'}
+async function systemImagePanelMarkup(){const c=await window.ASRAR_MEDIA_CONTENT.load();c.systemImages=c.systemImages||{};const slots=[['registerBanner','یک ـ تصویر بنر ثبت‌نام','در بالای فرم ثبت‌نام نمایش داده می‌شود.','cover'],['headerLogo','دو ـ تصویر لوگوی هدر','لوگوی کنار عنوان اسرار ازل در سربرگ برنامه.','contain'],['homeBanner1','سه ـ تصویر تبلیغاتی صفحه اصلی · کارت اول','تصویر اسلاید تبلیغاتی اول صفحه اصلی.','cover'],['homeBanner2','تصویر تبلیغاتی صفحه اصلی · کارت دوم','تصویر اسلاید تبلیغاتی دوم صفحه اصلی.','cover'],['homeBanner3','تصویر تبلیغاتی صفحه اصلی · کارت سوم','تصویر اسلاید تبلیغاتی سوم صفحه اصلی.','cover'],['homeBanner4','تصویر تبلیغاتی صفحه اصلی · کارت چهارم','تصویر اسلاید تبلیغاتی چهارم صفحه اصلی.','cover'],['appIcon','چهار ـ تصویر آیکون نصبی و دانلودی برنامه','تصویر مربعی آیکون برنامه؛ پس از ذخیره، آیکون مرورگر نیز به‌روز می‌شود.','contain']];return '<p class="asrar-muted">مدیریت تصویر سیستم به سبک پنل کافه: انتخاب تصویر از گالری گوشی، پیش‌نمایش، سپس ذخیره و اعمال یک‌جای تصاویر. این بخش دقیقاً همین هفت جایگاه را مدیریت می‌کند.</p><div class="asrar-system-image-grid">'+slots.map(x=>systemImageCard(c,x[0],x[1],x[2],x[3])).join('')+'</div><div class="asrar-card"><button type="button" class="asrar-primary" data-system-save>ذخیره و اعمال همه تصاویر</button><small id="systemImageStatus" class="asrar-muted">پس از انتخاب تصاویر، دکمه ذخیره را بزنید.</small><small class="asrar-muted">آیکون مرورگر و فایل‌های نصب ۱۹۲ و ۵۱۲ پیکسلی پس از ذخیره به‌روزرسانی می‌شوند؛ به‌روزرسانی برنامه‌ای که قبلاً نصب شده به رفتار مرورگر وابسته است.</small></div>'}
 function stageSystemImageFile(input){const key=input.dataset.systemImageFile,file=input.files?.[0];input.value='';if(!SYSTEM_IMAGE_KEYS.includes(key)||!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size<1||file.size>5242880)return toast('تصویر باید JPG، PNG یا WEBP و حداکثر ۵ مگابایت باشد.',true);const old=pendingSystemImagePreviewUrls.get(key);if(old)URL.revokeObjectURL(old);const url=URL.createObjectURL(file);pendingSystemImageFiles.set(key,file);pendingSystemImagePreviewUrls.set(key,url);const box=layer.querySelector('[data-system-preview="'+key+'"]');if(box)box.innerHTML='<img src="'+esc(url)+'" alt="پیش‌نمایش" style="width:100%;height:100%;object-fit:'+(key==='headerLogo'||key==='appIcon'?'contain':'cover')+'">';const status=layer.querySelector('#systemImageStatus');if(status)status.textContent='تصویر انتخاب شد؛ برای ثبت نهایی، ذخیره و اعمال همه تصاویر را بزنید.'}
 function stageSystemImageClear(key){if(!SYSTEM_IMAGE_KEYS.includes(key)||!confirm('تصویر این جایگاه حذف و از برنامه جدا شود؟'))return;const old=pendingSystemImagePreviewUrls.get(key);if(old)URL.revokeObjectURL(old);pendingSystemImagePreviewUrls.delete(key);pendingSystemImageFiles.set(key,null);const box=layer.querySelector('[data-system-preview="'+key+'"]');if(box)box.innerHTML='<span>تصویر ثبت نشده</span>';const status=layer.querySelector('#systemImageStatus');if(status)status.textContent='حذف تصویر انتخاب شد؛ برای ثبت نهایی، ذخیره و اعمال همه تصاویر را بزنید.'}
-async function saveSystemImages(){if(!pendingSystemImageFiles.size)return toast('ابتدا تصویرها را انتخاب یا حذف کنید.',true);const button=layer.querySelector('[data-system-save]'),status=layer.querySelector('#systemImageStatus'),uploaded=[];if(button){button.disabled=true;button.textContent='در حال ذخیره تصاویر…'}if(status)status.textContent='در حال بارگذاری تصاویر و ذخیره تنظیمات…';try{const bridge=window.ASRAR_MEDIA_CONTENT,c=await bridge.load();c.systemImages=c.systemImages||{};for(const [key,file] of pendingSystemImageFiles.entries()){let url='';if(file){const item=await uploadAsrarImage(file,'system');uploaded.push(item);url=item.url}if(key==='headerLogo'){c.brand=c.brand||{};c.brand.logo=url}else if(key==='registerBanner'||key==='appIcon')c.systemImages[key]=url;else{const m=key.match(/^homeBanner([1-4])$/),index=m?Number(m[1])-1:-1;if(index<0||!c.banners?.[index])throw new Error('جایگاه کارت تبلیغاتی در محتوای سایت موجود نیست.');c.banners[index].img=url}}const ok=await bridge.save(c);if(ok===false)throw new Error('ذخیره محتوای تصویر سیستم تأیید نشد.');for(const url of pendingSystemImagePreviewUrls.values())URL.revokeObjectURL(url);pendingSystemImagePreviewUrls.clear();pendingSystemImageFiles.clear();toast('تصاویر سیستم ذخیره و اعمال شدند.');adminPage('media')}catch(err){const cleanup=await Promise.all(uploaded.map(x=>cleanupAsrarImage(x.path)));toast('ذخیره تصاویر سیستم ناموفق بود: '+(err.message||'خطای نامشخص')+(cleanup.some(Boolean)?' پاک‌سازی فایل موقت نیز ناموفق بود.':''),true)}finally{if(button&&button.isConnected){button.disabled=false;button.textContent='ذخیره و اعمال همه تصاویر'}if(status&&status.isConnected)status.textContent='ذخیره کامل نشد؛ وضعیت قبلی تصاویر حفظ شد.'}}
+async function makePwaIconFile(file,size){
+ let source=null,release=()=>{};
+ if(typeof createImageBitmap==='function'){source=await createImageBitmap(file);release=()=>source.close?.()}
+ else{
+  const objectUrl=URL.createObjectURL(file),img=new Image();
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('خواندن تصویر آیکون ناموفق بود.'));img.src=objectUrl});
+  source=img;release=()=>URL.revokeObjectURL(objectUrl);
+ }
+ try{
+  const width=source.width||source.naturalWidth,height=source.height||source.naturalHeight,side=Math.min(width,height);
+  if(!side)throw new Error('ابعاد تصویر آیکون معتبر نیست.');
+  const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('ساخت تصویر آیکون ممکن نشد.');
+  ctx.drawImage(source,(width-side)/2,(height-side)/2,side,side,0,0,size,size);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(new Error('تبدیل تصویر آیکون به PNG ناموفق بود.')),'image/png'));
+  return new File([blob],'asrar-app-icon-'+size+'.png',{type:'image/png'});
+ }finally{release()}
+}
+async function uploadPwaIconVariant(file,size){
+ const png=await makePwaIconFile(file,size),path='system/app-icon-'+size+'.png';
+ const up=await client.storage.from('asrar-assets').upload(path,png,{upsert:true,contentType:'image/png',cacheControl:'0'});
+ if(up.error)throw up.error;
+ const url=client.storage.from('asrar-assets').getPublicUrl(path).data?.publicUrl;
+ if(!url)throw new Error('نشانی عمومی آیکون نصب ساخته نشد.');
+ return url;
+}
+async function uploadPwaIconVariants(file){
+ await uploadPwaIconVariant(file,192);
+ await uploadPwaIconVariant(file,512);
+}
+async function defaultPwaIconFile(){
+ if(!window.ASRAR_LOGO_DATA)throw new Error('لوگوی پیش‌فرض برای بازنشانی آیکون نصب در دسترس نیست.');
+ const response=await fetch(window.ASRAR_LOGO_DATA);if(!response.ok)throw new Error('خواندن لوگوی پیش‌فرض ناموفق بود.');
+ const blob=await response.blob();return new File([blob],'asrar-default-app-icon.jpg',{type:blob.type||'image/jpeg'});
+}
+async function saveSystemImages(){
+ if(!pendingSystemImageFiles.size)return toast('ابتدا تصویرها را انتخاب یا حذف کنید.',true);
+ const button=layer.querySelector('[data-system-save]'),status=layer.querySelector('#systemImageStatus'),uploaded=[],entries=[...pendingSystemImageFiles.entries()];
+ let contentSaved=false,iconError='';
+ if(button){button.disabled=true;button.textContent='در حال ذخیره تصاویر…'}
+ if(status)status.textContent='در حال بارگذاری تصاویر و ذخیره تنظیمات…';
+ try{
+  const bridge=window.ASRAR_MEDIA_CONTENT,c=await bridge.load();c.systemImages=c.systemImages||{};
+  for(const [key,file] of entries){
+   let url='';
+   if(file){const item=await uploadAsrarImage(file,'system');uploaded.push(item);url=item.url}
+   if(key==='headerLogo'){c.brand=c.brand||{};c.brand.logo=url}
+   else if(key==='registerBanner'||key==='appIcon')c.systemImages[key]=url;
+   else{
+    const m=key.match(/^homeBanner([1-4])$/),index=m?Number(m[1])-1:-1;
+    if(index<0||!c.banners?.[index])throw new Error('جایگاه کارت تبلیغاتی در محتوای سایت موجود نیست.');
+    c.banners[index].img=url;
+   }
+  }
+  const ok=await bridge.save(c);if(ok===false)throw new Error('ذخیره محتوای تصویر سیستم تأیید نشد.');
+  contentSaved=true;
+  const iconChange=entries.find(x=>x[0]==='appIcon');
+  if(iconChange){
+   try{const source=iconChange[1]||await defaultPwaIconFile();await uploadPwaIconVariants(source)}
+   catch(err){iconError=err.message||'به‌روزرسانی آیکون نصب ناموفق بود.'}
+  }
+  for(const [key] of entries){
+   if(key==='appIcon'&&iconError)continue;
+   const previewUrl=pendingSystemImagePreviewUrls.get(key);if(previewUrl)URL.revokeObjectURL(previewUrl);
+   pendingSystemImagePreviewUrls.delete(key);pendingSystemImageFiles.delete(key);
+  }
+  toast(iconError?'تصاویر و تنظیمات ذخیره شدند؛ اما آیکون نصب کامل به‌روزرسانی نشد: '+iconError:'تصاویر سیستم ذخیره و اعمال شدند.');
+  adminPage('media');
+ }catch(err){
+  if(!contentSaved){const cleanup=await Promise.all(uploaded.map(x=>cleanupAsrarImage(x.path)));toast('ذخیره تصاویر سیستم ناموفق بود: '+(err.message||'خطای نامشخص')+(cleanup.some(Boolean)?' پاک‌سازی فایل موقت نیز ناموفق بود.':''),true)}
+  else toast('تنظیمات ذخیره شد، اما بازخوانی پنل ناموفق بود: '+(err.message||'خطای نامشخص'),true);
+ }finally{
+  if(button&&button.isConnected){button.disabled=false;button.textContent='ذخیره و اعمال همه تصاویر'}
+  if(status&&status.isConnected)status.textContent=iconError?'تصاویر ذخیره شدند؛ آیکون نصب نیازمند تلاش دوباره است.':'ذخیره کامل نشد؛ وضعیت قبلی تصاویر حفظ شد.';
+ }
+}
 async function dalilImagesMarkup(){
  const content=await window.ASRAR_MEDIA_CONTENT.load(),images=content.modalOverrides?.dalilImages||{},files=await listAsrarAssets();
  const groups=[['male','آقایان'],['female','بانوان'],['child','اطفال']];
