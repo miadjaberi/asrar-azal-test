@@ -427,7 +427,8 @@ frame('کنترل پنل مدیریت','<p class="asrar-muted">در حال با�
 try{
 let body='';
 if(tab==='media'){body=await mediaPanelMarkup();}
-else if(tab==='modal-content'){body=await modalEditorMarkup();}
+else if(tab==='dalil-images'){body=await dalilImagesMarkup();}
+ else if(tab==='modal-content'){body=await modalEditorMarkup();}
 else if(tab==='dashboard'){
 const [u,o,r,m,p,w,n]=await Promise.all([
 client.from('profiles').select('id',{count:'exact',head:true}),

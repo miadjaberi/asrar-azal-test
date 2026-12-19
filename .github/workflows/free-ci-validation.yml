@@ -198,7 +198,7 @@ jobs:
           const css=fs.readFileSync('asrar-platform.css','utf8');
           const answerData=fs.readFileSync('asrar-modal-answer-data.js','utf8');
           const answerCatalog=(answerData.match(/\"groups\"/g)||[]).length;
-          const mediaPanel=p.slice(p.indexOf('async function mediaPanelMarkup'),p.indexOf('async function updateMediaSlot'));
+          const mediaPanel=p.slice(p.indexOf('async function mediaPanelMarkup'),p.indexOf('async function dalilImagesMarkup'));
           const checks=[
             ['shared media library has no owner-specific image slots',!mediaPanel.includes('data-media-upload="product"')&&!mediaPanel.includes('data-media-upload="dalil"')&&!mediaPanel.includes('data-media-upload="brand"')&&!mediaPanel.includes('data-media-upload="banner"')],
             ['Dalil images have a dedicated admin tab',p.includes("['dalil-images','تصاویر دلیل الحیران']")&&p.includes("else if(tab==='dalil-images')")&&p.includes('async function dalilImagesMarkup')],
