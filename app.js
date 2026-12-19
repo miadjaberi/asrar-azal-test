@@ -23,7 +23,7 @@ duas:[{t:'دعای ویژه ۱',b:'متن این دعا را از پنل مدی�
 pages:{prof:{t:'پروفایل',b:'اطلاعات حساب شما در این بخش نمایش داده می‌شود.'}},modalOverrides:{modalImages:{},forms:{},ramlQuestions:{},mokashefeHouses:{},asmaDatabase:{},resultTexts:{hamzad:{},marriageSeparation:{}},vipLocks:{},resultTemplates:{}},rev:4};
 function normalizeModalContent(content){
  if(!content||typeof content!=='object')return content;
- content.modalOverrides=content.modalOverrides||{};content.modalOverrides.vipLocks=content.modalOverrides.vipLocks||{};content.modalOverrides.resultTemplates=content.modalOverrides.resultTemplates||{};
+ content.modalOverrides=content.modalOverrides||{};content.modalOverrides.modalImages=content.modalOverrides.modalImages||{};content.modalOverrides.forms=content.modalOverrides.forms||{};content.modalOverrides.modalAnswers=content.modalOverrides.modalAnswers||{};content.modalOverrides.vipLocks=content.modalOverrides.vipLocks||{};content.modalOverrides.resultTemplates=content.modalOverrides.resultTemplates||{};
  window.ASRAR_MODAL_VIP_LOCKS={...content.modalOverrides.vipLocks};window.__ASRAR_MODAL_VIP_LOCKS_READY=true;
  (content.banners||[]).forEach(item=>{if(item.go==='lib')item.go='shop'});
  (content.quick||[]).forEach(item=>{if(item.pg==='lib')item.pg='shop'});
@@ -137,12 +137,12 @@ const TABS=['عمومی','بنرها','دسترسی‌ها','اعمال امرو
  +L('zekrs',[['day','روز'],['z','ذکر','a'],['tr','ترجمه','a'],['am','اعمال','a']],0,0);
  case 4:return L('notes',[['t','عنوان'],['p','متن','a']],0,0);
  case 5:return `<div class="box"><b>اشتراک ثابت فعال است</b><p class="mm">مدت‌ها یک‌ماهه، سه‌ماهه، شش‌ماهه و یک‌ساله هستند. محاسبه فقط با اشتراک فعال باز می‌شود.</p></div>`;
- case 6:return L('modals',[['t','عنوان'],['s','زیرعنوان'],['b','متن / توضیحات','a']],0,0);
+ case 6:return `<div id="asrarModalAdminRoot"><div class="box">در حال آماده‌سازی ویرایشگر مودال‌ها…</div></div>`;
  case 7:return L('duas',[['t','عنوان'],['b','متن دعا یا ذکر','a']],1);
  case 9:return `<div class="box">${F('set.slide','فاصله تعویض خودکار بنر (ثانیه)')}${F('set.cards','فاصله تعویض خودکار کارت‌ها (ثانیه)')}${F('set.logoPos','مکان لوگو در هدر','p')}${F('set.logoSize','اندازه لوگو (۲۰ تا ۸۰ پیکسل)')}${F('brand.tg','آیدی تلگرام مدیر برای دریافت پیام‌ها (بدون @)')}<p class="mm">ورود مدیریت فقط از مسیر امن تلگرام انجام می‌شود؛ رمز ثابت مدیریتی در این بخش تعریف نمی‌شود.</p></div><div class="box"><button class="ab g" data-act="exp">خروجی JSON</button><button class="ab g" data-act="imp">وارد کردن JSON</button><button class="ab r" data-act="rst">بازگشت به پیش‌فرض</button></div>`;
  case 10:return `<div class="box"><b>پنجره خوش‌آمدگویی (هر نشست یک بار)</b>${F('welcome.on','وضعیت','o')}${F('welcome.t','عنوان')}${F('welcome.b','متن','a')}${F('welcome.btn','متن دکمه')}</div><div class="box"><b>پنجره اعلان (برای هر متن جدید یک بار)</b>${F('ann.on','وضعیت','o')}${F('ann.t','عنوان')}${F('ann.b','متن','a')}${F('ann.btn','متن دکمه')}</div>`;
  default:return Object.keys(A.pages).map(k=>`<div class="box">${F('pages.'+k+'.t','عنوان صفحه')}${F('pages.'+k+'.b','متن صفحه','a')}</div>`).join('')}}
-function admR(msg=''){ap.innerHTML=`<h2>پنل مدیریت<button class="ab g" id="xc">✕</button></h2><div class="tabs">${TABS.map((t,i)=>`<button class="chip ${i==tab?'on':''}" data-tab="${i}">${t}</button>`).join('')}</div>${tabHtml()}<div class="sv"><button class="ab" id="sv">ذخیره و انتشار</button><span id="sm" style="font-size:12px;color:var(--mut)">${msg}</span></div>`}
+function admR(msg=''){ap.innerHTML=`<h2>پنل مدیریت<button class="ab g" id="xc">✕</button></h2><div class="tabs">${TABS.map((t,i)=>`<button class="chip ${i==tab?'on':''}" data-tab="${i}">${t}</button>`).join('')}</div>${tabHtml()}<div class="sv"><button class="ab" id="sv">ذخیره و انتشار</button><span id="sm" style="font-size:12px;color:var(--mut)">${msg}</span></div>`};if(tab===6&&typeof window.ASRAR_MODAL_ADMIN_RENDER==='function')window.ASRAR_MODAL_ADMIN_RENDER();
 const NEW={banners:{t:'عنوان',p:'توضیح',b:'مشاهده',img:'',go:'shop'},today:{q:'',a:''},duas:{t:'دعای جدید',b:''}};
 ap.addEventListener('input',e=>{const p=e.target.dataset.p;if(p)setP(A,p,e.target.value)});
 ap.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
@@ -1095,15 +1095,55 @@ window.ASRAR_MODAL_EDITOR_API=Object.freeze({
   return {index:Number(index),title:meta.t||'',subtitle:meta.s||'',guide:meta.b||'',imageUrl:String(C.modalOverrides?.modalImages?.[String(index)]||''),vipLocked:C.modalOverrides?.vipLocks?.[String(index)]===true,answers,fields,buttons,choices,fullText:String(doc.body.innerText||doc.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim()};
  },
  async saveModal(index,payload){
-  const content=await window.ASRAR_MEDIA_CONTENT.load(),n=Number(index),meta=content.modals?.[n];if(!meta||!Number.isInteger(n)||n<0||n>20)throw new Error('مودال معتبر نیست.');
-  const current=this.getModal(n,payload?.answerContext||{}),title=String(payload?.title||'').trim(),guide=String(payload?.guide||'');if(!title||title.length>100||guide.length>6000)throw new Error('نام مودال یا راهنمای آن معتبر نیست.');
-  meta.t=title;meta.b=guide;content.modalOverrides=content.modalOverrides||{};content.modalOverrides.vipLocks=content.modalOverrides.vipLocks||{};content.modalOverrides.modalAnswers=content.modalOverrides.modalAnswers||{};content.modalOverrides.vipLocks[String(n)]=payload?.vipLocked===true;
-  const answers=payload?.answers||{},allowed=new Map((current.answers||[]).map(group=>[group.id,new Set(group.options.map(option=>String(option.key)))])),answerCopy={};
+  const content=await window.ASRAR_MEDIA_CONTENT.load(),n=Number(index),meta=content.modals?.[n];
+  if(!meta||!Number.isInteger(n)||n<0||n>20)throw new Error('مودال معتبر نیست.');
+  const current=this.getModal(n,payload?.answerContext||{}),title=String(payload?.title||'').trim(),subtitle=String(payload?.subtitle??meta.s??'').trim(),guide=String(payload?.guide||'');
+  if(!title||title.length>100||subtitle.length>160||guide.length>6000)throw new Error('عنوان، زیرعنوان یا راهنمای مودال معتبر نیست.');
+  meta.t=title;meta.s=subtitle;meta.b=guide;
+  content.modalOverrides=content.modalOverrides||{};
+  content.modalOverrides.vipLocks=content.modalOverrides.vipLocks||{};
+  content.modalOverrides.modalAnswers=content.modalOverrides.modalAnswers||{};
+  content.modalOverrides.forms=content.modalOverrides.forms||{};
+  content.modalOverrides.vipLocks[String(n)]=payload?.vipLocked===true;
+  const formInput=payload?.form||payload||{},allowedFields=new Map((current.fields||[]).map(field=>[field.id,field]));
+  const allowedButtons=new Set((current.buttons||[]).map(button=>String(button.index))),allowedChoices=new Set((current.choices||[]).map(choice=>choice.key));
+  const form={fields:{},buttons:{},choices:{}};
+  Object.entries(formInput.fields||{}).forEach(([id,value])=>{
+   const base=allowedFields.get(id);if(!base)return;
+   const field={};
+   if(base.label){field.label=String(value?.label??base.label).trim().slice(0,200);if(!field.label)throw new Error('برچسب ورودی نمی‌تواند خالی باشد: '+id)}
+   field.placeholder=String(value?.placeholder??base.placeholder).slice(0,200);
+   if(base.type==='select'){
+    const options=Array.isArray(value?.options)?value.options:base.options.map(option=>option.text);
+    if(options.length!==base.options.length)throw new Error('تعداد گزینه‌های فهرست قابل تغییر نیست: '+id);
+    field.options=base.options.map((option,i)=>String(options[i]??option.text).trim().slice(0,250));
+    if(field.options.some(text=>!text))throw new Error('متن گزینه‌های فهرست نمی‌تواند خالی باشد: '+id);
+   }
+   form.fields[id]=field;
+  });
+  Object.entries(formInput.buttons||{}).forEach(([id,value])=>{if(!allowedButtons.has(String(id)))return;const text=String(value||'').trim().slice(0,120);if(!text)throw new Error('متن دکمه محاسبه نمی‌تواند خالی باشد.');form.buttons[String(id)]=text});
+  Object.entries(formInput.choices||{}).forEach(([id,value])=>{if(!allowedChoices.has(id))return;const text=String(value||'').trim().slice(0,120);if(!text)throw new Error('متن گزینه انتخابی نمی‌تواند خالی باشد.');form.choices[id]=text});
+  content.modalOverrides.forms[String(n)]=form;
+  const answers=payload?.answers||{},saved=content.modalOverrides.modalAnswers[String(n)]||{},answerCopy=JSON.parse(JSON.stringify(saved));
+  const allowed=new Map((current.answers||[]).map(group=>[group.id,new Set(group.options.map(option=>String(option.key)))]));
   if(n===15){for(const q of ramlQuestions)allowed.set('raml_question_'+q.id,new Set(Array.from({length:16},(_,i)=>String(i+1))))}
   if(n===17){for(const h of (window.ASRAR_MODAL_REFERENCE_DATA?.mokashefeHouses||[]))allowed.set('mokashefe_house_'+h.id,new Set(['arabicText','persianText','summary','shortResult','conclusion']))}
   if(n===19)allowed.set('asma',new Set(Object.keys(asmaDatabase||{})));
-  Object.entries(answers).forEach(([groupId,values])=>{const keys=allowed.get(groupId);if(!keys)throw new Error('گروه پاسخ ناشناخته است: '+groupId);answerCopy[groupId]={};Object.entries(values||{}).forEach(([key,value])=>{if(!keys.has(String(key)))throw new Error('کلید پاسخ معتبر نیست: '+key);const text=String(value??'').trim();if(!text||text.length>12000)throw new Error('متن پاسخ خالی یا بیش از حد طولانی است.');answerCopy[groupId][String(key)]=text})});
-  content.modalOverrides.modalAnswers[String(n)]=answerCopy;await window.ASRAR_MEDIA_CONTENT.save(content);C.modalOverrides=content.modalOverrides;window.ASRAR_MODAL_VIP_LOCKS={...content.modalOverrides.vipLocks};window.__ASRAR_MODAL_VIP_LOCKS_READY=true;return true;
+  Object.entries(answers).forEach(([groupId,values])=>{
+   const keys=allowed.get(groupId);if(!keys)throw new Error('گروه پاسخ ناشناخته است: '+groupId);
+   answerCopy[groupId]=answerCopy[groupId]||{};
+   Object.entries(values||{}).forEach(([key,value])=>{if(!keys.has(String(key)))throw new Error('کلید پاسخ معتبر نیست: '+key);const text=String(value??'').trim();if(!text||text.length>12000)throw new Error('متن پاسخ خالی یا بیش از حد طولانی است.');answerCopy[groupId][String(key)]=text});
+  });
+  content.modalOverrides.modalAnswers[String(n)]=answerCopy;
+  await window.ASRAR_MEDIA_CONTENT.save(content);
+  C.modalOverrides=content.modalOverrides;window.ASRAR_MODAL_VIP_LOCKS={...content.modalOverrides.vipLocks};window.__ASRAR_MODAL_VIP_LOCKS_READY=true;return true;
+ },
+ async saveModalImage(index,url){
+  const n=Number(index);if(!Number.isInteger(n)||n<0||n>20)throw new Error('شناسه مودال معتبر نیست.');
+  const value=String(url||'').trim();if(value&&(!/^https:\/\//i.test(value)||value.length>2000))throw new Error('آدرس تصویر معتبر نیست.');
+  const content=await window.ASRAR_MEDIA_CONTENT.load();content.modalOverrides=content.modalOverrides||{};content.modalOverrides.modalImages=content.modalOverrides.modalImages||{};
+  if(value)content.modalOverrides.modalImages[String(n)]=value;else delete content.modalOverrides.modalImages[String(n)];
+  await window.ASRAR_MEDIA_CONTENT.save(content);return true;
  },
  async saveMokashefeHouse(id,payload){
   const house=window.ASRAR_MODAL_REFERENCE_DATA?.mokashefeHouses?.find(x=>Number(x.id)===Number(id));if(!house)throw new Error('خانه مکاشفه پیدا نشد.');
