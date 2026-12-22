@@ -42,7 +42,7 @@ const lg0=$('#lg');const lw=document.createElement('span');lw.id='lw';let LG=lg0
 const tr=$('#tr'),dots=$('#dots'),cv=$('#cv');
 try{localStorage.removeItem('mine')}catch(e){}
 function swipe(el,fn){let x=null;el.addEventListener('pointerdown',e=>x=e.clientX);el.addEventListener('pointerup',e=>{if(x!==null&&Math.abs(e.clientX-x)>40)fn(e.clientX-x);x=null})}
-function applySystemAppIcon(url){const safe=im(url),rels=['icon','shortcut icon','apple-touch-icon'];if(!safe){document.head.querySelectorAll('link[rel="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]').forEach(link=>link.remove());return}for(const rel of rels){let link=document.head.querySelector('link[rel="'+rel+'"]');if(!link){link=document.createElement('link');link.rel=rel;document.head.appendChild(link)}link.href=safe}}
+function applySystemAppIcon(url){const base=String((window.ASRAR_SUPABASE_CONFIG||{}).url||'').replace(/\/+$/,'');if(!base)return;const root=base+'/storage/v1/object/public/asrar-assets/system/';const files=[['icon','favicon.png'],['shortcut icon','favicon.png'],['apple-touch-icon','apple-touch-icon.png']];for(const [rel,file] of files){let link=document.head.querySelector('link[rel="'+rel+'"]');if(!link){link=document.createElement('link');link.rel=rel;document.head.appendChild(link)}link.href=root+file}}
 function render(){
  window.ASRAR_SYSTEM_IMAGES={registerBanner:im(C.systemImages?.registerBanner),appIcon:im(C.systemImages?.appIcon)};
  applySystemAppIcon(window.ASRAR_SYSTEM_IMAGES.appIcon);

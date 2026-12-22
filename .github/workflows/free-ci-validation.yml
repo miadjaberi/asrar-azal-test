@@ -94,7 +94,7 @@ jobs:
           grep -q "data-shop-retry" asrar-platform.js
           grep -q "Promise.race" asrar-platform.js
           grep -q "ثبت سفارش ممکن نیست؛ موجودی محصول صفر است" asrar-platform.js
-          grep -q "asrar-platform.js?v=100" index.html
+          grep -q "asrar-platform.js?v=101" index.html
           grep -q "closest('.scroll, .pg, .banner, .cv, .track, #asrar-platform-layer')" app.js
           grep -q "data-online-order" asrar-platform.js
           grep -q "data-order-back" asrar-platform.js
@@ -102,7 +102,7 @@ jobs:
           grep -q "data-contact-info" asrar-platform.js
           grep -q "09392979200" asrar-platform.js
           grep -q "۱۸ تا ۲۱" asrar-platform.js
-          grep -q "asrar-platform.js?v=100" index.html
+          grep -q "asrar-platform.js?v=101" index.html
           grep -q "asrar-platform.css?v=15" index.html
           grep -q "app.css?v=4" index.html
           grep -q "home-product-photo" asrar-platform.js
@@ -204,8 +204,9 @@ jobs:
             ['registration banner renders in the registration gate',p.includes('data-system-register-banner')&&p.includes('asrar:system-images-updated')],
             ['home banner images use the existing renderer',a.includes('const u=im(b.img)')&&a.includes('C.banners.map')],
             ['app icon updates browser icon links',a.includes("['icon','shortcut icon','apple-touch-icon']")&&a.includes('C.systemImages?.appIcon')],
-            ['PWA manifest has stable 192 and 512 icons',manifest.icons.some(x=>x.sizes==='192x192'&&x.src.endsWith('/system/app-icon-192.png'))&&manifest.icons.some(x=>x.sizes==='512x512'&&x.src.endsWith('/system/app-icon-512.png'))],
-            ['system manager uploads replace stable PWA icon files',p.includes('async function uploadPwaIconVariants(file)')&&p.includes('upsert:true')&&p.includes("system/app-icon-'+size+'.png")],
+            ['PWA manifest has 192, 512 and maskable icon files',manifest.icons.some(x=>x.sizes==='192x192'&&x.src.endsWith('/system/app-icon-192.png'))&&manifest.icons.some(x=>x.sizes==='512x512'&&x.src.endsWith('/system/app-icon-512.png'))&&manifest.icons.some(x=>x.purpose==='maskable'&&x.src.endsWith('/system/app-icon-maskable-512.png'))],
+            ['PWA browser and Apple icon links use prepared storage files',fs.readFileSync('index.html','utf8').includes('/system/favicon.png')&&fs.readFileSync('index.html','utf8').includes('/system/apple-touch-icon.png')],
+            ['system manager creates and uploads the five Kafe-style icon files',p.includes("{file:'app-icon-192.png',size:192,mode:'cover'}")&&p.includes("{file:'app-icon-512.png',size:512,mode:'cover'}")&&p.includes("{file:'app-icon-maskable-512.png',size:512,mode:'maskable'}")&&p.includes("{file:'apple-touch-icon.png',size:180,mode:'cover'}")&&p.includes("{file:'favicon.png',size:128,mode:'cover'}")&&p.includes('upsert:true')],
             ['rejected shared image library UI is absent',!p.includes('data-media-upload="library"')&&!systemPanel.includes('کتابخانه')],
             ['Dalil images have a dedicated admin tab',p.includes("['dalil-images','تصاویر دلیل الحیران']")&&p.includes("else if(tab==='dalil-images')")&&p.includes('async function dalilImagesMarkup')],
             ['Dalil two-image-per-rank mapping',p.includes("for(let rank=1;rank<=9;rank++)for(let n=1;n<=2;n++)")&&p.includes("group+'-'+rank+'-'+n")],
