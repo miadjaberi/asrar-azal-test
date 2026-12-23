@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
 // Android Chrome: use the real PWA install prompt, not Add to Home screen shortcut.
 let asrarDeferredInstallPrompt=null;
