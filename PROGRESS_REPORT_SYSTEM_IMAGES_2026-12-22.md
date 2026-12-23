@@ -65,3 +65,7 @@ Manifest سه فایل ۱۹۲، ۵۱۲ و maskable را برای نصب PWA مع
 - CI روی کامیت میانی `716bfffb` به‌علت تکرار شناسهٔ انتخابگر `$` شکست خورد؛ تکرار در کامیت نهایی اصلاح شد. برای کامیت نهایی هنوز نتیجهٔ اجرای CI مستقل ثبت نشده است.
 - نصب واقعی روی گوشی و حذف نشان Chrome از میان‌بر قبلی از راه دور قابل تأیید نیست؛ باید میان‌بر قبلی حذف و برنامه از دکمهٔ جدید «نصب برنامه» نصب شود.
 - فقط مخزن آزمایشی تغییر کرد؛ مخزن اصلی و Supabase دست‌نخورده ماندند.
+
+
+## 2026-12-23 — Startup regression
+User confirmed successful native Chrome installation and clean icon, but frozen/incomplete content in both browser and installed app. Found duplicate `$` declaration on app.js line 1; restored `$$` for querySelectorAll in 5dc21909374b61da0626960ed8733f5b5e7078e4 and bumped app.js asset version to 91 in 4e471291d727afdb8476345af5c05d3d636716b4. Device rendering, image loading and deployment verification remain pending. No production or database changes.
