@@ -107,6 +107,9 @@ jobs:
           grep -q "app.css?v=4" index.html
           grep -q "home-product-photo" asrar-platform.js
           grep -q "home-product-caption" asrar-platform.js
+          grep -Fq "cv.querySelectorAll('.bk:not(.home-product-card)')" app.js
+          grep -Fq "if(!cv.querySelector('.home-product-card'))" app.js
+          grep -q "app.js?v=92" index.html
           grep -q "slice(0,3)" asrar-platform.js
           grep -Fq 'split(/\s+/)' asrar-platform.js
           ! sed -n '/async function loadHomeProducts()/,/async function init()/p' asrar-platform.js | grep -q 'money('
