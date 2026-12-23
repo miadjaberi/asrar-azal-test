@@ -80,8 +80,8 @@ function render(){
  go(Math.min(bi,C.banners.length-1));
  $('#qk').innerHTML=C.quick.map((q,i)=>`<button class="q" data-go="${esc(q.pg)}"><div class="ic"><svg class="i"><use href="#${['storefront','cup','star','users'][i%4]}"/></svg></div><b>${esc(q.t)}</b><small>${esc(q.s)}</small></button>`).join('');
  $('#st').textContent=C.secT;$('#al').textContent=C.all;
- cv.querySelectorAll('.bk').forEach(e=>e.remove());
- cv.dataset.homeProducts='1';cv.querySelectorAll('.home-products-loading').forEach(e=>e.remove());cv.insertAdjacentHTML('beforeend','<div class="home-products-loading">در حال دریافت محصولات فروشگاه…</div>');
+ cv.querySelectorAll('.bk:not(.home-product-card)').forEach(e=>e.remove());
+ cv.dataset.homeProducts='1';cv.querySelectorAll('.home-products-loading').forEach(e=>e.remove());if(!cv.querySelector('.home-product-card'))cv.insertAdjacentHTML('beforeend','<div class="home-products-loading">در حال دریافت محصولات فروشگاه…</div>');
  const shopTitle=$('#st');if(shopTitle)shopTitle.textContent='فروشگاه محصولات';
  const allLink=$('#al');if(allLink)allLink.textContent='مشاهده همه محصولات';
  cc(0);
