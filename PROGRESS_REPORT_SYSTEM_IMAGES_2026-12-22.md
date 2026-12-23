@@ -72,3 +72,43 @@ User confirmed successful native Chrome installation and clean icon, but frozen/
 
 ### Verification follow-up
 CI run 51407429950 completed successfully for 4e471291d727afdb8476345af5c05d3d636716b4, including JavaScript syntax, referenced assets, admin media/modal wiring and system image manager checks. Pages run 51407449309 succeeded for ef9b30a5f4fbab16cb3ea0c6fa9e66f49a4dfa85. Direct live browser verification blocked by DNS/network access in the available runtime; image rendering and installed-app responsiveness are not yet independently verified. Do not mark full closure until runtime verification.
+
+
+## 2026-12-23 — اصلاح نهایی نمایش تصاویر محصولات صفحهٔ اصلی (نسخهٔ آزمایشی)
+
+### علت قطعی
+- مسیر محصولات صفحهٔ اصلی در `asrar-platform.js` و تابع `loadHomeProducts()` از جدول موجود `asrar_products` خوانده می‌شود.
+- مسیر محتوای عمومی صفحه در `app.js` و تابع `render()` جداگانه اجرا می‌شود.
+- در ترتیب اجرای نامطمئن دو درخواست، ممکن بود `loadHomeProducts()` کارت‌ها را بسازد و سپس بارگذاری `site_content` تابع `render()` را اجرا کند؛ نسخهٔ قبلی `render()` تمام عناصر `.bk` را حذف می‌کرد. در نتیجه کارت‌های محصولاتِ قبلاً دریافت‌شده نیز پاک می‌شدند.
+- این اشکال در رندر/زمان‌بندی بود، نه در نبود فایل تصویر. بررسی فقط‌خواندنی جدول نشان داد ۴ محصول فعال دارای `image_url` معتبر و ۷ محصول فعال بدون تصویر هستند؛ هیچ رکورد یا فایلی در این بررسی تغییر نکرد.
+
+### اصلاح اعمال‌شده
+- در `app.js` پاک‌سازی کارت‌ها محدود شد به کارت‌های قدیمی غیرمحصولی: `.bk:not(.home-product-card)`.
+- پیام بارگذاری فقط زمانی ساخته می‌شود که هنوز کارت محصولی وجود نداشته باشد.
+- مرجع فایل در `index.html` به `app.js?v=92` افزایش یافت تا نسخهٔ اصلاح‌شده بارگذاری شود.
+- در `.github/workflows/free-ci-validation.yml` کنترل‌های بازگشت این خطا اضافه شد: حفظ کارت‌های محصول در `render()`، شرطی بودن پیام بارگذاری و نسخهٔ `app.js?v=92`.
+
+### سند انتشار و آزمون
+- کامیت اصلاح منطق رندر: `b0b3e1925a8bffa300d37a1c2385ad431137bc83`.
+- کامیت نسخهٔ اسکریپت: `d7fe790f24fb2c813740ba0a77b95385bc8c770a`.
+- کامیت نهایی شامل کنترل‌های آزمون: `0816b28c3b793e01991b5b496cd539fd785fcc81`.
+- GitHub Actions — Free CI run #51415624959: **موفق**؛ بررسی نحو JS، فایل‌ها و کنترل‌های موجود پروژه همگی موفق شدند.
+  https://github.com/miadjaberi/asrar-azal-test/actions/runs/51415624959
+- GitHub Pages run #51415623175: **موفق**؛ build و deploy تکمیل شد.
+  https://github.com/miadjaberi/asrar-azal-test/actions/runs/51415623175
+- کامیت نهایی کد:
+  https://github.com/miadjaberi/asrar-azal-test/commit/0816b28c3b793e01991b5b496cd539fd785fcc81
+- لینک آزمون نسخهٔ آزمایشی:
+  https://miadjaberi.github.io/asrar-azal-test/?v=0816b28c3b793e01991b5b496cd539fd785fcc81
+
+### آیکون و نصب PWA — تفکیک مدرک
+- کد تولید پنج فایل آیکون، ارجاع Manifest و لینک‌های favicon/Apple touch icon در این اصلاح تغییر نکردند؛ ساختار فعلی آن‌ها در مخزن بازبینی شد.
+- کد نصب بومی PWA از رویداد `beforeinstallprompt` در `app.js` همچنان برقرار است.
+- آزمون دستی قبلی کاربر: نصب از مسیر واقعی Chrome و نمایش آیکون تمیز بدون نشان Chrome تأیید شده است. این مورد به‌عنوان **تأیید کاربر** ثبت می‌شود، نه آزمون مستقل این نوبت.
+- با توجه به اینکه کاربر پیش‌تر توقف/ناقص‌بودن اجرای برنامه را نیز گزارش کرده بود، بازشدن کامل نسخهٔ فعلی و نمایش تصاویر روی دستگاه هنوز باید در لینک بالا به‌صورت عملی تأیید شود.
+
+### وضعیت نهایی و حفاظت
+- کد اصلاحی روی مخزن آزمایشی `asrar-azal-test` منتشر شده و آمادهٔ آزمون کاربر است.
+- آزمون خودکار و انتشار Pages موفق‌اند؛ اما نمایش واقعی چهار تصویر و رفتار نسخهٔ نصب‌شده روی گوشی هنوز تأیید نهایی دستگاهی نشده است.
+- هیچ تغییری در مخزن اصلی `asrar-azal`، داده‌های محصولات، جدول‌ها، Storage، policyها یا functionهای Supabase انجام نشد.
+- هیچ ادغام یا انتشار تولیدی انجام نشد؛ این مرحله منوط به تأیید صریح کاربر پس از آزمون لینک است.
