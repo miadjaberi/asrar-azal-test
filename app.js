@@ -1,4 +1,30 @@
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+
+// Android Chrome: use the real PWA install prompt, not Add to Home screen shortcut.
+let asrarDeferredInstallPrompt=null;
+(function setupAsrarPwaInstall(){
+ if(document.getElementById('asrarInstallBtn'))return;
+ const btn=document.createElement('button');
+ btn.id='asrarInstallBtn';btn.type='button';btn.textContent='نصب برنامه';
+ Object.assign(btn.style,{position:'fixed',right:'16px',bottom:'calc(78px + env(safe-area-inset-bottom, 0px))',zIndex:'10050',display:'none',border:'1px solid #d5b45d',borderRadius:'24px',padding:'11px 18px',background:'#c29b38',color:'#171321',font:'700 14px Vazirmatn, sans-serif',boxShadow:'0 4px 18px #0008',cursor:'pointer'});
+ document.body.appendChild(btn);
+ const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(standalone())return;
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();asrarDeferredInstallPrompt=event;
+  if(!standalone())btn.style.display='block';
+ });
+ btn.addEventListener('click',async()=>{
+  if(!asrarDeferredInstallPrompt)return;
+  const promptEvent=asrarDeferredInstallPrompt;asrarDeferredInstallPrompt=null;
+  btn.disabled=true;
+  try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==='accepted')btn.style.display='none'}
+  catch(error){console.error('PWA install prompt failed',error)}
+  finally{btn.disabled=false}
+ });
+ window.addEventListener('appinstalled',()=>{asrarDeferredInstallPrompt=null;btn.style.display='none'});
+})();
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function modalAnswerText(modalIndex,groupId,key,fallback){const saved=C?.modalOverrides?.modalAnswers?.[String(modalIndex)]?.[String(groupId)]?.[String(key)];return typeof saved==='string'&&saved.trim()?saved:String(fallback??'')}
 function resolveModalAnswerText(fallback){const index=Number(window.__ASRAR_ACTIVE_MODAL_INDEX),groups=window.ASRAR_MODAL_ANSWER_CATALOG?.[index]?.groups||[];if(!Number.isInteger(index))return fallback;for(const group of groups){for(const option of group.options||[]){if(String(option[1])===String(fallback))return modalAnswerText(index,group.id,option[0],fallback)}}return fallback}
