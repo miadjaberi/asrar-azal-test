@@ -69,3 +69,6 @@ Manifest سه فایل ۱۹۲، ۵۱۲ و maskable را برای نصب PWA مع
 
 ## 2026-12-23 — Startup regression
 User confirmed successful native Chrome installation and clean icon, but frozen/incomplete content in both browser and installed app. Found duplicate `$` declaration on app.js line 1; restored `$$` for querySelectorAll in 5dc21909374b61da0626960ed8733f5b5e7078e4 and bumped app.js asset version to 91 in 4e471291d727afdb8476345af5c05d3d636716b4. Device rendering, image loading and deployment verification remain pending. No production or database changes.
+
+### Verification follow-up
+CI run 51407429950 completed successfully for 4e471291d727afdb8476345af5c05d3d636716b4, including JavaScript syntax, referenced assets, admin media/modal wiring and system image manager checks. Pages run 51407449309 succeeded for ef9b30a5f4fbab16cb3ea0c6fa9e66f49a4dfa85. Direct live browser verification blocked by DNS/network access in the available runtime; image rendering and installed-app responsiveness are not yet independently verified. Do not mark full closure until runtime verification.
