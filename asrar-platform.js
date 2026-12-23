@@ -94,8 +94,15 @@ async function loadHomeProducts(){
  items.forEach((p,k)=>{
   const e=document.createElement('button');e.type='button';e.className='bk home-product-card';e.dataset.productId=p.id;
   const shortTitle=String(p.title||'').trim().split(/\s+/).slice(0,3).join(' ');
-  const photo=p.image_url?'background-image:url("'+esc(p.image_url)+'")':'background-image:linear-gradient(140deg,#34294b,#17142a)';
-  e.innerHTML='<span class="home-product-photo" style="'+photo+'"></span><b class="cap home-product-caption">'+esc(shortTitle)+'</b>';
+  const photo=p.image_url
+   ?'<img class="home-product-image" src="'+esc(p.image_url)+'" alt="'+esc(p.title||'محصول')+'" loading="eager" decoding="async">'
+   :'<span class="home-product-image-fallback">تصویر ثبت نشده</span>';
+  e.innerHTML='<span class="home-product-photo">'+photo+'</span><b class="cap home-product-caption">'+esc(shortTitle)+'</b>';
+  const image=e.querySelector('.home-product-image');
+  if(image&&image.tagName==='IMG')image.addEventListener('error',()=>{
+   const fallback=document.createElement('span');fallback.className='home-product-image-fallback';fallback.textContent='تصویر بارگذاری نشد';
+   image.replaceWith(fallback);
+  },{once:true});
   e.onclick=()=>productDetail(p.id);host.appendChild(e);
  });
  if(typeof window.ASRARHomeProductsReady==='function')window.ASRARHomeProductsReady();
