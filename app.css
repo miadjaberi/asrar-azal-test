@@ -164,3 +164,8 @@ nav .plus{width:66px;height:66px;margin-top:-34px;border-radius:50%;background:r
 .cv .home-product-card:after{display:none}
 .cv .home-product-card .home-product-photo{display:block;flex:1 1 auto;min-height:0;width:100%;background-size:cover;background-position:center;background-repeat:no-repeat}
 .cv .home-product-card .home-product-caption{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;flex:0 0 38px;width:100%;max-height:38px;overflow:hidden;padding:3px 5px;background:linear-gradient(90deg,#211b38,#30244c);border-top:1px solid #c29b38;color:#f4e4b5;font-size:10px;font-weight:700;line-height:1.35;text-shadow:none;white-space:normal;overflow-wrap:anywhere}
+
+/* Homepage product photos use real img elements for reliable loading. */
+.cv .home-product-card .home-product-photo{position:relative;display:block;flex:1 1 auto;min-height:0;width:100%;overflow:hidden;background:linear-gradient(140deg,#34294b,#17142a)}
+.cv .home-product-card .home-product-image{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:center}
+.cv .home-product-card .home-product-image-fallback{display:flex;width:100%;height:100%;min-height:0;align-items:center;justify-content:center;padding:8px;color:#d9c99c;font-size:11px;text-align:center;background:linear-gradient(140deg,#34294b,#17142a)}
