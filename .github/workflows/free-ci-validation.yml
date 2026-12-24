@@ -91,9 +91,8 @@ jobs:
           import re
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
-          required = ("asrar-platform.css", "asrar-platform.js")
-          for asset in required:
-              pattern = rf'(?:src|href)=[\\"\']([^\\"\']*{re.escape(asset)}\\?v=([^\\"\']+))[\\"\']'
+          for asset in ("asrar-platform.css", "asrar-platform.js"):
+              pattern = rf"""(?:src|href)=["']([^"']*{re.escape(asset)}\?v=([^"']+))["']"""
               matches = re.findall(pattern, html)
               if not matches:
                   raise SystemExit(f"Missing versioned reference for {asset} in index.html")
