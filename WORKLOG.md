@@ -211,3 +211,17 @@
 - مجوز ادغام فقط PR شماره ۸ است. هیچ تغییر در Supabase، جداول، داده‌ها، Storage، Edge Functions یا Secrets انجام نمی‌شود.
 
 - نتیجه ادغام PR شماره ۸: موفق؛ Merge Commit: `17ff275e35820fb9e379731d899ed123d3ae31a3`. دستور بازگشت دقیق: `git revert -m 1 17ff275e35820fb9e379731d899ed123d3ae31a3`.
+
+
+## 2026-12-25 — یکپارچه‌سازی لوگوی هدر و مودال‌ها (PR مستقل، پیش از Merge)
+
+- مخزن: `miadjaberi/asrar-azal-test`؛ شاخه کاری: `fix/shared-header-logo-2026-12-25`؛ شاخه مقصد: `main`.
+- شاخه کاری از آخرین main با SHA `87d5a00bdeac3a859c9065f2e098646bf1017f25` ساخته شد.
+- علت اصلاح: `logo-apply.js` قبلاً با MutationObserver تصویر ثابت `ASRAR_LOGO_DATA` را روی لوگوی مودال جایگزین می‌کرد؛ بنابراین انتخاب مدیر در `brand.logo` در مودال‌ها حفظ نمی‌شد.
+- اصلاح: منبع واحد نمایش هدر و تمام مودال‌ها `brand.logo` است؛ لوگوی ثابت موجود در `logo.js` فقط وقتی `brand.logo` خالی باشد fallback می‌شود. `logo-apply.js` دیگر لوگوی مدیر را بازنویسی نمی‌کند.
+- برای URL لوگو پارامتر نسخهٔ runtime افزوده شد؛ با تغییر URL لوگو نسخه تازه می‌شود و با بارگذاری مجدد صفحه نیز شناسه تازه تولید می‌شود.
+- فقط ارجاع نسخهٔ فایل‌های JavaScript محلی در `index.html` تازه شد؛ ترتیب بارگذاری `logo.js` قبل از `app.js` قرار گرفت تا fallback هنگام اولین render موجود باشد.
+- بنر ثبت‌نام `systemImages.registerBanner` و آیکون برنامه `systemImages.appIcon` دست‌نخورده‌اند. هیچ تغییر در فرم‌ها، محاسبات مودال‌ها، Supabase، Storage یا فایل تصویری انجام نشد.
+- فایل‌های تغییرکرده: `app.js`، `logo-apply.js`، `index.html`، `.github/workflows/free-ci-validation.yml` (هم‌ترازسازی دو کنترل نسخه موجود)، و همین `WORKLOG.md`.
+- پیش از Merge، در صورت نیاز به بازگشت کامل Merge commit این دستور اجرا شود: `git revert -m 1 <PR_MERGE_COMMIT_SHA>` (SHA واقعی Merge از GitHub جایگزین شود).
+- وضعیت CI و Pages هنگام ثبت این یادداشت: در انتظار اجرای PR؛ تا مشاهده نتیجه سبز، تأیید انتشار اعلام نمی‌شود.

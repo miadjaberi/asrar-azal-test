@@ -61,6 +61,14 @@ function normalizeModalContent(content){
  return content;
 }
 let C=structuredClone(D),ART='',bi=0,ci=1,ti=0,bt,cur='home';
+let brandLogoSource='',brandLogoVersion=Date.now();
+function brandLogoUrl(){
+ const source=im(C.brand?.logo);
+ if(!source){brandLogoSource='';return window.ASRAR_LOGO_DATA||'';}
+ if(source!==brandLogoSource){brandLogoSource=source;brandLogoVersion=Date.now();}
+ try{const url=new URL(source,location.href);url.searchParams.set('v',String(brandLogoVersion));return url.href}
+ catch(e){return source+(source.includes('?')?'&':'?')+'v='+brandLogoVersion}
+}
 let sbClient=null;try{const cfg=window.ASRAR_SUPABASE_CONFIG||{};if(cfg.url&&cfg.anonKey&&window.supabase?.createClient)sbClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){console.error('Supabase configuration error',e)}
 window.asrarClient=sbClient;
 const art0=$('.art');ART=art0?art0.outerHTML:'';if(art0)art0.remove();
@@ -74,7 +82,7 @@ function render(){
  applySystemAppIcon(window.ASRAR_SYSTEM_IMAGES.appIcon);
  window.dispatchEvent(new Event('asrar:system-images-updated'));
  $('#bn1').textContent=C.brand.name;$('#bn2').textContent=C.brand.sub;
- lw.innerHTML=im(C.brand.logo)?`<img class="lgi" src="${im(C.brand.logo)}" alt="">`:LG;
+ const headerLogo=brandLogoUrl();lw.innerHTML=headerLogo?`<img class="lgi" src="${esc(headerLogo)}" alt="">`:LG;
  tr.innerHTML=`<div class="track">${C.banners.map((b,i)=>{const u=im(b.img);return `<div class="slide ${u?'':'s'+i%4}" ${u?`style="background:linear-gradient(270deg,#0a081800,#0a0818e0 75%),url(${u}) center/cover"`:''}><div class="bt"><h2>${esc(b.t).replace(/\n/g,'<br>')}</h2><p>${esc(b.p)}</p><button class="btn" data-go="${esc(b.go||'shop')}"><svg class="i"><use href="#cl"/></svg>${esc(b.b)}</button></div>${u?'':ART}</div>`}).join('')}</div>`;
  dots.innerHTML=C.banners.map(()=>'<i></i>').join('');[...dots.children].forEach((d,j)=>d.onclick=()=>go(j));
  go(Math.min(bi,C.banners.length-1));
@@ -134,7 +142,7 @@ function show(p,a=0){cur=p;curArg=a;if(p=='home'){pg.style.display='none';setNav
  pg.style.display='block';pg.scrollTop=0;let h='';
  if(p=='shop'){if(window.ASRARPlatform?.open){window.ASRARPlatform.open('shop');return}toast('فروشگاه در حال بارگذاری است؛ کمی بعد دوباره تلاش کنید.',true);return}
  else if(p=='cafe'){setNav(-1);h=head('اشتراک')+'<div class="box"><b>اشتراک</b><p class="mm">یک‌ماهه، سه‌ماهه، شش‌ماهه و یک‌ساله. بعد از تأیید فیش، محاسبه فوری است.</p><button class="btn" data-go="cafe">خرید اشتراک</button></div>'}else if(p=='istk'){setNav(2);h=head(C.quick[2].t)+`<div class="grid">${C.modals.map((m,i)=>`<div class="gc" data-md="${i}"><div class="cov" style="height:110px;background:${GR[i%5]};overflow:hidden"><img alt="" src="${modalCover(i)}" style="width:100%;height:100%;object-fit:cover;display:block"></div><b>${esc(m.t)}</b><small>${esc(m.s)}</small></div>`).join('')}</div>`}
- else if(p=='modal'){setNav(2);window.__ASRAR_ACTIVE_MODAL_INDEX=Number(a);const m=C.modals[a]||{t:'',b:''};const mids=window.ASRAR_MODAL_MIDS||[];const logo=im(C.brand.logo)?`<img class="modal-logo-img" src="${im(C.brand.logo)}" alt="لوگو">`:($('#lg')?$('#lg').outerHTML.replace('id="lg"','class="modal-logo-svg"'):'<span class="modal-logo-fallback">✦</span>');h=head('مودال‌ها','istk')+`<section class="modal-panel"><div class="modal-brand">${logo}</div><img alt="" src="${modalCover(a)}" style="width:100%;height:92px;object-fit:cover;border-radius:14px;margin:8px 0 4px;display:block"><h2 class="modal-title">${esc(m.t)}</h2><section class="toolform" id="${mids[a]||('modalTool'+a)}">${applyModalFormOverrides(a,(window.ASRAR_MODAL_HTML&&window.ASRAR_MODAL_HTML[a])||'')}</section><details class="modal-guide"><summary>راهنمای استفاده از این پنجره</summary><div class="txt">${esc(m.b||'راهنمایی برای این بخش ثبت نشده است.').split('\n').map(l=>`<p>${l}</p>`).join('')}</div></details></section>`}
+ else if(p=='modal'){setNav(2);window.__ASRAR_ACTIVE_MODAL_INDEX=Number(a);const m=C.modals[a]||{t:'',b:''};const mids=window.ASRAR_MODAL_MIDS||[];const modalLogo=brandLogoUrl();const logo=modalLogo?`<img class="modal-logo-img" src="${esc(modalLogo)}" alt="لوگو">`:($('#lg')?$('#lg').outerHTML.replace('id="lg"','class="modal-logo-svg"'):'<span class="modal-logo-fallback">✦</span>');h=head('مودال‌ها','istk')+`<section class="modal-panel"><div class="modal-brand">${logo}</div><img alt="" src="${modalCover(a)}" style="width:100%;height:92px;object-fit:cover;border-radius:14px;margin:8px 0 4px;display:block"><h2 class="modal-title">${esc(m.t)}</h2><section class="toolform" id="${mids[a]||('modalTool'+a)}">${applyModalFormOverrides(a,(window.ASRAR_MODAL_HTML&&window.ASRAR_MODAL_HTML[a])||'')}</section><details class="modal-guide"><summary>راهنمای استفاده از این پنجره</summary><div class="txt">${esc(m.b||'راهنمایی برای این بخش ثبت نشده است.').split('\n').map(l=>`<p>${l}</p>`).join('')}</div></details></section>`}
  else if(p=='tools'){setNav(3);h=head('ابزارها')+'<div class="box"><b>اشتراک و پیام‌ها</b><p class="mm">خرید مدت ثابت و گفت‌وگو با مدیریت.</p><button class="btn" data-go="cafe">ورود به اشتراک و پیام‌ها</button></div><div class="box"><b>دعاها و اذکار</b><p class="mm">دسترسی به دعاها، ذکر روز و مطالب معنوی برنامه.</p><button class="btn" data-go="comm">مشاهده دعاها و اذکار</button></div><div class="box"><b>قوانین و مقررات</b><p class="mm">اشتراک، سفارش، پشتیبانی و حدود استفاده از نتایج.</p><button class="btn" data-go="rules">مشاهده قوانین</button></div><p class="mm">مودال‌های اصلی در بخش مستقل خودشان باقی می‌مانند و در این صفحه نمایش داده نمی‌شوند.</p>'}
   else if(p=='comm'){setNav(-1);h=head(C.quick[3].t)+C.duas.map(d=>`<details class="box"><summary class="sm">${esc(d.t)}</summary><div class="txt" style="margin-top:8px">${esc(d.b).split('\n').map(l=>`<p>${l}</p>`).join('')}</div></details>`).join('')}
  
