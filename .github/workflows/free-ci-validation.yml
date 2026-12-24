@@ -87,14 +87,28 @@ jobs:
           grep -q "asrar-store-list" asrar-platform.css
           grep -q "height:auto!important" asrar-platform.css
           grep -q "overflow:visible!important" asrar-platform.css
-          grep -q "asrar-platform.css?v=15" index.html
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          for asset in ("asrar-platform.css", "asrar-platform.js"):
+              pattern = rf"""(?:src|href)=["']([^"']*{re.escape(asset)}\?v=([^"']+))["']"""
+              matches = re.findall(pattern, html)
+              if not matches:
+                  raise SystemExit(f"Missing versioned reference for {asset} in index.html")
+              ref, version = matches[-1]
+              if not version.strip():
+                  raise SystemExit(f"Empty cache version for {asset}")
+              local_path = ref.split("?", 1)[0].split("#", 1)[0]
+              if not Path(local_path).is_file():
+                  raise SystemExit(f"Referenced asset does not exist: {local_path}")
+              print(f"PASS {asset}: cache version {version}; file exists")
+          PY
           grep -q "asrar-order-product-summary" asrar-platform.js
           ! sed -n '/async function productDetail(id)/,/async function orderProduct(id)/p' asrar-platform.js | grep -q '<img src='
-          grep -q "asrar-platform.css?v=15" index.html
           grep -q "data-shop-retry" asrar-platform.js
           grep -q "Promise.race" asrar-platform.js
           grep -q "ثبت سفارش ممکن نیست؛ موجودی محصول صفر است" asrar-platform.js
-          grep -q "asrar-platform.js?v=103" index.html
           grep -q "closest('.scroll, .pg, .banner, .cv, .track, #asrar-platform-layer')" app.js
           grep -q "data-online-order" asrar-platform.js
           grep -q "data-order-back" asrar-platform.js
@@ -102,15 +116,12 @@ jobs:
           grep -q "data-contact-info" asrar-platform.js
           grep -q "09392979200" asrar-platform.js
           grep -q "۱۸ تا ۲۱" asrar-platform.js
-          grep -q "asrar-platform.js?v=103" index.html
-          grep -q "asrar-platform.css?v=15" index.html
           grep -q "app.css?v=5" index.html
           grep -q "home-product-photo" asrar-platform.js
           grep -q 'home-product-image' asrar-platform.js
           grep -q 'loading="eager" decoding="async"' asrar-platform.js
           grep -q 'home-product-image' app.css
           grep -q "app.css?v=5" index.html
-          grep -q "asrar-platform.js?v=103" index.html
           grep -q "home-product-caption" asrar-platform.js
           grep -Fq "cv.querySelectorAll('.bk:not(.home-product-card)')" app.js
           grep -Fq "if(!cv.querySelector('.home-product-card'))" app.js
