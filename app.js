@@ -76,27 +76,7 @@ const lg0=$('#lg');const lw=document.createElement('span');lw.id='lw';let LG=lg0
 const tr=$('#tr'),dots=$('#dots'),cv=$('#cv');
 try{localStorage.removeItem('mine')}catch(e){}
 function swipe(el,fn){let x=null;el.addEventListener('pointerdown',e=>x=e.clientX);el.addEventListener('pointerup',e=>{if(x!==null&&Math.abs(e.clientX-x)>40)fn(e.clientX-x);x=null})}
-let asrarPwaIconVersion='',asrarManifestObjectUrl='',asrarManifestRequest=0;
-async function applySystemAppIcon(url){
- const base=String((window.ASRAR_SUPABASE_CONFIG||{}).url||'').replace(/\/+$/,'');if(!base)return;
- const root=base+'/storage/v1/object/public/asrar-assets/system/',version=String(url||'default-v1');
- const files=[['icon','favicon.png'],['shortcut icon','favicon.png'],['apple-touch-icon','apple-touch-icon.png']];
- for(const [rel,file] of files){let link=document.head.querySelector('link[rel="'+rel+'"]');if(!link){link=document.createElement('link');link.rel=rel;document.head.appendChild(link)}const iconUrl=new URL(root+file);iconUrl.searchParams.set('v',version);link.href=iconUrl.href}
- if(version===asrarPwaIconVersion)return;
- const request=++asrarManifestRequest,manifestLink=document.querySelector('link[rel="manifest"]');if(!manifestLink)return;
- try{
-  const manifestUrl=new URL('manifest.webmanifest',document.baseURI),response=await fetch(manifestUrl.href,{cache:'no-store'});
-  if(!response.ok)throw new Error('خواندن مشخصات نصب برنامه ناموفق بود.');
-  const manifest=await response.json(),icons=Array.isArray(manifest.icons)?manifest.icons:[];
-  manifest.icons=icons.map(icon=>{const iconUrl=new URL(icon.src,manifestUrl);iconUrl.searchParams.set('v',version);return {...icon,src:iconUrl.href}});
-  const appRoot=new URL('./',location.href).href;
-  manifest.id=appRoot;manifest.start_url=appRoot;manifest.scope=appRoot;
-  const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}),blobUrl=URL.createObjectURL(blob);
-  if(request!==asrarManifestRequest){URL.revokeObjectURL(blobUrl);return}
-  const previous=asrarManifestObjectUrl;asrarManifestObjectUrl=blobUrl;manifestLink.href=blobUrl;asrarPwaIconVersion=version;
-  if(previous)URL.revokeObjectURL(previous);
- }catch(error){console.warn('PWA icon manifest refresh failed',error)}
-}
+function applySystemAppIcon(url){const base=String((window.ASRAR_SUPABASE_CONFIG||{}).url||'').replace(/\/+$/,'');if(!base)return;const root=base+'/storage/v1/object/public/asrar-assets/system/';const files=[['icon','favicon.png'],['shortcut icon','favicon.png'],['apple-touch-icon','apple-touch-icon.png']];for(const [rel,file] of files){let link=document.head.querySelector('link[rel="'+rel+'"]');if(!link){link=document.createElement('link');link.rel=rel;document.head.appendChild(link)}link.href=root+file}}
 function render(){
  window.ASRAR_SYSTEM_IMAGES={registerBanner:im(C.systemImages?.registerBanner),appIcon:im(C.systemImages?.appIcon)};
  applySystemAppIcon(window.ASRAR_SYSTEM_IMAGES.appIcon);
