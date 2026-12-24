@@ -264,3 +264,19 @@
 - دامنه تغییر کد این PR فقط سه فایل `asrar-platform.js`، `asrar-platform.css` و `index.html` به‌علاوه همین `WORKLOG.md` است. منطق ورود، OTP، PIN، نشست، فرم‌ها و محاسبات تغییر داده نشده‌اند. هیچ دسترسی یا تغییری در Supabase و Storage انجام نشده است.
 
 - بازبینی CI مرحله اول یک خطای نحوی در selector کلیک پنج‌ضربه‌ای را آشکار کرد؛ selector اصلاح شد تا تصویر جدید نیز همان هدف قبلی ورود مدیریت را حفظ کند. این اصلاح فقط حفظ همان رفتار موجود است و منطق احراز هویت را تغییر نمی‌دهد.
+
+
+## 2026-12-25 — ثبت نهایی اصلاح به‌روزرسانی آیکون نصب PWA (PR شماره ۱۳)
+
+- مخزن رسمی: `miadjaberi/asrar-azal-test`؛ شاخه انتشار: `main`.
+- PR شماره ۱۳ با عنوان «Fix PWA icon refresh after admin image changes» با موفقیت ادغام شد: https://github.com/miadjaberi/asrar-azal-test/pull/13 .
+- شاخه کاری: `fix/dynamic-pwa-icon-refresh-2026-12-25`؛ SHA تغییرات بررسی‌شده: `24dc4e0316427e11cc18a0239cb0f12d1f05884c`.
+- Merge commit در `main`: `b63e847135331b519497ba0dedcc85b0d18a6b6a`.
+- سه فایل تغییرکرده: `app.js`، `index.html` و `.github/workflows/free-ci-validation.yml`.
+- تابع `applySystemAppIcon()` اکنون URLهای favicon و Apple touch icon را با شناسه نسخه تصویر انتخاب‌شده مدیر تازه می‌کند؛ manifest نیز بدون کش خوانده و به‌صورت پویا با URLهای نسخه‌دار آیکون‌های نصب بازسازی می‌شود. `start_url`، `scope` و `id` روی ریشه برنامه GitHub Pages تنظیم می‌شوند.
+- نسخه ارجاع `app.js` در `index.html` به `v=94` افزایش یافت. Workflow نسخه را به‌صورت داینامیک از `index.html` استخراج و اعتبارسنجی می‌کند؛ کنترل ثابت `app.js?v=93` حذف شد.
+- CI شماره ۱۷۱ روی SHA شاخه PR با نتیجه `success` پایان یافت: https://github.com/miadjaberi/asrar-azal-test/actions/runs/51677402476 . بررسی syntax نیز موفق بود.
+- هیچ تغییری در Supabase، Storage، فایل‌های ذخیره‌شده، جداول، داده‌ها یا Edge Functions انجام نشد.
+- وضعیت انتشار: پس از Merge باید اجرای GitHub Pages برای SHA نهایی `b63e847135331b519497ba0dedcc85b0d18a6b6a` بررسی شود؛ نتیجهٔ Pages فقط پس از مشاهدهٔ وضعیت موفق ثبت می‌شود.
+- وضعیت آزمون گوشی: هنوز توسط مالک تأیید نشده است. پس از انتشار، تغییر آیکون از پنل و سپس دانلود/افزودن به صفحه اصلی یا نصب مجدد باید روی گوشی بررسی شود. موفقیت CI و انتشار به‌تنهایی اثبات رفتار واقعی Android نیست.
+- دستور بازگشت Merge commit در صورت نیاز: `git revert -m 1 b63e847135331b519497ba0dedcc85b0d18a6b6a`.
