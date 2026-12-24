@@ -279,3 +279,17 @@
 - وضعیت CI و Pages: تا اجرای PR و انتشار بعدی، در انتظار؛ این یادداشت ادعای موفقیت انتشار یا آزمون گوشی ندارد.
 
 - تکمیل CI: چون URLهای آیکون Manifest اکنون پارامتر نسخه دارند، آزمون مسیرها به‌جای `endsWith` از `includes` استفاده می‌کند. اجرای اولیه CI یک خطای نحوی در نام متغیر selector را آشکار کرد؛ همان خطا پیش از ادامه کار اصلاح شد و اجرای قبلی لغو شد تا فقط آخرین SHA ارزیابی شود.
+
+
+## 2026-12-25 — نتیجه نهایی PR شماره ۱۷ و انتشار اصلاح نصب/آیکون
+
+- مخزن: `miadjaberi/asrar-azal-test`؛ شاخه: `main`.
+- PR شماره ۱۷ با موفقیت Merge شد: https://github.com/miadjaberi/asrar-azal-test/pull/17
+- Merge commit: `59076f3e0c69e924b628d0ee2d51af15fa0c8fa2`.
+- CI روی Merge commit موفق شد: اجرای `51686127617`، نتیجه `success`؛ https://github.com/miadjaberi/asrar-azal-test/actions/runs/51686127617
+- GitHub Pages build و deploy روی همان Merge commit موفق شد: اجرای `51686125722`؛ هر سه job یعنی build، deploy و report-build-status موفق‌اند؛ https://github.com/miadjaberi/asrar-azal-test/actions/runs/51686125722
+- PR شماره ۱۶ که روش تشخیصی/نسخه‌ای قدیمی‌تری داشت و با اصلاح نهایی جایگزین شد، بدون Merge بسته شد: https://github.com/miadjaberi/asrar-azal-test/pull/16
+- URL برنامه بدون تغییر باقی ماند: https://miadjaberi.github.io/asrar-azal-test/
+- دامنه تغییرات فقط پنج فایل ثبت‌شده در PR17 بود. هیچ تغییری در Supabase، Storage، دیتابیس، Secrets، Edge Functions یا مخزن قدیمی انجام نشد.
+- وضعیت آزمون: CI و انتشار Pages تأیید شده‌اند؛ آزمون نصب واقعی و مشاهده آیکون روی گوشی هنوز باید توسط مالک در مرورگر/لانچر گوشی انجام شود. تا آن آزمون، عملکرد نهایی روی دستگاه تأییدشده محسوب نمی‌شود.
+- دستور بازگشت Merge در صورت نیاز: `git revert -m 1 59076f3e0c69e924b628d0ee2d51af15fa0c8fa2`.
