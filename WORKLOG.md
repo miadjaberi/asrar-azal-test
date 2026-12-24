@@ -264,3 +264,20 @@
 - دامنه تغییر کد این PR فقط سه فایل `asrar-platform.js`، `asrar-platform.css` و `index.html` به‌علاوه همین `WORKLOG.md` است. منطق ورود، OTP، PIN، نشست، فرم‌ها و محاسبات تغییر داده نشده‌اند. هیچ دسترسی یا تغییری در Supabase و Storage انجام نشده است.
 
 - بازبینی CI مرحله اول یک خطای نحوی در selector کلیک پنج‌ضربه‌ای را آشکار کرد؛ selector اصلاح شد تا تصویر جدید نیز همان هدف قبلی ورود مدیریت را حفظ کند. این اصلاح فقط حفظ همان رفتار موجود است و منطق احراز هویت را تغییر نمی‌دهد.
+
+## 2026-12-25 — ثبت نتیجه نهایی PR شماره ۱۱ و انتشار مرحله اول بنر ورود
+
+- مخزن رسمی: `miadjaberi/asrar-azal-test`؛ شاخه انتشار: `main`.
+- PR شماره ۱۱: https://github.com/miadjaberi/asrar-azal-test/pull/11 ؛ وضعیت: **Merged**.
+- Merge commit ثبت‌شده در `main`: `fd17a992442aad2ce550cb0168d4179c7dddf071`.
+- فایل‌های تغییرکرده در PR شماره ۱۱ دقیقاً پنج فایل بودند: `asrar-platform.js`، `asrar-platform.css`، `index.html` و `WORKLOG.md` به‌همراه `.github/workflows/free-ci-validation.yml`.
+- در Workflow، کنترل نسخهٔ cache-bust فایل‌های `asrar-platform.css` و `asrar-platform.js` به‌صورت پویا از ارجاع‌های نسخه‌دار `index.html` استخراج می‌شود؛ دیگر شماره‌های ۱۰۴ و ۱۶ به‌صورت ثابت در آزمون اعتبارسنجی لازم نیستند. Workflow وجود ارجاع نسخه‌دار، مقدار نسخهٔ غیرخالی و وجود فایل محلی را کنترل می‌کند.
+- در هر سه نمای ورود کاربر، ثبت‌نام و ورود مدیریت، تصویر `systemImages.registerBanner` نمایش داده می‌شود؛ اگر مقدار تصویر خالی باشد، نشان ✦ قبلی باقی می‌ماند. به‌روزرسانی تصویر در نشست جاری نیز از رویداد `asrar:system-images-updated` پشتیبانی می‌شود.
+- برای تصویر، پارامتر cache-bust افزوده شد؛ ارجاع نسخهٔ CSS در `index.html` به `v=16` و JS به `v=104` افزایش یافت.
+- منطق احراز هویت، OTP، PIN، نشست‌ها، فرم‌ها و محاسبات تغییر نکردند. دسترسی، خواندن یا نوشتن Supabase و Storage انجام نشد؛ هیچ فایل یا داده‌ای آپلود یا حذف نشد.
+- دستور بازگشت Merge commit این PR: `git revert -m 1 fd17a992442aad2ce550cb0168d4179c7dddf071`.
+- GitHub Actions / Free CI برای Merge commit، اجرای شمارهٔ ۱۶۹، با نتیجهٔ **success** پایان یافت: https://github.com/miadjaberi/asrar-azal-test/actions/runs/51674508825 .
+- GitHub Pages برای همان SHA، اجرای انتشار شمارهٔ ۴۴۸، با نتیجهٔ **success** پایان یافت: https://github.com/miadjaberi/asrar-azal-test/actions/runs/51674506345 .
+- نشانی نسخهٔ منتشرشده: https://miadjaberi.github.io/asrar-azal-test/?v=fd17a992442aad2ce550cb0168d4179c7dddf071 .
+- **وضعیت آزمون گوشی:** هنوز توسط مالک انجام/تأیید نشده است. موارد لازم برای تأیید: نمایش بنر در ورود کاربر، ثبت‌نام و ورود مدیریت؛ در حالت تصویر خالی، نمایش fallback ✦. موفقیت CI و Pages صرفاً اعتبارسنجی منبع و انتشار را ثابت می‌کند و جایگزین آزمون واقعی گوشی نیست.
+- این ثبت، نتیجهٔ فنی انتشار است و به‌معنای تأیید نهایی تجربهٔ کاربری روی گوشی نیست.
