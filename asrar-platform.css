@@ -2,6 +2,7 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 #asrar-auth-gate{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at top,#2b2148 0,#0a0818 68%);direction:rtl;color:#f7f0e2;font-family:Vazirmatn,Tahoma,sans-serif}
 .asrar-auth-card{width:min(100%,410px);padding:26px 22px;border:1px solid #e6c47766;border-radius:22px;background:linear-gradient(155deg,#211a38,#111024);box-shadow:0 24px 70px #0009;text-align:center}
 .asrar-auth-mark{width:58px;height:58px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;color:#e6c477;font-size:30px;background:#ffffff0b;border:1px solid #e6c47755}
+.asrar-auth-mark-image{display:block;width:58px;height:58px;object-fit:contain;margin:0 auto 10px;border-radius:14px;border:1px solid #e6c47755;background:#ffffff0b}
 .asrar-auth-card h1{margin:0;color:#e6c477;font-size:25px}.asrar-auth-sub{margin:4px 0 18px;color:#c5bbd7;font-size:13px}
 .asrar-auth-card form,.asrar-form{display:grid;gap:12px;text-align:right}.asrar-auth-card label,.asrar-form label{display:grid;gap:6px;color:#e6dcbf;font-size:13px}
 .asrar-auth-card input,.asrar-form input,.asrar-form textarea{width:100%;padding:12px;border:1px solid #4a3e62;border-radius:11px;background:#0d0b1b;color:#fff;font:inherit;outline:none}
