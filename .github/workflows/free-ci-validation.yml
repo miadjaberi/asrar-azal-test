@@ -91,7 +91,7 @@ jobs:
           import re
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
-          for asset in ("asrar-platform.css", "asrar-platform.js"):
+          for asset in ("asrar-platform.css", "asrar-platform.js", "app.js"):
               pattern = rf"""(?:src|href)=["']([^"']*{re.escape(asset)}\?v=([^"']+))["']"""
               matches = re.findall(pattern, html)
               if not matches:
@@ -125,7 +125,6 @@ jobs:
           grep -q "home-product-caption" asrar-platform.js
           grep -Fq "cv.querySelectorAll('.bk:not(.home-product-card)')" app.js
           grep -Fq "if(!cv.querySelector('.home-product-card'))" app.js
-          grep -q "app.js?v=93" index.html
           grep -q "slice(0,3)" asrar-platform.js
           grep -Fq 'split(/\s+/)' asrar-platform.js
           ! sed -n '/async function loadHomeProducts()/,/async function init()/p' asrar-platform.js | grep -q 'money('
