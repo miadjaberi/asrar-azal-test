@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
 // Keep an install entry visible on the home screen even when the browser does not
 // expose beforeinstallprompt; in that case provide the browser-specific manual steps.
