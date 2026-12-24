@@ -25,6 +25,55 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Diagnose deployed PWA manifest and icon responses
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, struct, time
+          from urllib.request import Request, urlopen
+          from urllib.parse import urljoin, urlparse
+          base = "https://miadjaberi.github.io/asrar-azal-test/"
+          def get(url):
+              last = None
+              for attempt in range(3):
+                  try:
+                      req = Request(url, headers={"User-Agent": "Asrar-PWA-diagnostic/1.0"})
+                      with urlopen(req, timeout=20) as response:
+                          body = response.read()
+                          return response.status, response.url, response.headers, body
+                  except Exception as exc:
+                      last = exc
+                      if attempt < 2: time.sleep(2)
+              raise SystemExit(f"FETCH FAILED {url}: {last}")
+          status, final_url, headers, body = get(base + "manifest.webmanifest")
+          print(f"MANIFEST status={status} final={final_url} content-type={headers.get('Content-Type')} bytes={len(body)}")
+          if status != 200: raise SystemExit("Manifest did not return HTTP 200")
+          if "json" not in (headers.get("Content-Type") or "").lower(): raise SystemExit("Manifest response is not served with a JSON MIME type")
+          manifest = json.loads(body)
+          for key in ("name", "short_name", "start_url", "display"):
+              if not manifest.get(key): raise SystemExit(f"Manifest missing required member: {key}")
+          if manifest.get("display") not in ("fullscreen", "standalone", "minimal-ui"): raise SystemExit("Unsupported manifest display value")
+          if manifest.get("prefer_related_applications") is True: raise SystemExit("Manifest prefers related applications")
+          start = urljoin(final_url, manifest["start_url"])
+          scope = urljoin(final_url, manifest.get("scope", "./"))
+          if urlparse(start).netloc != urlparse(final_url).netloc or not start.startswith(scope): raise SystemExit("Manifest start_url is outside its same-origin scope")
+          found = set()
+          for icon in manifest.get("icons", []):
+              size = icon.get("sizes", "")
+              if size in ("192x192", "512x512"): found.add(size)
+              icon_url = urljoin(final_url, icon["src"])
+              st, actual, h, data = get(icon_url)
+              ctype = h.get("Content-Type", "")
+              acao = h.get("Access-Control-Allow-Origin", "(absent)")
+              if st != 200: raise SystemExit(f"ICON HTTP {st}: {actual}")
+              if not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"): raise SystemExit(f"ICON is not PNG bytes: {actual}")
+              width, height = struct.unpack(">II", data[16:24])
+              print(f"ICON declared={size} actual={width}x{height} status={st} type={ctype} ACAO={acao} bytes={len(data)} url={actual}")
+              if size in ("192x192", "512x512") and (width, height) != tuple(map(int, size.split("x"))): raise SystemExit(f"ICON dimensions do not match {size}: {actual}")
+          if not {"192x192", "512x512"}.issubset(found): raise SystemExit("Manifest must declare both 192x192 and 512x512 icons")
+          print("PASS: deployed manifest and declared install icons are reachable and structurally valid.")
+          PY
       - name: Check required application files
         shell: bash
         run: |
