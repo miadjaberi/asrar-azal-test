@@ -1,30 +1,43 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
-// Android Chrome: use the real PWA install prompt, not Add to Home screen shortcut.
+// Keep an install entry visible on the home screen even when the browser does not
+// expose beforeinstallprompt; in that case provide the browser-specific manual steps.
 let asrarDeferredInstallPrompt=null;
 (function setupAsrarPwaInstall(){
  if(document.getElementById('asrarInstallBtn'))return;
  const btn=document.createElement('button');
- btn.id='asrarInstallBtn';btn.type='button';btn.textContent='نصب برنامه';
+ btn.id='asrarInstallBtn';btn.type='button';btn.textContent='راهنمای نصب';
+ btn.setAttribute('aria-label','نصب یا راهنمای نصب اسرار ازل');
  Object.assign(btn.style,{position:'fixed',right:'16px',bottom:'calc(78px + env(safe-area-inset-bottom, 0px))',zIndex:'10050',display:'none',border:'1px solid #d5b45d',borderRadius:'24px',padding:'11px 18px',background:'#c29b38',color:'#171321',font:'700 14px Vazirmatn, sans-serif',boxShadow:'0 4px 18px #0008',cursor:'pointer'});
  document.body.appendChild(btn);
  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const show=()=>{if(!standalone()){btn.style.display='block';btn.textContent=asrarDeferredInstallPrompt?'نصب برنامه':'راهنمای نصب'}};
+ const instructions=()=>{
+  const ua=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod/i.test(ua))return 'برای افزودن اسرار ازل به صفحه اصلی، صفحه را در Safari باز کنید، دکمه اشتراک‌گذاری را بزنید و «افزودن به صفحه اصلی» را انتخاب کنید.';
+  if(/Android/i.test(ua))return 'در Chrome، منوی سه‌نقطه را باز کنید و «نصب برنامه» یا «افزودن به صفحه اصلی» را انتخاب کنید. اگر این گزینه را نمی‌بینید، صفحه را با Chrome باز کنید و دوباره امتحان کنید.';
+  return 'از منوی مرورگر گزینه «نصب اسرار ازل» یا «Install app» را انتخاب کنید. اگر این گزینه موجود نیست، مرورگر دیگری را امتحان کنید که از نصب برنامه‌های وب پشتیبانی می‌کند.';
+ };
  if(standalone())return;
+ show();
  window.addEventListener('beforeinstallprompt',event=>{
-  event.preventDefault();asrarDeferredInstallPrompt=event;
-  if(!standalone())btn.style.display='block';
+  event.preventDefault();asrarDeferredInstallPrompt=event;show();
  });
  btn.addEventListener('click',async()=>{
-  if(!asrarDeferredInstallPrompt)return;
+  if(standalone()){btn.style.display='none';return}
+  if(!asrarDeferredInstallPrompt){window.alert(instructions());return}
   const promptEvent=asrarDeferredInstallPrompt;asrarDeferredInstallPrompt=null;
   btn.disabled=true;
-  try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==='accepted')btn.style.display='none'}
-  catch(error){console.error('PWA install prompt failed',error)}
+  try{
+   await promptEvent.prompt();
+   const choice=await promptEvent.userChoice;
+   if(choice?.outcome==='accepted'){btn.style.display='none';return}
+   btn.textContent='راهنمای نصب';
+  }catch(error){console.error('PWA install prompt failed',error);window.alert(instructions())}
   finally{btn.disabled=false}
  });
  window.addEventListener('appinstalled',()=>{asrarDeferredInstallPrompt=null;btn.style.display='none'});
 })();
-
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function modalAnswerText(modalIndex,groupId,key,fallback){const saved=C?.modalOverrides?.modalAnswers?.[String(modalIndex)]?.[String(groupId)]?.[String(key)];return typeof saved==='string'&&saved.trim()?saved:String(fallback??'')}
 function resolveModalAnswerText(fallback){const index=Number(window.__ASRAR_ACTIVE_MODAL_INDEX),groups=window.ASRAR_MODAL_ANSWER_CATALOG?.[index]?.groups||[];if(!Number.isInteger(index))return fallback;for(const group of groups){for(const option of group.options||[]){if(String(option[1])===String(fallback))return modalAnswerText(index,group.id,option[0],fallback)}}return fallback}
@@ -76,7 +89,7 @@ const lg0=$('#lg');const lw=document.createElement('span');lw.id='lw';let LG=lg0
 const tr=$('#tr'),dots=$('#dots'),cv=$('#cv');
 try{localStorage.removeItem('mine')}catch(e){}
 function swipe(el,fn){let x=null;el.addEventListener('pointerdown',e=>x=e.clientX);el.addEventListener('pointerup',e=>{if(x!==null&&Math.abs(e.clientX-x)>40)fn(e.clientX-x);x=null})}
-function applySystemAppIcon(url){const base=String((window.ASRAR_SUPABASE_CONFIG||{}).url||'').replace(/\/+$/,'');if(!base)return;const root=base+'/storage/v1/object/public/asrar-assets/system/';const files=[['icon','favicon.png'],['shortcut icon','favicon.png'],['apple-touch-icon','apple-touch-icon.png']];for(const [rel,file] of files){let link=document.head.querySelector('link[rel="'+rel+'"]');if(!link){link=document.createElement('link');link.rel=rel;document.head.appendChild(link)}link.href=root+file}}
+function applySystemAppIcon(url){const base=String((window.ASRAR_SUPABASE_CONFIG||{}).url||'').replace(/\/+$/,'');if(!base)return;const root=base+'/storage/v1/object/public/asrar-assets/system/';let version='default';try{const source=new URL(String(url||''),location.href);version=source.pathname.split('/').pop()||source.searchParams.get('v')||'default'}catch(e){}const files=[['icon','favicon.png'],['shortcut icon','favicon.png'],['apple-touch-icon','apple-touch-icon.png']];for(const [rel,file] of files){let link=document.head.querySelector('link[rel="'+rel+'"]');if(!link){link=document.createElement('link');link.rel=rel;document.head.appendChild(link)}const iconUrl=new URL(root+file);iconUrl.searchParams.set('v',version);link.href=iconUrl.href}const manifest=document.head.querySelector('link[rel="manifest"]');if(manifest){const manifestUrl=new URL('manifest.webmanifest',document.baseURI);manifestUrl.searchParams.set('v',version);manifest.href=manifestUrl.href}}
 function render(){
  window.ASRAR_SYSTEM_IMAGES={registerBanner:im(C.systemImages?.registerBanner),appIcon:im(C.systemImages?.appIcon)};
  applySystemAppIcon(window.ASRAR_SYSTEM_IMAGES.appIcon);
