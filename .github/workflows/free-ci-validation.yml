@@ -125,7 +125,7 @@ jobs:
           grep -q "home-product-caption" asrar-platform.js
           grep -Fq "cv.querySelectorAll('.bk:not(.home-product-card)')" app.js
           grep -Fq "if(!cv.querySelector('.home-product-card'))" app.js
-          grep -q "app.js?v=93" index.html
+          grep -Eq "app.js\\?v=[^\" ]+" index.html
           grep -q "slice(0,3)" asrar-platform.js
           grep -Fq 'split(/\s+/)' asrar-platform.js
           ! sed -n '/async function loadHomeProducts()/,/async function init()/p' asrar-platform.js | grep -q 'money('
@@ -225,6 +225,8 @@ jobs:
             ['app icon updates browser and Apple icon links from prepared files',a.includes("['icon','favicon.png']")&&a.includes("['apple-touch-icon','apple-touch-icon.png']")&&a.includes('C.systemImages?.appIcon')],
             ['PWA manifest has 192, 512 and maskable icon files',manifest.icons.some(x=>x.sizes==='192x192'&&x.src.endsWith('/system/app-icon-192.png'))&&manifest.icons.some(x=>x.sizes==='512x512'&&x.src.endsWith('/system/app-icon-512.png'))&&manifest.icons.some(x=>x.purpose==='maskable'&&x.src.endsWith('/system/app-icon-maskable-512.png'))],
             ['PWA browser and Apple icon links use prepared storage files',fs.readFileSync('index.html','utf8').includes('/system/favicon.png')&&fs.readFileSync('index.html','utf8').includes('/system/apple-touch-icon.png')],
+            ['homepage always provides install or browser-specific install guidance',a.includes("btn.textContent='راهنمای نصب'")&&a.includes('beforeinstallprompt')&&a.includes('window.alert(instructions())')],
+            ['PWA icon and manifest URLs refresh from the saved admin icon version',a.includes("iconUrl.searchParams.set('v',version)")&&a.includes("manifestUrl.searchParams.set('v',version)")&&!a.includes('createObjectURL(blob)')],
             ['system manager creates and uploads the five Kafe-style icon files',p.includes("{file:'app-icon-192.png',size:192,mode:'cover'}")&&p.includes("{file:'app-icon-512.png',size:512,mode:'cover'}")&&p.includes("{file:'app-icon-maskable-512.png',size:512,mode:'maskable'}")&&p.includes("{file:'apple-touch-icon.png',size:180,mode:'cover'}")&&p.includes("{file:'favicon.png',size:128,mode:'cover'}")&&p.includes('upsert:true')],
             ['rejected shared image library UI is absent',!p.includes('data-media-upload="library"')&&!systemPanel.includes('کتابخانه')],
             ['Dalil images have a dedicated admin tab',p.includes("['dalil-images','تصاویر دلیل الحیران']")&&p.includes("else if(tab==='dalil-images')")&&p.includes('async function dalilImagesMarkup')],
