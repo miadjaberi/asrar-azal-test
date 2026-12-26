@@ -179,3 +179,12 @@ CI run 51407429950 completed successfully for 4e471291d727afdb8476345af5c05d3d63
 - در این اصلاح هیچ دستور نوشتنی به Supabase/Storage ارسال نشد و هیچ جدول، رکورد، فایل، policy یا function تغییر نکرد.
 - PR شمارهٔ ۵ دربارهٔ حذف سکه‌ها موضوعی مستقل است و در این ممیزی یا تأیید محصول ادغام نشده است.
 - بخش‌های قدیمی‌تر این سند، گزارش‌های زمان‌مندِ وضعیت در همان تاریخ هستند؛ موارد «در انتظار آزمون/انتشار» در آن‌ها با بخش‌های تکمیلی تاریخ‌دار بعدی به‌روزرسانی شده‌اند. وضعیت معتبر فعلی همین بخش ممیزی و بخش «تأیید کاربر و بستن نهایی» است.
+
+
+## 2026-12-26 — تأیید نهایی نصب PWA توسط مالک
+
+- استاد میعاد نصب واقعی PWA را از لینک رسمی در Chrome روی Samsung A16 تأیید کرد: نصب موفق، آیکون اختصاصی بدون نشان Chrome و اجرای تمام‌صفحه بدون نوار مرورگر.
+- سند سابق تأیید: [خط ۱۰۷](https://github.com/miadjaberi/asrar-azal-test/blob/main/PROGRESS_REPORT_SYSTEM_IMAGES_2026-12-22.md#L107) و [خطوط ۱۷۱ تا ۱۷۴](https://github.com/miadjaberi/asrar-azal-test/blob/main/PROGRESS_REPORT_SYSTEM_IMAGES_2026-12-22.md#L171-L174).
+- سوابق: [PR 17](https://github.com/miadjaberi/asrar-azal-test/pull/17)، [PR 18](https://github.com/miadjaberi/asrar-azal-test/pull/18)، [تاریخچه کامیت‌های ۲۴ دسامبر](https://github.com/miadjaberi/asrar-azal-test/commits/main?since=2026-12-24T00:00:00Z&until=2026-12-25T00:00:00Z).
+- علت خرابی قبلی ثابت نشد؛ احتمال: اینترنت ضعیف یا رفتار Chrome.
+- بررسی علت متوقف شد و طبق دستور مالک، کد نصب و آیکون تغییر نمی‌کند. این مورد فقط ثبت مستندات است؛ آزمون گوشی با گزارش CI یا Pages جایگزین نشده است.
