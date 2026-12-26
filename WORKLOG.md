@@ -293,3 +293,14 @@
 - دامنه تغییرات فقط پنج فایل ثبت‌شده در PR17 بود. هیچ تغییری در Supabase، Storage، دیتابیس، Secrets، Edge Functions یا مخزن قدیمی انجام نشد.
 - وضعیت آزمون: CI و انتشار Pages تأیید شده‌اند؛ آزمون نصب واقعی و مشاهده آیکون روی گوشی هنوز باید توسط مالک در مرورگر/لانچر گوشی انجام شود. تا آن آزمون، عملکرد نهایی روی دستگاه تأییدشده محسوب نمی‌شود.
 - دستور بازگشت Merge در صورت نیاز: `git revert -m 1 59076f3e0c69e924b628d0ee2d51af15fa0c8fa2`.
+
+
+## 2026-12-26 — تأیید نهایی نصب واقعی PWA روی Samsung A16
+
+- مخزن: `miadjaberi/asrar-azal-test`؛ شاخه مرجع: `main`؛ SHA مبنای ثبت: `b3c7d794223423319e1c8ccab4c7a11a727ed8a7`.
+- تأیید مستقیم مالک (استاد میعاد): نصب واقعی PWA از لینک رسمی در Chrome روی Samsung A16 موفق است؛ آیکون اختصاصی بدون نشان Chrome نمایش داده می‌شود و برنامه به‌صورت تمام‌صفحه، بدون نوار مرورگر اجرا می‌شود.
+- سندهای تأیید قبلی: [گزارش تصاویر سیستم، خط ۱۰۷](https://github.com/miadjaberi/asrar-azal-test/blob/main/PROGRESS_REPORT_SYSTEM_IMAGES_2026-12-22.md#L107) و [همان گزارش، خطوط ۱۷۱ تا ۱۷۴](https://github.com/miadjaberi/asrar-azal-test/blob/main/PROGRESS_REPORT_SYSTEM_IMAGES_2026-12-22.md#L171-L174).
+- سوابق مرتبط: [PR 17](https://github.com/miadjaberi/asrar-azal-test/pull/17)، [PR 18](https://github.com/miadjaberi/asrar-azal-test/pull/18)، [کامیت‌های ۲۴ دسامبر](https://github.com/miadjaberi/asrar-azal-test/commits/main?since=2026-12-24T00:00:00Z&until=2026-12-25T00:00:00Z).
+- علت خرابی قبلی ثابت نشد؛ احتمال: اینترنت ضعیف یا رفتار Chrome.
+- تصمیم مالک: بررسی علت متوقف شود؛ کد نصب و آیکون دیگر تغییر نکند. هیچ تغییری در `app.js`، `index.html`، `sw.js`، `manifest.webmanifest`، فایل‌های آیکون، تصاویر، Supabase یا Storage در این ثبت مستنداتی انجام نشده است.
+- این ثبت، تأیید واقعی دستگاه از سوی مالک است؛ CI/Pages جایگزین این آزمون محسوب نمی‌شوند.
