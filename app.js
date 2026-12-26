@@ -181,6 +181,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
  if(t.id=='ms'){sendMsg();return}
  if(t.dataset.md!==undefined){show('modal',+t.dataset.md);return}
  if(t.dataset.go)show(t.dataset.go)});
+window.ASRAR_SHOW_FIRST_GUIDE=function(userId){
+ const key='asrar_serketab_guide_seen_'+String(userId||'').replace(/[^a-zA-Z0-9_-]/g,'');
+ if(!key||key==='asrar_serketab_guide_seen_')return;
+ try{if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1')}catch(e){return}
+ show('guide');
+};
 const hdrGuide=$('#hdrGuide');if(hdrGuide)hdrGuide.addEventListener('click',()=>show('guide'));
 const hdrBell=$('#hdrBell');if(hdrBell)hdrBell.addEventListener('click',()=>{if(window.ASRARPlatform?.state?.user){window.ASRARPlatform.open('notifications');return}const n=C.ann||{};mo.innerHTML='<div class="mc" role="dialog" aria-modal="true" aria-labelledby="hdrNoticeTitle"><h3 id="hdrNoticeTitle">'+esc(n.t||'اعلان‌ها')+'</h3><p>'+esc(n.b||'در حال حاضر اعلان تازه‌ای وجود ندارد.').replace(/\\n/g,'<br>')+'</p><button class="btn" id="hdrNoticeClose">'+esc(n.btn||'بستن')+'</button></div>';mo.style.display='flex';$('#hdrNoticeClose')?.addEventListener('click',()=>{mo.style.display='none'})});
 ['home','shop','istk','tools','prof'].forEach((g,i)=>navs[i].dataset.go=g);
