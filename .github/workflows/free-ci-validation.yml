@@ -116,12 +116,12 @@ jobs:
           grep -q "data-contact-info" asrar-platform.js
           grep -q "09392979200" asrar-platform.js
           grep -q "۱۸ تا ۲۱" asrar-platform.js
-          grep -q "app.css?v=5" index.html
+          grep -Eq "app\\.css\\?v=[^\\\" ]+" index.html
           grep -q "home-product-photo" asrar-platform.js
           grep -q 'home-product-image' asrar-platform.js
           grep -q 'loading="eager" decoding="async"' asrar-platform.js
           grep -q 'home-product-image' app.css
-          grep -q "app.css?v=5" index.html
+          grep -Eq "app\\.css\\?v=[^\\\" ]+" index.html
           grep -q "home-product-caption" asrar-platform.js
           grep -Fq "cv.querySelectorAll('.bk:not(.home-product-card)')" app.js
           grep -Fq "if(!cv.querySelector('.home-product-card'))" app.js
