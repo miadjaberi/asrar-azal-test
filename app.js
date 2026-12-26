@@ -184,7 +184,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
 window.ASRAR_SHOW_FIRST_GUIDE=function(userId){
  const key='asrar_serketab_guide_seen_'+String(userId||'').replace(/[^a-zA-Z0-9_-]/g,'');
  if(!key||key==='asrar_serketab_guide_seen_')return;
- try{if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1')}catch(e){return}
+ try{if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1')}catch(e){}
  show('guide');
 };
 const hdrGuide=$('#hdrGuide');if(hdrGuide)hdrGuide.addEventListener('click',()=>show('guide'));
