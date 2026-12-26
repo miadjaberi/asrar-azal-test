@@ -169,3 +169,18 @@ nav .plus{width:66px;height:66px;margin-top:-34px;border-radius:50%;background:r
 .cv .home-product-card .home-product-photo{position:relative;display:block;flex:1 1 auto;min-height:0;width:100%;overflow:hidden;background:linear-gradient(140deg,#34294b,#17142a)}
 .cv .home-product-card .home-product-image{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:center}
 .cv .home-product-card .home-product-image-fallback{display:flex;width:100%;height:100%;min-height:0;align-items:center;justify-content:center;padding:8px;color:#d9c99c;font-size:11px;text-align:center;background:linear-gradient(140deg,#34294b,#17142a)}
+
+/* راهنمای مستقل سرکتاب */
+.guide-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:39px;padding:7px 11px;border:1px solid #fff0b0;border-radius:13px;background:linear-gradient(135deg,#ffe9a8 0%,#f1c765 48%,#d89a2c 100%);color:#24152f;font:800 11px Vazirmatn,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 0 0 2px #f1c76535,0 4px 15px #f1c76555;text-shadow:0 1px 0 #ffffff66}
+.guide-btn .i{width:19px;height:19px;flex:none;stroke-width:2.1}
+.guide-intro{margin:4px 0 12px;padding:14px;border:1px solid #8a6b2e;border-radius:15px;background:linear-gradient(130deg,#241a45,#17122d);color:#f3eefc}
+.guide-intro b{display:block;color:var(--gold);font-size:14px;margin-bottom:5px}
+.guide-intro p{font-size:12.5px;line-height:1.9;color:#ddd6f5}
+.guide-sections{display:grid;gap:9px}
+.guide-section{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff05;direction:rtl}
+.guide-section>span{display:grid;place-items:center;flex:none;width:29px;height:29px;border:1px solid #8a6b2e;border-radius:50%;color:var(--gold);font-size:10px;font-weight:700}
+.guide-section h4{font-size:13px;color:var(--gold);margin:2px 0 5px}
+.guide-section p{font-size:12.5px;line-height:2;color:#ddd6f5}
+.guide-closing{margin:12px 0 18px;padding:14px;border:1px solid #8a6b2e;border-radius:14px;background:#241a45;color:#e8e0f7;font-size:12.5px;line-height:2}
+.guide-closing b{color:var(--gold)}
+@media(max-width:380px){.guide-btn{padding:5px 7px;gap:4px;font-size:9px;min-height:36px}.guide-btn .i{width:17px;height:17px}.hr{gap:7px}}

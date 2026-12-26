@@ -151,10 +151,26 @@ function modalCover(i){
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="${bg}"/><circle cx="250" cy="36" r="48" fill="${gold}" opacity="0.18"/><circle cx="40" cy="150" r="36" fill="${gold}" opacity="0.12"/><text x="28" y="112" fill="${ink}" font-size="42" font-family="Tahoma,sans-serif">${n}</text><path d="M28 132H292" stroke="${gold}" stroke-width="2" opacity=".65"/></svg>`;
  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 }
+
+const SERKETAB_GUIDE=[
+ ['نیت و توکل','سرکتاب را با نیت روشن، آرامش خاطر و توکل بر خداوند انجام دهید. نتیجه آن را امری قطعی و حتمی ندانید؛ علم کامل به غیب و سرانجام امور تنها نزد خداوند است.'],
+ ['آمادگی روحی و معنوی','پیش از انجام سرکتاب، بهتر است ذهن خود را از آشفتگی و شتاب‌زدگی دور کنید و با آرامش و حضور قلب اقدام نمایید. یاد خدا، استغفار و توجه معنوی می‌تواند به این آمادگی کمک کند.'],
+ ['پاکیزگی و طهارت','انجام سرکتاب در محیطی پاکیزه، آرام و به دور از آلودگی و بی‌احترامی پسندیده است. داشتن وضو و رعایت طهارت نیز از آداب توصیه‌شده به شمار می‌رود.'],
+ ['انتخاب زمان مناسب','بهتر است سرکتاب را در زمان و مکانی آرام و به دور از سر و صدا، عجله و حواس‌پرتی انجام دهید. از انجام آن در زمان اذان، هنگام غروب یا در شرایطی که تمرکز کافی ندارید، خودداری کنید.'],
+ ['توجه به روزهای قمری','در آداب نقل‌شده برای سرکتاب، از روزهای پایانی ماه قمری، یعنی روزهای ۲۷، ۲۸ و ۲۹، پرهیز داده شده است. رعایت این نکته به‌عنوان یک توصیه سنتی است.'],
+ ['دقت در وارد کردن اطلاعات','نام، نام مادر و سایر اطلاعات درخواستی را با دقت و به‌درستی وارد کنید. اشتباه در اطلاعات ورودی ممکن است بر محاسبات و نتیجه نمایش‌داده‌شده اثر بگذارد.'],
+ ['احترام به نتیجه','پس از مشاهده نتیجه، با آرامش و تأمل با آن برخورد کنید. از برداشت عجولانه، ترس، ناامیدی یا تصمیم‌گیری شتاب‌زده بر اساس یک نتیجه خودداری نمایید.'],
+ ['پرهیز از تکرار بی‌مورد','سرکتاب را وسیله سرگرمی یا آزمودن مکرر یک موضوع قرار ندهید. بهتر است برای یک نیت مشخص، از تکرارهای پی‌درپی و بدون ضرورت پرهیز کنید.'],
+ ['تفاوت سرکتاب و استخاره','سرکتاب و استخاره دو موضوع متفاوت‌اند. استخاره با قرآن کریم یا تسبیح، آداب و شیوه خاص خود را دارد و نباید نتیجه سرکتاب را معادل استخاره یا حکم شرعی دانست.'],
+ ['درباره موکل','در برخی متون و سنت‌های قدیمی، اصطلاح «موکل» به‌کار رفته است. این برنامه صرفاً بر اساس روش‌ها و مطالب نقل‌شده، محاسبات و نتایج مربوط را ارائه می‌کند و ادعایی درباره احضار، ارتباط مستقیم یا تأثیر قطعی موجودات غیبی ندارد.'],
+ ['پرهیز از استفاده نادرست','از سرکتاب برای آسیب‌رساندن به دیگران، تهمت‌زدن، بدگمانی، دخالت در حریم خصوصی اشخاص یا تصمیم‌گیری‌های زیان‌بار استفاده نکنید. حفظ اخلاق، انصاف و احترام به حقوق دیگران ضروری است.'],
+ ['حفظ آرامش در تصمیم‌گیری','نتایج سرکتاب را جایگزین عقل، مشورت، بررسی شرایط واقعی و مسئولیت شخصی خود نکنید. در مسائل مهم زندگی، از مشورت با افراد آگاه و متخصص نیز بهره بگیرید.']
+];
 function show(p,a=0){cur=p;curArg=a;if(p=='home'){pg.style.display='none';setNav(0);return}
  pg.style.display='block';pg.scrollTop=0;let h='';
  if(p=='shop'){if(window.ASRARPlatform?.open){window.ASRARPlatform.open('shop');return}toast('فروشگاه در حال بارگذاری است؛ کمی بعد دوباره تلاش کنید.',true);return}
  else if(p=='cafe'){setNav(-1);h=head('اشتراک')+'<div class="box"><b>اشتراک</b><p class="mm">یک‌ماهه، سه‌ماهه، شش‌ماهه و یک‌ساله. بعد از تأیید فیش، محاسبه فوری است.</p><button class="btn" data-go="cafe">خرید اشتراک</button></div>'}else if(p=='istk'){setNav(2);h=head(C.quick[2].t)+`<div class="grid">${C.modals.map((m,i)=>`<div class="gc" data-md="${i}"><div class="cov" style="height:110px;background:${GR[i%5]};overflow:hidden"><img alt="" src="${modalCover(i)}" style="width:100%;height:100%;object-fit:cover;display:block"></div><b>${esc(m.t)}</b><small>${esc(m.s)}</small></div>`).join('')}</div>`}
+ else if(p=='guide'){setNav(-1);h=head('راهنمای سرکتاب')+`<div class="guide-intro"><b>شرایط و آداب استفاده از سرکتاب</b><p>برای بهره‌مندی بهتر از بخش سرکتاب، پیش از آغاز، نکات و آداب زیر را مطالعه فرمایید.</p></div><div class="guide-sections">${SERKETAB_GUIDE.map(([title,body],i)=>`<section class="guide-section"><span>${String(i+1).padStart(2,'0')}</span><div><h4>${esc(title)}</h4><p>${esc(body)}</p></div></section>`).join('')}</div><div class="guide-closing">سرکتاب را با نیت خیر، رعایت ادب، آرامش و توکل انجام دهید و همواره به یاد داشته باشید که هیچ نتیجه‌ای نباید جایگزین ایمان، خرد، تلاش و اراده انسان شود.<br><b>امید است این راهنما زمینه استفاده آگاهانه‌تر و شایسته‌تر شما را فراهم سازد.</b></div>`}
  else if(p=='modal'){setNav(2);window.__ASRAR_ACTIVE_MODAL_INDEX=Number(a);const m=C.modals[a]||{t:'',b:''};const mids=window.ASRAR_MODAL_MIDS||[];const modalLogo=brandLogoUrl();const logo=modalLogo?`<img class="modal-logo-img" src="${esc(modalLogo)}" alt="لوگو">`:($('#lg')?$('#lg').outerHTML.replace('id="lg"','class="modal-logo-svg"'):'<span class="modal-logo-fallback">✦</span>');h=head('مودال‌ها','istk')+`<section class="modal-panel"><div class="modal-brand">${logo}</div><img alt="" src="${modalCover(a)}" style="width:100%;height:92px;object-fit:cover;border-radius:14px;margin:8px 0 4px;display:block"><h2 class="modal-title">${esc(m.t)}</h2><section class="toolform" id="${mids[a]||('modalTool'+a)}">${applyModalFormOverrides(a,(window.ASRAR_MODAL_HTML&&window.ASRAR_MODAL_HTML[a])||'')}</section><details class="modal-guide"><summary>راهنمای استفاده از این پنجره</summary><div class="txt">${esc(m.b||'راهنمایی برای این بخش ثبت نشده است.').split('\n').map(l=>`<p>${l}</p>`).join('')}</div></details></section>`}
  else if(p=='tools'){setNav(3);h=head('ابزارها')+'<div class="box"><b>اشتراک و پیام‌ها</b><p class="mm">خرید مدت ثابت و گفت‌وگو با مدیریت.</p><button class="btn" data-go="cafe">ورود به اشتراک و پیام‌ها</button></div><div class="box"><b>دعاها و اذکار</b><p class="mm">دسترسی به دعاها، ذکر روز و مطالب معنوی برنامه.</p><button class="btn" data-go="comm">مشاهده دعاها و اذکار</button></div><div class="box"><b>قوانین و مقررات</b><p class="mm">اشتراک، سفارش، پشتیبانی و حدود استفاده از نتایج.</p><button class="btn" data-go="rules">مشاهده قوانین</button></div><p class="mm">مودال‌های اصلی در بخش مستقل خودشان باقی می‌مانند و در این صفحه نمایش داده نمی‌شوند.</p>'}
   else if(p=='comm'){setNav(-1);h=head(C.quick[3].t)+C.duas.map(d=>`<details class="box"><summary class="sm">${esc(d.t)}</summary><div class="txt" style="margin-top:8px">${esc(d.b).split('\n').map(l=>`<p>${l}</p>`).join('')}</div></details>`).join('')}
@@ -165,6 +181,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
  if(t.id=='ms'){sendMsg();return}
  if(t.dataset.md!==undefined){show('modal',+t.dataset.md);return}
  if(t.dataset.go)show(t.dataset.go)});
+window.ASRAR_SHOW_FIRST_GUIDE=function(userId){
+ const key='asrar_serketab_guide_seen_'+String(userId||'').replace(/[^a-zA-Z0-9_-]/g,'');
+ if(!key||key==='asrar_serketab_guide_seen_')return;
+ try{if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1')}catch(e){}
+ show('guide');
+};
+const hdrGuide=$('#hdrGuide');if(hdrGuide)hdrGuide.addEventListener('click',()=>show('guide'));
 const hdrBell=$('#hdrBell');if(hdrBell)hdrBell.addEventListener('click',()=>{if(window.ASRARPlatform?.state?.user){window.ASRARPlatform.open('notifications');return}const n=C.ann||{};mo.innerHTML='<div class="mc" role="dialog" aria-modal="true" aria-labelledby="hdrNoticeTitle"><h3 id="hdrNoticeTitle">'+esc(n.t||'اعلان‌ها')+'</h3><p>'+esc(n.b||'در حال حاضر اعلان تازه‌ای وجود ندارد.').replace(/\\n/g,'<br>')+'</p><button class="btn" id="hdrNoticeClose">'+esc(n.btn||'بستن')+'</button></div>';mo.style.display='flex';$('#hdrNoticeClose')?.addEventListener('click',()=>{mo.style.display='none'})});
 ['home','shop','istk','tools','prof'].forEach((g,i)=>navs[i].dataset.go=g);
 async function sendMsg(){const m=$('#mt'),o=$('#mst'),x=m.value.trim();if(!x)return;const u='https://t.me/'+encodeURIComponent((C.brand.tg||'khatmjaberi').replace('@',''))+'?text='+encodeURIComponent(x.slice(0,1000));try{await navigator.clipboard.writeText(x)}catch(e){}window.open(u,'_blank','noopener');o.textContent='تلگرام باز می‌شود؛ متن پیام کپی هم شد.'}
