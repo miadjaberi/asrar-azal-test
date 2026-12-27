@@ -173,9 +173,7 @@
     return (result.data || []).length;
   }
 
-  return { start, stop, refresh: () => refresh(), list, markOne, markAllAdmin };
-  })();
-
+  const api = { start, stop, refresh: () => refresh(), list, markOne, markAllAdmin };
   root.ASRARNotifications = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
