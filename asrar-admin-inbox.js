@@ -30,4 +30,5 @@
   }).filter(Boolean).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
  }
  root.ASRARAdminInbox={groupUnread};
+ if(typeof module!=='undefined'&&module.exports)module.exports=root.ASRARAdminInbox;
 })(typeof window!=='undefined'?window:globalThis);
