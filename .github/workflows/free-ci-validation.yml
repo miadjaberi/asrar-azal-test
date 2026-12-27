@@ -227,7 +227,7 @@ jobs:
           const answerCatalog=(answerData.match(/\"groups\"/g)||[]).length;
           const systemPanel=p.slice(p.indexOf('async function systemImagePanelMarkup'),p.indexOf('async function dalilImagesMarkup'));
           const checks=[
-            ['system image manager has the agreed admin tab',p.includes("['media','مدیریت تصویر سیستم']")&&p.includes("if(tab==='media'){body=await systemImagePanelMarkup();}")],
+            ['system image manager has the agreed admin tab',p.includes("['media','تصاویر سیستم']")&&p.includes("مدیریت عملیاتی و ساختاری سیستم")&&p.includes("if(tab==='media'){body=await systemImagePanelMarkup();}")],
             ['exact seven system image slots', ['registerBanner','headerLogo','homeBanner1','homeBanner2','homeBanner3','homeBanner4','appIcon'].every(k=>systemPanel.includes(k))],
             ['header logo and four homepage promotional cards use existing content fields',p.includes('c.brand.logo=url')&&p.includes('c.banners[index].img=url')],
             ['registration banner and app icon use current site content storage',p.includes('c.systemImages[key]=url')&&p.includes('registerBanner')&&p.includes('appIcon')],
@@ -241,7 +241,7 @@ jobs:
             ['PWA icon and manifest URLs refresh from the saved admin icon version',a.includes("iconUrl.searchParams.set('v',version)")&&a.includes("manifestUrl.searchParams.set('v',version)")&&!a.includes('createObjectURL(blob)')],
             ['system manager creates and uploads the five Kafe-style icon files',p.includes("{file:'app-icon-192.png',size:192,mode:'cover'}")&&p.includes("{file:'app-icon-512.png',size:512,mode:'cover'}")&&p.includes("{file:'app-icon-maskable-512.png',size:512,mode:'maskable'}")&&p.includes("{file:'apple-touch-icon.png',size:180,mode:'cover'}")&&p.includes("{file:'favicon.png',size:128,mode:'cover'}")&&p.includes('upsert:true')],
             ['rejected shared image library UI is absent',!p.includes('data-media-upload="library"')&&!systemPanel.includes('کتابخانه')],
-            ['Dalil images have a dedicated admin tab',p.includes("['dalil-images','تصاویر دلیل الحیران']")&&p.includes("else if(tab==='dalil-images')")&&p.includes('async function dalilImagesMarkup')],
+            ['Dalil images have a dedicated admin tab',p.includes("['dalil-images','تصاویر دلیل‌الحیران']")&&p.includes("مدیریت عملیاتی و ساختاری سیستم")&&p.includes("else if(tab==='dalil-images')")&&p.includes('async function dalilImagesMarkup')],
             ['Dalil two-image-per-rank mapping',p.includes("for(let rank=1;rank<=9;rank++)for(let n=1;n<=2;n++)")&&p.includes("group+'-'+rank+'-'+n")],
             ['product image remains in product form',p.includes("uploadAsrarImage(file,'products')")&&p.includes("id==='asrar-product-add'")],
             ['modal image remains in modal editor',p.includes('data-modal-image-upload="true"')&&p.includes('handleModalImageUpload')],
