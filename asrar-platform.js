@@ -218,13 +218,8 @@ async function notifications(){
  const q=client.from('asrar_notifications').select('*').eq('recipient_role','user').eq('recipient_id',S.user.id).order('created_at',{ascending:false}).limit(100);
  const r=await q;if(r.error)return frame('اعلان‌ها','<p class="asrar-error">دریافت اعلان‌ها ناموفق بود: '+esc(r.error.message)+'</p>');
  const rows=r.data||[];
- if(rows.some(n=>!n.read_at)){
-  const marked=await client.from('asrar_notifications').update({read_at:new Date().toISOString()}).eq('recipient_role','user').eq('recipient_id',S.user.id).is('read_at',null);
-  if(marked.error)toast('اعلان‌ها نمایش داده شدند اما وضعیت خوانده‌شدن ذخیره نشد.',true);
-  else rows.forEach(n=>{if(!n.read_at)n.read_at=new Date().toISOString()});
- }
  const routeLabel=n=>n.notification_type==='message'?'مشاهده پیام':n.notification_type?.startsWith('subscription_')?'مشاهده اشتراک':n.notification_type?.startsWith('product_')?'مشاهده سفارش':'مشاهده';
- const html=rows.map(n=>'<article class="asrar-row"><div><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString('fa-IR')+'</small></div><div class="asrar-card-side">'+(n.read_at?'<span class="asrar-status">خوانده‌شده</span>':'<span class="asrar-status">جدید</span>')+'<button data-notification-id="'+n.id+'" data-notification-type="'+esc(n.notification_type||'message')+'" data-notification-related="'+esc(n.related_id||n.thread_id||'')+'" data-notification-thread="'+esc(n.thread_id||'')+'">'+routeLabel(n)+'</button></div></article>').join('')||'<p class="asrar-muted">اعلان تازه‌ای ندارید.</p>';
+ const html=rows.map(n=>'<article class="asrar-row asrar-notification-row"><div class="asrar-notification-copy"><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString('fa-IR')+'</small></div><div class="asrar-card-side">'+(n.read_at?'<span class="asrar-status">خوانده‌شده</span>':'<span class="asrar-notif-unread"><i class="asrar-notif-unread-dot"></i>خوانده‌نشده</span>')+'<button data-notification-id="'+n.id+'" data-notification-type="'+esc(n.notification_type||'message')+'" data-notification-related="'+esc(n.related_id||n.thread_id||'')+'" data-notification-thread="'+esc(n.thread_id||'')+'">'+(n.read_at?routeLabel(n):'خواندم و مشاهده')+'</button></div></article>').join('')||'<p class="asrar-muted">اعلان تازه‌ای ندارید.</p>';
  frame('اعلان‌ها',html);
  pollNotifications().catch(e=>console.warn('Notification badge refresh failed',e));
 }
@@ -580,15 +575,10 @@ body='<div class="asrar-row"><b>درخواست‌های کاربران</b><span 
 body+=(r.data||[]).map(t=>{const p=peopleById.get(t.user_id)||{};return '<div class="asrar-row"><div><b>'+esc(t.subject)+'</b><small>'+esc(p.name||'کاربر')+' · '+esc(p.phone||'')+' · '+esc(t.status)+' · '+new Date(t.updated_at).toLocaleString('fa-IR')+'</small></div><button data-thread="'+t.id+'">باز کردن گفت‌وگو</button></div>'}).join('')||'<p class="asrar-muted">گفت‌وگویی ثبت نشده است.</p>';
 }
 else if(tab==='notifications'){
-const r=fail(await client.from('asrar_notifications').select('*').eq('recipient_role','admin').order('created_at',{ascending:false}).limit(150),'دریافت اعلان‌ها');
+const r=fail(await client.from('asrar_notifications').select('*').eq('recipient_role','admin').is('read_at',null).order('created_at',{ascending:false}).limit(150),'دریافت اعلان‌ها');
 const rows=r.data||[];
-if(rows.some(n=>!n.read_at)){
- const marked=await client.from('asrar_notifications').update({read_at:new Date().toISOString()}).eq('recipient_role','admin').is('read_at',null);
- if(marked.error)throw new Error('اعلان‌ها نمایش داده شدند اما وضعیت خوانده‌شدن ذخیره نشد: '+marked.error.message);
- rows.forEach(n=>{if(!n.read_at)n.read_at=new Date().toISOString()});
-}
 const routeLabel=n=>n.notification_type==='message'?'رفتن به پیام‌ها':n.notification_type?.startsWith('subscription_')?'رفتن به فیش‌های اشتراک':n.notification_type?.startsWith('product_')?'رفتن به سفارش‌ها':'مشاهده';
-body=rows.map(n=>'<article class="asrar-row"><div><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString('fa-IR')+' · '+(n.read_at?'خوانده‌شده':'جدید')+'</small></div><button data-notification-id="'+n.id+'" data-notification-type="'+esc(n.notification_type||'message')+'" data-notification-related="'+esc(n.related_id||n.thread_id||'')+'" data-notification-thread="'+esc(n.thread_id||'')+'">'+routeLabel(n)+'</button></article>').join('')||'<p class="asrar-muted">اعلان جدیدی وجود ندارد.</p>';
+body=rows.map(n=>'<article class="asrar-row asrar-notification-row"><div class="asrar-notification-copy"><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString('fa-IR')+'</small></div><div class="asrar-card-side"><span class="asrar-notif-unread"><i class="asrar-notif-unread-dot"></i>خوانده‌نشده</span><button data-notification-id="'+n.id+'" data-notification-type="'+esc(n.notification_type||'message')+'" data-notification-related="'+esc(n.related_id||n.thread_id||'')+'" data-notification-thread="'+esc(n.thread_id||'')+'">'+routeLabel(n)+'</button></div></article>').join('')||'<p class="asrar-muted">اعلان خوانده‌نشده‌ای ندارید؛ سوابق در بخش پیام‌ها، سفارش‌ها و فیش‌های اشتراک نگهداری می‌شود.</p>';
 }
 else if(tab==='payments'){
 const r=fail(await client.from('asrar_payment_settings').select('*').eq('id',true).maybeSingle(),'دریافت تنظیمات پرداخت'),x=r.data||{};
