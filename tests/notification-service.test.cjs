@@ -37,7 +37,7 @@ test('user reads are scoped to one notification and that user', async () => {
   const client = fakeClient();
   await notifications.start({ client, user: { id: 'user-17' }, role: 'user' });
   await notifications.markOne('notice-1');
-  const q = lastQuery(client);
+  const q = client.queries.findLast(x => x.ops.some(op => op[0] === 'update'));
   assert.equal(q.table, 'asrar_notifications');
   const update = q.ops.find(x => x[0] === 'update');
   assert.equal(update[0], 'update');
@@ -65,7 +65,7 @@ test('mark all is restricted to admin notifications', async () => {
   const client = fakeClient();
   await notifications.start({ client, user: { id: 'admin-1' }, role: 'admin' });
   await notifications.markAllAdmin();
-  const q = lastQuery(client);
+  const q = client.queries.findLast(x => x.ops.some(op => op[0] === 'update'));
   assert.ok(q.ops.some(x => x[0] === 'eq' && x[1] === 'recipient_role' && x[2] === 'admin'));
   assert.ok(q.ops.some(x => x[0] === 'is' && x[1] === 'read_at' && x[2] === null));
   await notifications.stop();
