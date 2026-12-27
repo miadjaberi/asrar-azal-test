@@ -223,3 +223,11 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 .asrar-system-image-card .asrar-media-preview{background:#101827;flex-shrink:0}
 .asrar-system-image-card .asrar-media-preview img{width:100%;height:100%;object-fit:contain}
 .asrar-auth-register-banner{display:block;width:100%;max-height:150px;object-fit:cover;border:1px solid #e6c47766;border-radius:14px;margin:0 0 14px}
+
+/* Role-aware notification indicators */
+#hdrBell{position:relative}
+#hdrBell.has-unread::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#ef4444;border:2px solid #111827;box-shadow:0 0 0 1px #ef444455}
+.asrar-notification-row{align-items:flex-start}
+.asrar-notification-copy{min-width:0;flex:1}
+.asrar-notif-unread{display:inline-flex;align-items:center;gap:6px;color:#ef4444;font-size:.75rem;white-space:nowrap}
+.asrar-notif-unread-dot{display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #ef444422}
