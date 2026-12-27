@@ -81,7 +81,7 @@ async function watchNotifications(){
  S.notifySeen=new Set();S.notifyPrimed=false;
  const filter=S.admin?'recipient_role=eq.admin':'recipient_id=eq.'+S.user.id;
  S.notifyChannel=client.channel('asrar-notifications-'+S.user.id)
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'asrar_notifications',filter},payload=>notificationToast(payload.new||{}))
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'asrar_notifications',filter},payload=>{notificationToast(payload.new||{});pollNotifications().catch(e=>console.warn('Notification badge refresh failed',e))})
   .subscribe(status=>{if(status!=='SUBSCRIBED')console.warn('Notification realtime status:',status)});
  await pollNotifications();
  S.notifyPoll=setInterval(()=>pollNotifications().catch(e=>console.warn('Notification polling failed',e)),15000);
@@ -570,7 +570,7 @@ body+=(r.data||[]).map(u=>'<div class="asrar-row"><div><b>'+esc(u.name)+'</b><sm
 else if(tab==='support'){
 const [r,n]=await Promise.all([
 client.from('asrar_support_threads').select('*').order('updated_at',{ascending:false}).limit(150),
-client.from('asrar_notifications').select('thread_id',{count:'exact',head:true}).eq('recipient_role','admin').is('read_at',null)
+client.from('asrar_notifications').select('thread_id',{count:'exact',head:true}).eq('recipient_role','admin').eq('notification_type','message').is('read_at',null)
 ]);
 fail(r,'دریافت گفت‌وگوها');fail(n,'دریافت اعلان‌های پشتیبانی');
 const ids=[...new Set((r.data||[]).map(t=>t.user_id))];
@@ -597,6 +597,7 @@ body='<form id="asrar-payment-form" class="asrar-form"><label>عنوان پرد�
 else if(tab==='content')body=await contentEditorMarkup();
 else throw new Error('بخش مدیریت شناخته نشد.');
 frame('کنترل پنل مدیریت','<nav class="asrar-admin-tabs">'+tabs.map(x=>'<button type="button" class="'+(tab===x[0]?'active':'')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>').join('')+'</nav><section class="asrar-admin-body">'+body+'</section>');
+if(tab==='notifications')pollNotifications().catch(e=>console.warn('Notification badge refresh failed',e));
 }catch(err){
 frame('کنترل پنل مدیریت','<nav class="asrar-admin-tabs">'+tabs.map(x=>'<button type="button" class="'+(tab===x[0]?'active':'')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>').join('')+'</nav><section class="asrar-admin-body"><div class="asrar-card"><b>بارگذاری این بخش انجام نشد</b><p>'+esc(err?.message||'خطای نامشخص')+'</p><button type="button" data-admin-tab="'+tab+'">تلاش دوباره</button></div></section>');
 toast('خطا در دریافت اطلاعات پنل مدیریت: '+(err?.message||'خطای نامشخص'),true);
