@@ -90,6 +90,7 @@ jobs:
           grep -q "async function productDetail" asrar-platform.js
           grep -q "async function orderProduct" asrar-platform.js
           grep -q "window.ASRARAdminInbox.groupUnread" asrar-platform.js
+          grep -q "module.exports=root.ASRARAdminInbox" asrar-admin-inbox.js
           grep -q "data-notification-ids" asrar-platform.js
           grep -q "name=\"receipt\"" asrar-platform.js
           grep -q "data-order-product" asrar-platform.js
