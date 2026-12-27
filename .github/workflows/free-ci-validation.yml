@@ -29,7 +29,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in index.html app.js asrar-platform.js asrar-notifications.js asrar-modals.js asrar-modal-answer-data.js; do
+          for file in index.html app.js asrar-platform.js asrar-notifications.js asrar-admin-inbox.js asrar-modals.js asrar-modal-answer-data.js; do
             test -s "$file" || { echo "::error file=$file::Required application file is missing or empty"; exit 1; }
           done
           test "$(wc -c < app.js)" -gt 50000
@@ -41,10 +41,14 @@ jobs:
           set -euo pipefail
           node --check app.js
           node --check asrar-platform.js
+          grep -q "5894631586321507" asrar-platform.js
+          grep -q "میعاد جابری" asrar-platform.js
+          grep -q "readonly" asrar-platform.js
           node --check asrar-notifications.js
+          node --check asrar-admin-inbox.js
           node --check asrar-modal-answer-data.js
           node --check asrar-modals.js
-          node --test tests/notification-service.test.cjs
+          node --test tests/notification-service.test.cjs tests/admin-inbox.test.cjs
           echo "JavaScript syntax and notification unit tests passed."
       - name: Verify referenced local assets
         shell: bash
@@ -88,6 +92,12 @@ jobs:
           grep -q "asrar_support_messages" asrar-platform.js
           grep -q "async function productDetail" asrar-platform.js
           grep -q "async function orderProduct" asrar-platform.js
+          grep -q "window.ASRARAdminInbox.groupAll" asrar-platform.js
+          grep -q "data-inbox-open" asrar-platform.js
+          grep -q "module.exports=root.ASRARAdminInbox" asrar-admin-inbox.js
+          grep -q "data-notification-ids" asrar-platform.js
+          grep -q "name=\"receipt\"" asrar-platform.js
+          grep -q "data-order-product" asrar-platform.js
           grep -q "async function shop" asrar-platform.js
           grep -q "asrar-store-list" asrar-platform.js
           grep -q "asrar-store-list" asrar-platform.css
@@ -221,7 +231,7 @@ jobs:
           const answerCatalog=(answerData.match(/\"groups\"/g)||[]).length;
           const systemPanel=p.slice(p.indexOf('async function systemImagePanelMarkup'),p.indexOf('async function dalilImagesMarkup'));
           const checks=[
-            ['system image manager has the agreed admin tab',p.includes("['media','مدیریت تصویر سیستم']")&&p.includes("if(tab==='media'){body=await systemImagePanelMarkup();}")],
+            ['system image manager has the agreed admin tab',p.includes("['media','تصاویر سیستم']")&&p.includes("مدیریت عملیاتی و ساختاری سیستم")&&p.includes("if(tab==='media'){body=await systemImagePanelMarkup();}")],
             ['exact seven system image slots', ['registerBanner','headerLogo','homeBanner1','homeBanner2','homeBanner3','homeBanner4','appIcon'].every(k=>systemPanel.includes(k))],
             ['header logo and four homepage promotional cards use existing content fields',p.includes('c.brand.logo=url')&&p.includes('c.banners[index].img=url')],
             ['registration banner and app icon use current site content storage',p.includes('c.systemImages[key]=url')&&p.includes('registerBanner')&&p.includes('appIcon')],
@@ -235,7 +245,7 @@ jobs:
             ['PWA icon and manifest URLs refresh from the saved admin icon version',a.includes("iconUrl.searchParams.set('v',version)")&&a.includes("manifestUrl.searchParams.set('v',version)")&&!a.includes('createObjectURL(blob)')],
             ['system manager creates and uploads the five Kafe-style icon files',p.includes("{file:'app-icon-192.png',size:192,mode:'cover'}")&&p.includes("{file:'app-icon-512.png',size:512,mode:'cover'}")&&p.includes("{file:'app-icon-maskable-512.png',size:512,mode:'maskable'}")&&p.includes("{file:'apple-touch-icon.png',size:180,mode:'cover'}")&&p.includes("{file:'favicon.png',size:128,mode:'cover'}")&&p.includes('upsert:true')],
             ['rejected shared image library UI is absent',!p.includes('data-media-upload="library"')&&!systemPanel.includes('کتابخانه')],
-            ['Dalil images have a dedicated admin tab',p.includes("['dalil-images','تصاویر دلیل الحیران']")&&p.includes("else if(tab==='dalil-images')")&&p.includes('async function dalilImagesMarkup')],
+            ['Dalil images have a dedicated admin tab',p.includes("['dalil-images','تصاویر دلیل‌الحیران']")&&p.includes("مدیریت عملیاتی و ساختاری سیستم")&&p.includes("else if(tab==='dalil-images')")&&p.includes('async function dalilImagesMarkup')],
             ['Dalil two-image-per-rank mapping',p.includes("for(let rank=1;rank<=9;rank++)for(let n=1;n<=2;n++)")&&p.includes("group+'-'+rank+'-'+n")],
             ['product image remains in product form',p.includes("uploadAsrarImage(file,'products')")&&p.includes("id==='asrar-product-add'")],
             ['modal image remains in modal editor',p.includes('data-modal-image-upload="true"')&&p.includes('handleModalImageUpload')],

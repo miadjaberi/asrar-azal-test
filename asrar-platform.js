@@ -8,6 +8,10 @@ const $=(s,r=document)=>r.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const digits=v=>String(v||'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 const money=v=>Number(v||0).toLocaleString('fa-IR');
+const FIXED_PAYMENT=Object.freeze({account_holder:'میعاد جابری',card_number:'5894631586321507'});
+const paymentDetails=value=>({...((value&&typeof value==='object')?value:{}),...FIXED_PAYMENT});
+const displayCard=value=>{const d=digits(value).replace(/\D/g,'');return d.length===16?d.replace(/(\d{4})(?=\d)/g,'$1-'):d};
+
 const receiptExtension=file=>({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'}[file?.type]||'');
 const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2);
 let S={user:null,profile:null,admin:false,mode:'login',modal:0,thread:null};
@@ -97,8 +101,8 @@ async function buyPlan(planId){
  const plan=(window.__asrarPlanRows||[]).find(x=>x.id===planId);if(!plan)return toast('این مدت پیدا نشد.',true);
  const made=await client.from('asrar_subscription_requests').insert({user_id:S.user.id,plan_id:planId,status:'pending'}).select('id,plan_title,amount').single();
  if(made.error||!made.data?.id)return toast('ثبت درخواست اشتراک ناموفق بود: '+(made.error?.message||'درخواست تأیید نشد.'),true);
- const q={id:made.data.id,title:made.data.plan_title||plan.title,amount:Number(made.data.amount)},x=window.__asrarPay||{};
- frame('ارسال فیش اشتراک','<div class="asrar-payment-info"><b>'+esc(q.title)+'</b><p>'+money(q.amount)+' تومان</p><p>شماره کارت: '+esc(x.card_number||'تنظیم نشده')+'</p><p>صاحب حساب: '+esc(x.account_holder||'—')+'</p><p>'+esc(x.instructions||'بعد از واریز، تصویر فیش را بفرستید.')+'</p></div><form id="asrar-sub-receipt" class="asrar-form"><label>شماره پیگیری<input name="reference" maxlength="200"></label><label>فیش واریزی<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><button class="asrar-primary">ارسال فیش</button></form>');
+ const q={id:made.data.id,title:made.data.plan_title||plan.title,amount:Number(made.data.amount)},x=paymentDetails(window.__asrarPay);
+ frame('ارسال فیش اشتراک','<div class="asrar-payment-info"><b>'+esc(q.title)+'</b><p>'+money(q.amount)+' تومان</p><p>شماره کارت: '+esc(displayCard(x.card_number)||'تنظیم نشده')+'</p><p>صاحب حساب: '+esc(x.account_holder||'—')+'</p><p>'+esc(x.instructions||'بعد از واریز، تصویر فیش را بفرستید.')+'</p></div><form id="asrar-sub-receipt" class="asrar-form"><label>شماره پیگیری<input name="reference" maxlength="200"></label><label>فیش واریزی<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><button class="asrar-primary">ارسال فیش</button></form>');
  $('#asrar-sub-receipt').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,file=f.receipt.files[0];if(!file||f.dataset.busy==='1')return;f.dataset.busy='1';const submit=f.querySelector('button[type="submit"]');if(submit)submit.disabled=true;let uploadedPath='';
   try{const ext=receiptExtension(file);if(!ext||file.size<1||file.size>5242880)throw new Error('فقط JPG، PNG، WEBP یا PDF تا ۵ مگابایت پذیرفته می‌شود.');const path=S.user.id+'/'+q.id+'/'+Date.now()+'.'+ext;const up=await client.storage.from('asrar-receipts').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;uploadedPath=up.data.path;const saved=await client.rpc('asrar_set_subscription_receipt',{p_request_id:q.id,p_payment_reference:f.reference.value,p_receipt_path:uploadedPath});if(saved.error||saved.data!==true)throw saved.error||new Error('ثبت فیش در درخواست تأیید نشد.');uploadedPath='';toast('فیش برای بررسی مدیریت ارسال شد.');wallet()}
   catch(err){if(uploadedPath){const cleanup=await client.storage.from('asrar-receipts').remove([uploadedPath]);toast('ثبت فیش ناموفق بود: '+(err.message||'خطای نامشخص')+(cleanup.error?'؛ پاک‌سازی فایل موقت ناموفق بود.':''),true)}else toast('ثبت فیش ناموفق بود: '+(err.message||'خطای نامشخص'),true)}
@@ -123,7 +127,7 @@ async function wallet(focusId){
  h+='<div class="asrar-stack">'+(z[0].data||[]).map(p=>'<article class="asrar-card"><div><b>'+esc(p.title)+'</b><p>'+esc(p.description||period(p.duration_days))+' · '+Number(p.duration_days)+' روز</p></div><div class="asrar-card-side"><b>'+money(p.price)+' تومان</b><button data-buy-plan="'+esc(p.id)+'">خرید</button></div></article>').join('')+'</div>';
  h+='<h3>درخواست‌های من</h3>'+((z[2].data||[]).map(x=>'<div class="asrar-row" data-notification-target-id="'+esc(x.id)+'"><div><b>'+esc(x.plan_title)+'</b><small>'+esc(x.status)+' · '+new Date(x.created_at).toLocaleString('fa-IR')+'</small>'+(x.payment_reference?'<small>پیگیری: '+esc(x.payment_reference)+'</small>':'')+(x.admin_note?'<small>یادداشت مدیریت: '+esc(x.admin_note)+'</small>':'')+'</div><div class="asrar-card-side"><strong>'+money(x.amount)+'</strong>'+(x.receipt_url?'<button type="button" data-receipt="'+esc(x.receipt_url)+'">مشاهده فیش ارسالی</button>':'')+'</div></div>').join('')||'<p class="asrar-muted">درخواستی نیست.</p>');
  if(S.admin){const pending=await client.from('asrar_subscription_requests').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(40);if(pending.error)h+='<p class="asrar-error">'+esc(pending.error.message)+'</p>';else h+='<h3>رسیدهای در انتظار تأیید</h3>'+(pending.data||[]).map(x=>'<article class="asrar-card"><div><b>'+esc(x.plan_title)+'</b><p>'+money(x.amount)+' تومان</p><small>'+esc(x.payment_reference||'بدون پیگیری')+'</small></div><div class="asrar-card-side">'+(x.receipt_url?'<button type="button" data-receipt="'+esc(x.receipt_url)+'">دیدن فیش</button>':'<small>فیش نیست</small>')+'<button type="button" data-approve-sub="'+x.id+'" '+(!x.receipt_url?'disabled':'')+'>تأیید</button><button type="button" data-reject-sub="'+x.id+'">رد</button></div></article>').join('')||'<p class="asrar-muted">موردی نیست.</p>'}
- frame('اشتراک',h);window.__asrarPay=z[3].data||{};window.__asrarPlanRows=z[0].data||[];focusNotificationTarget(focusId);
+ frame('اشتراک',h);window.__asrarPay=paymentDetails(z[3].data);window.__asrarPlanRows=z[0].data||[];focusNotificationTarget(focusId);
 }
 async function shop(){
  const requestId=uid();S.shopRequestId=requestId;
@@ -154,14 +158,70 @@ async function productDetail(id){
  frame('سفارش محصول','<section class="asrar-product-detail"><div class="asrar-card asrar-order-product-summary" style="display:block"><b>'+esc(p.title)+'</b>'+(price>0?'<p>'+money(price)+' تومان</p>':'')+'<div>'+stock+'</div></div><h3 style="margin:12px 0 8px">روش سفارش را انتخاب کنید</h3><article class="asrar-card asrar-order-method" style="display:block"><b>روش اول: خرید سیستمی از سایت</b><p class="asrar-muted">فرم سفارش را می‌توانید مشاهده و اطلاعات را آماده کنید؛ ثبت نهایی فقط زمانی فعال است که موجودی معتبر ثبت شده باشد.</p><button class="asrar-primary" type="button" data-online-order="'+p.id+'">نمایش فرم خرید اینترنتی</button>'+(hasStock?'':'<p class="asrar-muted">توجه: موجودی این محصول صفر است؛ بنابراین ثبت نهایی سفارش فعلاً مسدود می‌ماند.</p>')+'</article><article class="asrar-card asrar-order-method" style="display:block"><b>روش دوم: سفارش تلفنی</b><p class="asrar-muted">برای هماهنگی خرید، موجودی و جزئیات محصول با مدیریت تماس بگیرید.</p><button class="asrar-primary" type="button" data-contact-info aria-expanded="false">نمایش شماره تماس و ساعت تماس</button>'+phoneBlock+'</article><button type="button" class="asrar-secondary" data-view="shop">بازگشت به فروشگاه</button></section>');
 }
 async function orderProduct(id){
- const r=await client.from('asrar_products').select('id,title,description,price,sale_price,stock').eq('id',id).eq('is_active',true).single();
+ const r=await client.from('asrar_products').select('id,title,description,price,sale_price,stock,image_url').eq('id',id).eq('is_active',true).single();
  if(r.error||!r.data)return toast('محصول در دسترس نیست.',true);
  const p=r.data,stock=Math.max(0,Number(p.stock)||0),canOrder=stock>0;
  const price=Number(p.sale_price)>0&&Number(p.sale_price)<Number(p.price)?p.sale_price:p.price;
- frame('فرم خرید اینترنتی','<div class="asrar-card" style="display:block"><b>'+esc(p.title)+'</b><p>'+esc(p.description||'')+'</p>'+(price>0?'<strong>'+money(price)+' تومان · هر عدد</strong>':'<p class="asrar-muted">قیمت این محصول هنوز اعلام نشده است.</p>')+'<p class="asrar-muted">'+(canOrder?'موجودی قابل سفارش: '+money(stock)+' عدد':'موجودی این محصول صفر است؛ این فرم فقط برای مشاهده است و ثبت سفارش تا ثبت موجودی فعال نخواهد شد.')+'</p></div><form id="asrar-order-form" class="asrar-form"><label>نام گیرنده<input name="name" maxlength="120" required value="'+esc(S.profile?.name||'')+'"></label><label>شماره تماس<input name="phone" type="tel" inputmode="tel" maxlength="20" required value="'+esc(S.profile?.phone||'')+'"></label><label>تعداد<input name="quantity" type="number" min="1" max="'+Math.max(1,Math.min(50,stock))+'" value="1" required '+(canOrder?'':'disabled')+'></label><label>کد تخفیف (اختیاری)<input name="discount_code" maxlength="60" '+(canOrder?'':'disabled')+'></label><label>نشانی کامل تحویل<textarea name="address" required rows="3" maxlength="1000" '+(canOrder?'':'disabled')+'></textarea></label><label>توضیحات تکمیلی (اختیاری)<textarea name="notes" rows="2" maxlength="1000" '+(canOrder?'':'disabled')+'></textarea></label><p class="asrar-muted">ثبت سفارش به‌معنای پرداخت یا تأیید نهایی نیست.</p><button class="asrar-primary" type="submit" '+(canOrder?'':'disabled')+'>ثبت سفارش اینترنتی</button><button class="asrar-secondary" type="button" data-order-back="'+p.id+'">بازگشت به روش‌های خرید</button></form>');
- $('#asrar-order-form').onsubmit=async e=>{e.preventDefault();let f=e.currentTarget;if(!canOrder)return toast('ثبت سفارش ممکن نیست؛ موجودی محصول صفر است.',true);if(f.dataset.busy==='1')return;const quantity=Math.floor(Number(f.quantity.value));if(!Number.isInteger(quantity)||quantity<1||quantity>stock)return toast('تعداد سفارش از موجودی بیشتر است یا معتبر نیست.',true);f.dataset.busy='1';let btn=f.querySelector('button[type="submit"]');if(btn)btn.disabled=true;try{const total=price*quantity;const o=await client.from('asrar_orders').insert({user_id:S.user.id,product_id:p.id,product_title:p.title,unit_price:price,quantity,total_amount:total,customer_name:f.elements.name.value.trim(),customer_phone:digits(f.elements.phone.value),shipping_address:f.elements.address.value.trim(),notes:f.elements.notes.value.trim(),discount_code:f.elements.discount_code.value.trim().toUpperCase(),status:'new',payment_status:'unpaid'}).select('order_number').single();if(o.error)throw o.error;toast('سفارش ثبت شد: '+(o.data.order_number||''));orders()}catch(err){toast('ثبت سفارش انجام نشد: '+(err.message||'خطای نامشخص'),true)}finally{f.dataset.busy='0';if(btn&&btn.isConnected)btn.disabled=false}}
+ const image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.title)+'" loading="eager" decoding="async">':'<span>تصویر محصول ثبت نشده</span>';
+ const paymentInfo='<div id="asrar-order-payment-info" class="asrar-payment-info"><b>اطلاعات پرداخت</b><p>در حال دریافت اطلاعات پرداخت…</p></div>';
+ const disabled=canOrder?'':'disabled';
+ frame('فرم کامل خرید اینترنتی','<section class="asrar-product-detail asrar-order-form-shell"><article class="asrar-card asrar-order-product-summary"><div class="asrar-order-product-image">'+image+'</div><div class="asrar-order-product-copy"><b>'+esc(p.title)+'</b><p>'+esc(p.description||'')+'</p>'+(price>0?'<strong>'+money(price)+' تومان · هر عدد</strong>':'<p class="asrar-muted">قیمت این محصول هنوز اعلام نشده است.</p>')+'<small class="asrar-muted">'+(canOrder?'موجودی قابل سفارش: '+money(stock)+' عدد':'موجودی این محصول صفر است؛ ثبت سفارش تا ثبت موجودی فعال نخواهد شد.')+'</small></div></article>'+paymentInfo+'<form id="asrar-order-form" class="asrar-form" autocomplete="on"><label>نام گیرنده<input name="customer_name" autocomplete="name" maxlength="120" required value="'+esc(S.profile?.name||'')+'" '+disabled+'></label><label>شماره تماس<input name="customer_phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required value="'+esc(S.profile?.phone||'')+'" '+disabled+'></label><label>تعداد<input name="quantity" type="number" inputmode="numeric" min="1" max="'+Math.max(1,Math.min(50,stock))+'" value="1" required '+disabled+'></label><label>کد تخفیف (اختیاری)<input name="discount_code" maxlength="60" autocomplete="off" '+disabled+'></label><label>نشانی کامل تحویل<textarea name="address" autocomplete="street-address" required rows="3" maxlength="1000" '+disabled+'></textarea></label><label>توضیحات تکمیلی (اختیاری)<textarea name="notes" rows="2" maxlength="1000" '+disabled+'></textarea></label><label>تصویر فیش پرداخت یا فایل PDF<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required '+disabled+'></label><p class="asrar-muted">سفارش و رسید در همین فرایند ثبت می‌شوند؛ ثبت سفارش به‌معنای تأیید نهایی پرداخت نیست.</p><button class="asrar-primary" type="submit" '+disabled+'>ثبت سفارش و ارسال رسید</button><button class="asrar-secondary" type="button" data-order-back="'+p.id+'">بازگشت به روش‌های خرید</button></form></section>');
+ const form=layer.querySelector('#asrar-order-form');
+ if(!form)return;
+ client.from('asrar_payment_settings').select('payment_title,account_holder,card_number,iban,instructions').eq('id',true).maybeSingle().then(result=>{
+  const host=layer.querySelector('#asrar-order-payment-info');if(!host)return;
+  if(result.error){host.innerHTML='<b>اطلاعات پرداخت موقتاً در دسترس نیست.</b><p>اگر اطلاعات کارت را می‌دانید، پس از بارگذاری دوباره تلاش کنید.</p>';return}
+  const payment=paymentDetails(result.data);
+  host.innerHTML='<b>'+esc(payment.payment_title||'اطلاعات پرداخت')+'</b><p>صاحب حساب: '+esc(payment.account_holder||'—')+'</p><p>شماره کارت: <b dir="ltr">'+esc(displayCard(payment.card_number)||'هنوز تنظیم نشده')+'</b></p><p>شبا: '+esc(payment.iban||'—')+'</p><small>'+esc(payment.instructions||'پس از پرداخت، رسید را در همین فرم بارگذاری کنید.')+'</small>';
+ }).catch(error=>{const host=layer.querySelector('#asrar-order-payment-info');if(host)host.innerHTML='<b>اطلاعات پرداخت موقتاً در دسترس نیست.</b>'});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!canOrder)return toast('ثبت سفارش ممکن نیست؛ موجودی محصول صفر است.',true);
+  if(form.dataset.busy==='1')return;
+  const data=new FormData(form),quantity=Math.floor(Number(data.get('quantity'))),name=String(data.get('customer_name')||'').trim(),phone=digits(data.get('customer_phone')).replace(/\D/g,''),address=String(data.get('address')||'').trim(),notes=String(data.get('notes')||'').trim(),discount=String(data.get('discount_code')||'').trim().toUpperCase(),file=data.get('receipt');
+  if(!name||!phone||!address)return toast('نام، شماره تماس و نشانی را کامل کنید.',true);
+  if(!Number.isInteger(quantity)||quantity<1||quantity>stock)return toast('تعداد سفارش از موجودی بیشتر است یا معتبر نیست.',true);
+  const ext=receiptExtension(file);
+  if(!file||!ext||file.size<1||file.size>5242880)return toast('فیش پرداخت باید JPG، PNG، WEBP یا PDF و حداکثر ۵ مگابایت باشد.',true);
+  form.dataset.busy='1';
+  const submit=form.querySelector('button[type="submit"]');
+  if(submit){submit.disabled=true;submit.textContent='در حال ثبت سفارش و ارسال رسید…'}
+  let orderId='',uploadedPath='';
+  try{
+   const total=price*quantity;
+   const created=await client.from('asrar_orders').insert({user_id:S.user.id,product_id:p.id,product_title:p.title,unit_price:price,quantity,total_amount:total,customer_name:name,customer_phone:phone,shipping_address:address,notes,discount_code:discount,status:'new',payment_status:'unpaid'}).select('id,order_number').single();
+   if(created.error||!created.data?.id)throw created.error||new Error('شناسه سفارش دریافت نشد.');
+   orderId=created.data.id;
+   const path=S.user.id+'/'+orderId+'/'+Date.now()+'.'+ext;
+   const uploaded=await client.storage.from('asrar-receipts').upload(path,file,{upsert:false,contentType:file.type});
+   if(uploaded.error){
+    toast('سفارش '+(created.data.order_number||'')+' ثبت شد، اما ارسال رسید ناموفق بود. از بخش سفارش‌های من دوباره رسید را بفرستید.',true);
+    await orders(orderId);
+    return;
+   }
+   uploadedPath=uploaded.data.path;
+   const saved=await client.from('asrar_orders').update({receipt_url:uploadedPath}).eq('id',orderId).eq('user_id',S.user.id).select('id').maybeSingle();
+   if(saved.error||!saved.data){
+    const cleanup=await client.storage.from('asrar-receipts').remove([uploadedPath]);
+    toast('سفارش ثبت شد، اما اتصال رسید به سفارش ناموفق بود؛ از بخش سفارش‌های من دوباره ارسال کنید.'+(cleanup.error?' فایل موقت هم پاک نشد.':''),true);
+    uploadedPath='';
+    await orders(orderId);
+    return;
+   }
+   uploadedPath='';
+   toast('سفارش و رسید پرداخت با هم ثبت شدند: '+(created.data.order_number||''));
+   await orders(orderId);
+  }catch(err){
+   if(uploadedPath)await client.storage.from('asrar-receipts').remove([uploadedPath]);
+   toast((orderId?'سفارش ثبت شد، اما ارسال رسید کامل نشد: ':'ثبت سفارش انجام نشد: ')+(err.message||'خطای نامشخص'),true);
+   if(orderId)await orders(orderId);
+  }finally{
+   form.dataset.busy='0';
+   if(submit&&submit.isConnected){submit.disabled=false;submit.textContent='ثبت سفارش و ارسال رسید'}
+  }
+ });
 }
-async function orders(focusId){let r=await client.from('asrar_orders').select('*').eq('user_id',S.user.id).order('created_at',{ascending:false}).limit(50),pay=await client.from('asrar_payment_settings').select('*').eq('id',true).maybeSingle();if(r.error)return frame('سفارش‌های من','<p class="asrar-error">دریافت سفارش‌ها انجام نشد.</p>');let x=pay.data||{},h='<div class="asrar-payment-info"><b>'+esc(x.payment_title||'اطلاعات پرداخت')+'</b><p>صاحب حساب: '+esc(x.account_holder||'—')+'</p><p>شماره کارت: '+esc(x.card_number||'هنوز تنظیم نشده')+'</p><p>شبا: '+esc(x.iban||'—')+'</p><small>'+esc(x.instructions||'پس از پرداخت، رسید سفارش را ارسال کنید.')+'</small></div>';h+=(r.data||[]).map(o=>'<article class="asrar-card" data-notification-target-id="'+esc(o.id)+'"><div><b>'+esc(o.product_title)+'</b><p>'+esc(o.order_number||o.id)+'</p><small>'+new Date(o.created_at).toLocaleString('fa-IR')+'</small><span class="asrar-status">'+esc(o.status)+' · '+esc(o.payment_status)+'</span>'+(o.receipt_url?'<small>رسید ارسال شده</small>':(o.status==='new'?'<button data-order-receipt="'+o.id+'">بارگذاری رسید پرداخت</button>':''))+'</div><div class="asrar-card-side"><b>'+money(o.total_amount)+' تومان</b></div></article>').join('')||'<p class="asrar-muted">سفارشی ثبت نشده است.</p>';frame('سفارش‌های من',h);focusNotificationTarget(focusId)}
+async function orders(focusId){let r=await client.from('asrar_orders').select('*').eq('user_id',S.user.id).order('created_at',{ascending:false}).limit(50),pay=await client.from('asrar_payment_settings').select('*').eq('id',true).maybeSingle();if(r.error)return frame('سفارش‌های من','<p class="asrar-error">دریافت سفارش‌ها انجام نشد.</p>');let x=paymentDetails(pay.data),h='<div class="asrar-payment-info"><b>'+esc(x.payment_title||'اطلاعات پرداخت')+'</b><p>صاحب حساب: '+esc(x.account_holder||'—')+'</p><p>شماره کارت: '+esc(displayCard(x.card_number)||'هنوز تنظیم نشده')+'</p><p>شبا: '+esc(x.iban||'—')+'</p><small>'+esc(x.instructions||'پس از پرداخت، رسید سفارش را ارسال کنید.')+'</small></div>';h+=(r.data||[]).map(o=>'<article class="asrar-card" data-notification-target-id="'+esc(o.id)+'"><div><b>'+esc(o.product_title)+'</b><p>'+esc(o.order_number||o.id)+'</p><small>'+new Date(o.created_at).toLocaleString('fa-IR')+'</small><span class="asrar-status">'+esc(o.status)+' · '+esc(o.payment_status)+'</span>'+(o.receipt_url?'<small>رسید ارسال شده</small>':(o.status==='new'||o.status==='reviewing'?'<button data-order-receipt="'+o.id+'">بارگذاری دوباره رسید پرداخت</button>':''))+'</div><div class="asrar-card-side"><b>'+money(o.total_amount)+' تومان</b></div></article>').join('')||'<p class="asrar-muted">سفارشی ثبت نشده است.</p>';frame('سفارش‌های من',h);focusNotificationTarget(focusId)}
 async function support(id){
  const all=await client.from('asrar_support_threads').select('*').eq('user_id',S.user.id).order('updated_at',{ascending:false});
  if(all.error)return frame('پیام به مدیریت','<p class="asrar-error">دریافت گفت‌وگو انجام نشد: '+esc(all.error.message)+'</p>');
@@ -471,7 +531,11 @@ async function contentEditorMarkup(){
 async function adminPage(tab,focusId){
 if(!S.admin)return gateView('admin');
 if(tab!=='modal-content')modalEditorDataCache=null;
-const tabs=[['dashboard','نمای کلی'],['media','مدیریت تصویر سیستم'],['modal-content','محتوای مودال‌ها'],['dalil-images','تصاویر دلیل الحیران'],['products','محصولات و موجودی'],['orders','سفارش‌ها'],['plans','قیمت اشتراک'],['subreqs','فیش اشتراک'],['discounts','کدهای تخفیف'],['users','کاربران و دسترسی'],['support','پیام‌ها'],['notifications','اعلان‌ها'],['payments','تنظیمات پرداخت'],['content','محتوا']];
+const tabGroups=[
+ {title:'مدیریت عملیاتی و ساختاری سیستم',items:[['media','تصاویر سیستم'],['modal-content','مودال‌ها و محتوای آن‌ها'],['dalil-images','تصاویر دلیل‌الحیران'],['content','متن و محتوای عمومی'],['products','محصولات و موجودی'],['payments','تنظیمات پرداخت'],['plans','قیمت اشتراک'],['discounts','کدهای تخفیف']]},
+ {title:'روابط عمومی و مدیریت کاربران',items:[['notifications','صندوق ورودی'],['orders','سفارش‌های محصولات'],['subreqs','درخواست‌های اشتراک'],['support','پیام‌ها و بازخورد'],['users','کاربران و سوابق']]}
+];
+const adminNav='<nav class="asrar-admin-nav"><button type="button" class="asrar-admin-dashboard '+(tab==='dashboard'?'active':'')+'" data-admin-tab="dashboard">نمای کلی</button>'+tabGroups.map(group=>'<section class="asrar-admin-nav-group"><h4>'+group.title+'</h4><div class="asrar-admin-tabs">'+group.items.map(x=>'<button type="button" class="'+(tab===x[0]?'active':'')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></section>').join('')+'</nav>';
 const moneyText=v=>money(v==null?0:v);
 const dateText=v=>v?new Date(v).toLocaleString('fa-IR'):'هنوز ثبت نشده';
 const fail=(r,label)=>{if(r?.error)throw new Error(label+': '+r.error.message);return r};
@@ -548,21 +612,36 @@ body='<div class="asrar-row"><b>درخواست‌های کاربران</b><span 
 body+=(r.data||[]).map(t=>{const p=peopleById.get(t.user_id)||{};return '<div class="asrar-row"><div><b>'+esc(t.subject)+'</b><small>'+esc(p.name||'کاربر')+' · '+esc(p.phone||'')+' · '+esc(t.status)+' · '+new Date(t.updated_at).toLocaleString('fa-IR')+'</small></div><button data-thread="'+t.id+'">باز کردن گفت‌وگو</button></div>'}).join('')||'<p class="asrar-muted">گفت‌وگویی ثبت نشده است.</p>';
 }
 else if(tab==='notifications'){
- const rows=await window.ASRARNotifications.list(150);
- const unreadCount=rows.filter(n=>!n.read_at).length;
- const routeLabel=n=>n.notification_type==='message'?'رفتن به پیام‌ها':n.notification_type?.startsWith('subscription_')?'رفتن به فیش‌های اشتراک':n.notification_type?.startsWith('product_')?'رفتن به سفارش‌ها':'مشاهده';
- body=(unreadCount?'<div class="asrar-row"><b>اعلان‌ها · '+unreadCount+' خوانده‌نشده</b><button type="button" class="asrar-secondary" data-mark-all-notifications>همه را خواندم</button></div>':'<div class="asrar-row"><b>سوابق اعلان‌ها</b></div>')+rows.map(n=>{const unread=!n.read_at;return '<article class="asrar-row asrar-notification-row"><div class="asrar-notification-copy"><b>'+esc(n.title||'اعلان جدید')+'</b><small>'+new Date(n.created_at).toLocaleString('fa-IR')+'</small></div><div class="asrar-card-side">'+(unread?'<span class="asrar-notif-unread"><i class="asrar-notif-unread-dot"></i>خوانده‌نشده</span>':'<span class="asrar-status">خوانده‌شده</span>')+'<button data-notification-id="'+esc(n.id)+'" data-notification-read="'+String(unread)+'" data-notification-type="'+esc(n.notification_type||'message')+'" data-notification-related="'+esc(n.related_id||n.thread_id||'')+'" data-notification-thread="'+esc(n.thread_id||'')+'">'+(unread?'خواندم و مشاهده':routeLabel(n))+'</button></div></article>'}).join('')||'<p class="asrar-muted">اعلانی ثبت نشده است.</p>';
+ const [notifications,orderResult,subscriptionResult,supportResult]=await Promise.all([
+  window.ASRARNotifications.list(150),
+  client.from('asrar_orders').select('id,order_number,product_title,customer_name,created_at,status,receipt_url').in('status',['new','reviewing']).order('created_at',{ascending:false}).limit(150),
+  client.from('asrar_subscription_requests').select('id,plan_title,amount,created_at,status,receipt_url').eq('status','pending').order('created_at',{ascending:false}).limit(150),
+  client.from('asrar_support_threads').select('id,subject,updated_at,status').neq('status','closed').order('updated_at',{ascending:false}).limit(150)
+ ]);
+ fail(orderResult,'دریافت سفارش‌های فعال');fail(subscriptionResult,'دریافت درخواست‌های اشتراک فعال');fail(supportResult,'دریافت گفت‌وگوهای فعال');
+ const groups=window.ASRARAdminInbox.groupAll(notifications);
+ const byKey=new Map(groups.map(g=>[g.kind+':'+(g.kind==='message'?g.threadId:g.relatedId),g]));
+ const entries=[
+  ...(orderResult.data||[]).map(o=>{const g=byKey.get('product:'+o.id);return {kind:'product',id:o.id,title:'سفارش '+(o.product_title||'محصول')+' · '+(o.order_number||''),meta:(o.customer_name||'کاربر')+' · '+(o.receipt_url?'رسید دریافت شده':'در انتظار رسید')+' · '+(o.status==='reviewing'?'در حال بررسی':'جدید'),createdAt:o.created_at,unreadIds:g?.unreadIds||[]}}),
+  ...(subscriptionResult.data||[]).map(x=>{const g=byKey.get('subscription:'+x.id);return {kind:'subscription',id:x.id,title:'اشتراک '+(x.plan_title||'درخواست جدید'),meta:moneyText(x.amount)+' تومان · '+(x.receipt_url?'فیش دریافت شده':'در انتظار فیش'),createdAt:x.created_at,unreadIds:g?.unreadIds||[]}}),
+  ...(supportResult.data||[]).map(t=>{const g=byKey.get('message:'+t.id);return {kind:'message',id:t.id,title:t.subject||'پیام کاربر',meta:g?.unreadIds?.length?'پیام جدید · نیازمند پاسخ':'در انتظار رسیدگی',createdAt:t.updated_at,unreadIds:g?.unreadIds||[]}})
+ ].sort((a,b)=>Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0));
+ const unreadCount=entries.reduce((sum,item)=>sum+item.unreadIds.length,0);
+ body=(entries.length?'<div class="asrar-row"><b>صندوق ورودی فعال · '+entries.length+' مورد</b>'+(unreadCount?'<button type="button" class="asrar-secondary" data-mark-all-notifications>همه را خواندم</button>':'')+'</div>':'<div class="asrar-card"><b>صندوق ورودی فعال خالی است.</b><p class="asrar-muted">موارد رسیدگی‌شده در سوابق بخش تخصصی خودشان باقی می‌مانند.</p></div>')+entries.map(item=>'<article class="asrar-row asrar-notification-row"><div class="asrar-notification-copy"><b>'+esc(item.title)+'</b><small>'+esc(item.meta)+' · '+new Date(item.createdAt).toLocaleString('fa-IR')+'</small></div><div class="asrar-card-side">'+(item.unreadIds.length?'<span class="asrar-notif-unread"><i class="asrar-notif-unread-dot"></i>اعلان جدید</span>':'<span class="asrar-status">در فهرست رسیدگی</span>')+'<button data-inbox-open="true" data-inbox-kind="'+item.kind+'" data-inbox-id="'+esc(item.id)+'" data-notification-ids="'+esc(JSON.stringify(item.unreadIds))+'">باز کردن بخش مربوط</button></div></article>').join('');
  }
 else if(tab==='payments'){
-const r=fail(await client.from('asrar_payment_settings').select('*').eq('id',true).maybeSingle(),'دریافت تنظیمات پرداخت'),x=r.data||{};
-body='<form id="asrar-payment-form" class="asrar-form"><label>عنوان پرداخت<input name="payment_title" required maxlength="100" value="'+esc(x.payment_title||'پرداخت کارت به کارت')+'"></label><label>صاحب حساب<input name="account_holder" maxlength="100" value="'+esc(x.account_holder||'')+'"></label><label>شماره کارت<input name="card_number" inputmode="numeric" maxlength="19" value="'+esc(x.card_number||'')+'"></label><label>شبا<input name="iban" maxlength="26" value="'+esc(x.iban||'')+'"></label><label>راهنمای پرداخت<textarea name="instructions" maxlength="2000">'+esc(x.instructions||'')+'</textarea></label><label>تلفن پشتیبانی<input name="support_phone" inputmode="tel" maxlength="20" value="'+esc(x.support_phone||'')+'"></label><button type="submit" class="asrar-primary">ذخیره تنظیمات پرداخت</button></form>';
+const r=fail(await client.from('asrar_payment_settings').select('*').eq('id',true).maybeSingle(),'دریافت تنظیمات پرداخت');
+const seeded=await client.from('asrar_payment_settings').upsert({id:true,account_holder:FIXED_PAYMENT.account_holder,card_number:FIXED_PAYMENT.card_number},{onConflict:'id'}).select('*').single();
+if(seeded.error)throw new Error('ذخیره دائمی شماره کارت ثابت ناموفق بود: '+seeded.error.message);
+const x={...(r.data||{}),...(seeded.data||{}),...FIXED_PAYMENT};
+body='<form id="asrar-payment-form" class="asrar-form"><div class="asrar-card"><b>اطلاعات کارت ثابت برای خرید محصول و اشتراک</b><p class="asrar-muted">این دو مقدار ثابت هستند و از این بخش قابل تغییر نیستند.</p></div><label>عنوان پرداخت<input name="payment_title" required maxlength="100" value="'+esc(x.payment_title||'پرداخت کارت به کارت')+'"></label><label>نام صاحب کارت · ثابت<input name="account_holder" value="'+esc(FIXED_PAYMENT.account_holder)+'" readonly></label><label>شماره کارت · ثابت<input name="card_number" value="'+esc(displayCard(FIXED_PAYMENT.card_number))+'" readonly dir="ltr"></label><label>شبا<input name="iban" maxlength="26" value="'+esc(x.iban||'')+'"></label><label>راهنمای پرداخت<textarea name="instructions" maxlength="2000">'+esc(x.instructions||'')+'</textarea></label><label>تلفن پشتیبانی<input name="support_phone" inputmode="tel" maxlength="20" value="'+esc(x.support_phone||'')+'"></label><button type="submit" class="asrar-primary">ذخیره سایر تنظیمات پرداخت</button></form>';
 }
 else if(tab==='content')body=await contentEditorMarkup();
 else throw new Error('بخش مدیریت شناخته نشد.');
-frame('کنترل پنل مدیریت','<nav class="asrar-admin-tabs">'+tabs.map(x=>'<button type="button" class="'+(tab===x[0]?'active':'')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>').join('')+'</nav><section class="asrar-admin-body">'+body+'</section>');
+frame('کنترل پنل مدیریت',adminNav+'<section class="asrar-admin-body">'+body+'</section>');
 if(tab==='notifications')window.ASRARNotifications.refresh().catch(e=>console.warn('Notification badge refresh failed',e));if(focusId)focusNotificationTarget(focusId);
 }catch(err){
-frame('کنترل پنل مدیریت','<nav class="asrar-admin-tabs">'+tabs.map(x=>'<button type="button" class="'+(tab===x[0]?'active':'')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>').join('')+'</nav><section class="asrar-admin-body"><div class="asrar-card"><b>بارگذاری این بخش انجام نشد</b><p>'+esc(err?.message||'خطای نامشخص')+'</p><button type="button" data-admin-tab="'+tab+'">تلاش دوباره</button></div></section>');
+frame('کنترل پنل مدیریت',adminNav+'<section class="asrar-admin-body"><div class="asrar-card"><b>بارگذاری این بخش انجام نشد</b><p>'+esc(err?.message||'خطای نامشخص')+'</p><button type="button" data-admin-tab="'+tab+'">تلاش دوباره</button></div></section>');
 toast('خطا در دریافت اطلاعات پنل مدیریت: '+(err?.message||'خطای نامشخص'),true);
 }
 }
@@ -635,10 +714,21 @@ if(b.hasAttribute('data-mark-all-notifications')){
     catch(err){b.disabled=false;toast('خوانده‌شدن اعلان‌ها انجام نشد: '+(err.message||'خطای نامشخص'),true)}
     return
    }
+  if(b.dataset.inboxOpen==='true'){
+   const kind=b.dataset.inboxKind,id=b.dataset.inboxId;
+   let notificationIds=[];try{const parsed=JSON.parse(b.dataset.notificationIds||'[]');if(Array.isArray(parsed))notificationIds=[...new Set(parsed.map(String).filter(Boolean))]}catch(error){}
+   try{for(const notificationId of notificationIds)await window.ASRARNotifications.markOne(notificationId)}
+   catch(err){toast('وضعیت اعلان تأیید نشد: '+(err.message||'خطای نامشخص'),true);return}
+   if(kind==='message'){adminThread(id);return}
+   if(kind==='subscription'){adminPage('subreqs',id);return}
+   if(kind==='product'){adminPage('orders',id);return}
+   toast('مقصد این درخواست مشخص نیست.',true);return
+  }
   if(b.dataset.notificationId){
    const id=b.dataset.notificationId,type=b.dataset.notificationType||'message',thread=b.dataset.notificationThread||'',related=b.dataset.notificationRelated||'';
-   try{if(b.dataset.notificationRead==='true')await window.ASRARNotifications.markOne(id);else await window.ASRARNotifications.refresh()}
-   catch(err){toast('وضعیت همین اعلان تأیید نشد: '+(err.message||'خطای نامشخص'),true);return}
+   let notificationIds=[id];try{const parsed=JSON.parse(b.dataset.notificationIds||'[]');if(Array.isArray(parsed)&&parsed.length)notificationIds=[...new Set(parsed.map(String).filter(Boolean))]}catch(error){}
+   try{if(b.dataset.notificationRead==='true'){for(const notificationId of notificationIds)await window.ASRARNotifications.markOne(notificationId)}else await window.ASRARNotifications.refresh()}
+   catch(err){toast('وضعیت اعلان تأیید نشد: '+(err.message||'خطای نامشخص'),true);return}
    if(S.admin){
     if(type==='message'&&thread){adminThread(thread);return}
     if(type.startsWith('subscription_')){adminPage('subreqs',related);return}
@@ -744,7 +834,7 @@ if(f.id==='asrar-raml-question-form'){e.preventDefault();try{const d=new FormDat
 if(f.id==='asrar-mokashefe-house-form'){e.preventDefault();try{const d=new FormData(f),id=Number(d.get('house_id')),payload={};['name','persianName','arabicName','houseArabicName','arabicText','persianText','summary','shortResult','conclusion'].forEach(k=>payload[k]=d.get(k));await window.ASRAR_MODAL_EDITOR_API.saveMokashefeHouse(id,payload);selectedMokashefeHouseId=id;modalEditorDataCache=null;toast('متن خانه مکاشفه ذخیره شد.');adminPage('modal-content')}catch(err){toast('ذخیره خانه مکاشفه ناموفق بود: '+(err.message||'خطای نامشخص'),true)}return}
 if(f.id==='asrar-asma-entry-form'){e.preventDefault();try{const d=new FormData(f),key=Number(d.get('asma_key'));await window.ASRAR_MODAL_EDITOR_API.saveAsmaEntry(key,d.get('asma_value'));selectedAsmaKey=key;modalEditorDataCache=null;toast('نام اسماء ذخیره شد.');adminPage('modal-content')}catch(err){toast('ذخیره اسماء ناموفق بود: '+(err.message||'خطای نامشخص'),true)}return}
 if(f.id==='asrar-result-text-form'){e.preventDefault();try{const d=new FormData(f),type=d.get('result_type'),id=Number(d.get('result_number'));await window.ASRAR_MODAL_EDITOR_API.saveResultText(type,id,d.get('result_value'));selectedResultType=type;selectedResultNumber=id;modalEditorDataCache=null;toast('متن پاسخ ذخیره شد.');adminPage('modal-content')}catch(err){toast('ذخیره متن پاسخ ناموفق بود: '+(err.message||'خطای نامشخص'),true)}return}
-if(f.id==='asrar-payment-form'){e.preventDefault();if(f.dataset.busy==='1')return;f.dataset.busy='1';const submitButton=f.querySelector('button[type="submit"]');if(submitButton)submitButton.disabled=true;try{const d=new FormData(f),paymentTitle=String(d.get('payment_title')||'').trim(),holder=String(d.get('account_holder')||'').trim(),card=digits(d.get('card_number')).replace(/\D/g,''),iban=String(d.get('iban')||'').toUpperCase().replace(/\s/g,''),instructions=String(d.get('instructions')||''),phone=digits(d.get('support_phone')).replace(/\D/g,'');if(!paymentTitle||paymentTitle.length>100||instructions.length>2000)throw new Error('عنوان پرداخت یا راهنمای پرداخت معتبر نیست.');if(card&&!/^\d{16}$/.test(card))throw new Error('شماره کارت باید دقیقاً ۱۶ رقم باشد.');if(iban&&!/^IR\d{24}$/.test(iban))throw new Error('شماره شبا باید با IR و ۲۴ رقم ادامه یابد.');if(phone&&!/^\d{10,15}$/.test(phone))throw new Error('تلفن پشتیبانی باید بین ۱۰ تا ۱۵ رقم باشد.');if((card||iban)&&!holder)throw new Error('نام صاحب حساب برای اطلاعات پرداخت الزامی است.');if(!card&&!iban)throw new Error('حداقل شماره کارت یا شماره شبا باید ثبت شود.');const r=await client.from('asrar_payment_settings').upsert({id:true,payment_title:paymentTitle,account_holder:holder,card_number:card,iban,instructions,support_phone:phone,updated_at:new Date().toISOString()},{onConflict:'id'}).select('id').maybeSingle();if(r.error||!r.data)throw r.error||new Error('ذخیره تنظیمات پرداخت تأیید نشد.');toast('تنظیمات پرداخت ذخیره شد.')}catch(err){toast('ذخیره تنظیمات پرداخت ناموفق بود: '+(err.message||'خطای نامشخص'),true)}finally{f.dataset.busy='0';if(submitButton)submitButton.disabled=false}}
+if(f.id==='asrar-payment-form'){e.preventDefault();if(f.dataset.busy==='1')return;f.dataset.busy='1';const submitButton=f.querySelector('button[type="submit"]');if(submitButton)submitButton.disabled=true;try{const d=new FormData(f),paymentTitle=String(d.get('payment_title')||'').trim(),holder=FIXED_PAYMENT.account_holder,card=FIXED_PAYMENT.card_number,iban=String(d.get('iban')||'').toUpperCase().replace(/\s/g,''),instructions=String(d.get('instructions')||''),phone=digits(d.get('support_phone')).replace(/\D/g,'');if(!paymentTitle||paymentTitle.length>100||instructions.length>2000)throw new Error('عنوان پرداخت یا راهنمای پرداخت معتبر نیست.');if(holder!==FIXED_PAYMENT.account_holder||card!==FIXED_PAYMENT.card_number)throw new Error('شماره کارت و نام صاحب کارت ثابت هستند.');if(card&&!/^\d{16}$/.test(card))throw new Error('شماره کارت باید دقیقاً ۱۶ رقم باشد.');if(iban&&!/^IR\d{24}$/.test(iban))throw new Error('شماره شبا باید با IR و ۲۴ رقم ادامه یابد.');if(phone&&!/^\d{10,15}$/.test(phone))throw new Error('تلفن پشتیبانی باید بین ۱۰ تا ۱۵ رقم باشد.');if((card||iban)&&!holder)throw new Error('نام صاحب حساب برای اطلاعات پرداخت الزامی است.');if(!card&&!iban)throw new Error('حداقل شماره کارت یا شماره شبا باید ثبت شود.');const r=await client.from('asrar_payment_settings').upsert({id:true,payment_title:paymentTitle,account_holder:holder,card_number:card,iban,instructions,support_phone:phone,updated_at:new Date().toISOString()},{onConflict:'id'}).select('id').maybeSingle();if(r.error||!r.data)throw r.error||new Error('ذخیره تنظیمات پرداخت تأیید نشد.');toast('تنظیمات پرداخت ذخیره شد.')}catch(err){toast('ذخیره تنظیمات پرداخت ناموفق بود: '+(err.message||'خطای نامشخص'),true)}finally{f.dataset.busy='0';if(submitButton)submitButton.disabled=false}}
 });
 document.addEventListener('click',e=>{const bell=e.target.closest('#hdrBell');if(!bell)return;e.preventDefault();e.stopImmediatePropagation();if(!S.user){gateView('login');return}open('notifications').catch(err=>toast('باز کردن اعلان‌ها ناموفق بود: '+(err.message||'خطای نامشخص'),true))},true);
 document.addEventListener('click',e=>{let rules=e.target.closest('[data-go="rules"]');if(rules){e.preventDefault();e.stopImmediatePropagation();if(S.user)showRules();else gateView('rules');return}let r=e.target.closest('[data-go="cafe"],[data-go="prof"],[data-go="shop"]');if(r){e.preventDefault();e.stopImmediatePropagation();open(r.dataset.go==='prof'?'profile':r.dataset.go==='shop'?'shop':'wallet');return}let m=e.target.closest('[data-md]');},true);
