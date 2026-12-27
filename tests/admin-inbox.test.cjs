@@ -25,7 +25,7 @@ test('different order IDs remain separate inbox items',()=>{
 
 test('a later receipt stays grouped with an already-read order alert',()=>{
  const groups=inbox.groupUnread([{id:'order-read',notification_type:'product_order',related_id:'o3',read_at:'2026-12-27T01:00:00Z'},{id:'receipt-new',notification_type:'product_receipt',related_id:'o3',read_at:null,created_at:'2026-12-27T01:01:00Z'}]);
- assert.equal(groups.length,1);assert.equal(groups[0].title,'سفارش محصول · رسید پرداخت دریافت شد');assert.deepEqual(groups[0].ids,['receipt-new']);
+ assert.equal(groups.length,1);assert.equal(groups[0].title,'سفارش محصول · رسید پرداخت دریافت شد');assert.deepEqual(groups[0].unreadIds,['receipt-new']);assert.deepEqual(groups[0].ids,['receipt-new','order-read']);
 });
 
 test('active inbox groups read and unread events until specialist handling',()=>{
