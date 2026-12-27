@@ -253,4 +253,4 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 #asrar-platform-layer #asrar-order-form input,#asrar-platform-layer #asrar-order-form textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:46px;touch-action:auto;pointer-events:auto;user-select:text;-webkit-user-select:text}
 #asrar-platform-layer #asrar-order-form textarea{min-height:72px;resize:vertical}
 #asrar-platform-layer #asrar-order-form input[type=file]{padding:10px;min-height:48px}
-@media(max-width:420px){.asrar-order-product-summary{grid-template-columns:84px minmax(0,1fr);gap:9px}.asrar-order-product-image{width:84px;height:96px}}
+@media(max-width:420px){.asrar-order-product-summary{grid-template-columns:96px minmax(0,1fr);gap:9px}.asrar-order-product-image{width:96px;height:112px}}
