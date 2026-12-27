@@ -39,7 +39,9 @@ test('user reads are scoped to one notification and that user', async () => {
   await notifications.markOne('notice-1');
   const q = lastQuery(client);
   assert.equal(q.table, 'asrar_notifications');
-  assert.deepEqual(q.ops.find(x => x[0] === 'update'), ['update', { read_at: q.ops.find(x => x[0] === 'update')[1].read_at }]);
+  const update = q.ops.find(x => x[0] === 'update');
+  assert.equal(update[0], 'update');
+  assert.equal(typeof update[1].read_at, 'string');
   assert.ok(q.ops.some(x => x[0] === 'eq' && x[1] === 'id' && x[2] === 'notice-1'));
   assert.ok(q.ops.some(x => x[0] === 'eq' && x[1] === 'recipient_role' && x[2] === 'user'));
   assert.ok(q.ops.some(x => x[0] === 'eq' && x[1] === 'recipient_id' && x[2] === 'user-17'));
