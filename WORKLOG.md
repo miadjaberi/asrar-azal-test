@@ -433,3 +433,15 @@
 - **مرز دیتابیس:** هیچ SQL، migration، trigger، policy، داده، Storage، Secret، Auth یا OTP در این بازسازی تغییر نکرده است. توابع فعلی اعلان و ساختار موجود دیتابیس حفظ شده‌اند تا پیش از بکاپ قابل‌بازیابی، تغییر ساختاری انجام نشود.
 - وضعیت: پیاده‌سازی روی شاخه آزمایشی انجام شده؛ هنوز PR/CI، انتشار Pages و آزمون گوشی تأیید نشده‌اند. این گزارش ادعای رفع قطعی باگ یا تکمیل سامانه نیست.
 - بازگشت در صورت ادغام: `git revert -m 1 <MERGE_COMMIT_SHA_OF_NOTIFICATION_REBUILD_PR>`؛ تا پیش از ادغام، `main` و نسخه زنده دست‌نخورده می‌مانند.
+
+
+## 2026-12-27 — انتشار بازسازی یکپارچه اعلان‌ها در محیط آزمایشی
+
+- PR #31 با عنوان `Rebuild notifications as one isolated service` با روش merge commit ادغام شد: https://github.com/miadjaberi/asrar-azal-test/pull/31
+- Merge commit: `7f0eb0ed1a2b9dec753a9ea6a51fdb0962ba91e2`.
+- CI نهایی روی همان SHA موفق شد: run `52058925429`.
+- GitHub Pages deployment روی همان SHA موفق شد: run `52058924466`.
+- لینک آزمون نسخه آزمایشی: https://miadjaberi.github.io/asrar-azal-test/?v=notif-rebuild-20261227
+- این انتشار فقط در مخزن آزمایشی است؛ هیچ تغییری در مخزن اصلی `asrar-azal` یا ساختار/داده‌های Supabase، Storage، Secrets، Auth یا OTP انجام نشد.
+- آزمون واقعی گوشی هنوز انجام نشده است. CI و Pages موفقیت فنی انتشار را نشان می‌دهند، نه تأیید رفتار روی گوشی. نتیجه نهایی فقط پس از آزمون مالک ثبت می‌شود.
+- بازگشت در صورت نیاز: `git revert -m 1 7f0eb0ed1a2b9dec753a9ea6a51fdb0962ba91e2`؛ سپس CI و Pages دوباره بررسی شوند.
