@@ -58,6 +58,7 @@ test('notification history does not request or expose message body', async () =>
   assert.match(selection, /read_at/);
   assert.doesNotMatch(selection, /body/);
   assert.ok(q.ops.some(x => x[0] === 'eq' && x[1] === 'recipient_id' && x[2] === 'user-22'));
+  assert.equal(client.queries.some(query => query.ops.some(op => op[0] === 'update')), false, 'opening history must never mark rows read');
   await notifications.stop();
 });
 
