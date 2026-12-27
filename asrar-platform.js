@@ -206,8 +206,7 @@ async function support(id){
  const t=(all.data||[]).find(x=>x.id===id);
  if(!t)return frame('پیام به مدیریت','<p class="asrar-error">این گفت‌وگو در حساب شما پیدا نشد.</p><button data-view="support">بازگشت به درخواست‌ها</button>');
  S.thread=t.id;
- const read=await client.from('asrar_notifications').update({read_at:new Date().toISOString()}).eq('thread_id',t.id).eq('recipient_role','user').is('read_at',null);
- if(read.error)toast('گفت‌وگو باز شد؛ به‌روزرسانی وضعیت اعلان انجام نشد.',true);
+
  const m=await client.from('asrar_support_messages').select('*').eq('thread_id',t.id).order('created_at');
  if(m.error)return frame('پیام به مدیریت','<p class="asrar-error">دریافت پیام‌ها ناموفق بود: '+esc(m.error.message)+'</p>');
  const h=(m.data||[]).map(x=>'<div class="asrar-chat '+(x.is_admin?'admin':'')+'"><p>'+esc(x.body)+'</p><small>'+(x.is_admin?'مدیریت':'شما')+' · '+new Date(x.created_at).toLocaleString('fa-IR')+'</small></div>').join('')||'<p class="asrar-muted">هنوز پیامی ثبت نشده است.</p>';
