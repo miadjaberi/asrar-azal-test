@@ -158,14 +158,18 @@ async function orderProduct(id){
  if(r.error||!r.data)return toast('محصول در دسترس نیست.',true);
  const p=r.data,stock=Math.max(0,Number(p.stock)||0),canOrder=stock>0;
  const price=Number(p.sale_price)>0&&Number(p.sale_price)<Number(p.price)?p.sale_price:p.price;
- const paymentResult=await client.from('asrar_payment_settings').select('payment_title,account_holder,card_number,iban,instructions').eq('id',true).maybeSingle();
- const payment=paymentResult.data||{};
  const image=p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.title)+'" loading="eager" decoding="async">':'<span>تصویر محصول ثبت نشده</span>';
- const paymentInfo='<div class="asrar-payment-info"><b>'+esc(payment.payment_title||'اطلاعات پرداخت')+'</b><p>صاحب حساب: '+esc(payment.account_holder||'—')+'</p><p>شماره کارت: <b dir="ltr">'+esc(payment.card_number||'هنوز تنظیم نشده')+'</b></p><p>شبا: '+esc(payment.iban||'—')+'</p><small>'+esc(payment.instructions||'پس از پرداخت، رسید را در همین فرم بارگذاری کنید.')+'</small></div>';
+ const paymentInfo='<div id="asrar-order-payment-info" class="asrar-payment-info"><b>اطلاعات پرداخت</b><p>در حال دریافت اطلاعات پرداخت…</p></div>';
  const disabled=canOrder?'':'disabled';
  frame('فرم کامل خرید اینترنتی','<section class="asrar-product-detail asrar-order-form-shell"><article class="asrar-card asrar-order-product-summary"><div class="asrar-order-product-image">'+image+'</div><div class="asrar-order-product-copy"><b>'+esc(p.title)+'</b><p>'+esc(p.description||'')+'</p>'+(price>0?'<strong>'+money(price)+' تومان · هر عدد</strong>':'<p class="asrar-muted">قیمت این محصول هنوز اعلام نشده است.</p>')+'<small class="asrar-muted">'+(canOrder?'موجودی قابل سفارش: '+money(stock)+' عدد':'موجودی این محصول صفر است؛ ثبت سفارش تا ثبت موجودی فعال نخواهد شد.')+'</small></div></article>'+paymentInfo+'<form id="asrar-order-form" class="asrar-form" autocomplete="on"><label>نام گیرنده<input name="customer_name" autocomplete="name" maxlength="120" required value="'+esc(S.profile?.name||'')+'" '+disabled+'></label><label>شماره تماس<input name="customer_phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required value="'+esc(S.profile?.phone||'')+'" '+disabled+'></label><label>تعداد<input name="quantity" type="number" inputmode="numeric" min="1" max="'+Math.max(1,Math.min(50,stock))+'" value="1" required '+disabled+'></label><label>کد تخفیف (اختیاری)<input name="discount_code" maxlength="60" autocomplete="off" '+disabled+'></label><label>نشانی کامل تحویل<textarea name="address" autocomplete="street-address" required rows="3" maxlength="1000" '+disabled+'></textarea></label><label>توضیحات تکمیلی (اختیاری)<textarea name="notes" rows="2" maxlength="1000" '+disabled+'></textarea></label><label>تصویر فیش پرداخت یا فایل PDF<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required '+disabled+'></label><p class="asrar-muted">سفارش و رسید در همین فرایند ثبت می‌شوند؛ ثبت سفارش به‌معنای تأیید نهایی پرداخت نیست.</p><button class="asrar-primary" type="submit" '+disabled+'>ثبت سفارش و ارسال رسید</button><button class="asrar-secondary" type="button" data-order-back="'+p.id+'">بازگشت به روش‌های خرید</button></form></section>');
  const form=layer.querySelector('#asrar-order-form');
  if(!form)return;
+ client.from('asrar_payment_settings').select('payment_title,account_holder,card_number,iban,instructions').eq('id',true).maybeSingle().then(result=>{
+  const host=layer.querySelector('#asrar-order-payment-info');if(!host)return;
+  if(result.error){host.innerHTML='<b>اطلاعات پرداخت موقتاً در دسترس نیست.</b><p>اگر اطلاعات کارت را می‌دانید، پس از بارگذاری دوباره تلاش کنید.</p>';return}
+  const payment=result.data||{};
+  host.innerHTML='<b>'+esc(payment.payment_title||'اطلاعات پرداخت')+'</b><p>صاحب حساب: '+esc(payment.account_holder||'—')+'</p><p>شماره کارت: <b dir="ltr">'+esc(payment.card_number||'هنوز تنظیم نشده')+'</b></p><p>شبا: '+esc(payment.iban||'—')+'</p><small>'+esc(payment.instructions||'پس از پرداخت، رسید را در همین فرم بارگذاری کنید.')+'</small>';
+ }).catch(error=>{const host=layer.querySelector('#asrar-order-payment-info');if(host)host.innerHTML='<b>اطلاعات پرداخت موقتاً در دسترس نیست.</b>'});
  form.addEventListener('submit',async e=>{
   e.preventDefault();
   if(!canOrder)return toast('ثبت سفارش ممکن نیست؛ موجودی محصول صفر است.',true);
