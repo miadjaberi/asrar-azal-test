@@ -62,10 +62,14 @@ function notificationToast(n){
 }
 async function pollNotifications(){
  if(!client||!S.user)return;
- let q=client.from('asrar_notifications').select('id,title,body,created_at').eq('recipient_role',S.admin?'admin':'user').order('created_at',{ascending:false}).limit(30);
- if(!S.admin)q=q.eq('recipient_id',S.user.id);
- const r=await q;
- if(r.error){console.warn('Notification polling failed',r.error);return}
+ const role=S.admin?'admin':'user';
+ let q=client.from('asrar_notifications').select('id,title,body,created_at').eq('recipient_role',role).order('created_at',{ascending:false}).limit(30);
+ let unread=client.from('asrar_notifications').select('id',{count:'exact',head:true}).eq('recipient_role',role).is('read_at',null);
+ if(!S.admin){q=q.eq('recipient_id',S.user.id);unread=unread.eq('recipient_id',S.user.id)}
+ const [r,u]=await Promise.all([q,unread]);
+ if(r.error||u.error){console.warn('Notification polling failed',r.error||u.error);return}
+ const bell=document.getElementById('hdrBell');
+ if(bell){const hasUnread=(u.count||0)>0;bell.classList.toggle('has-unread',hasUnread);bell.setAttribute('aria-label',hasUnread?'اعلان‌ها؛ اعلان خوانده‌نشده دارید':'اعلان‌ها')}
  const rows=r.data||[];
  if(!S.notifyPrimed){rows.forEach(n=>S.notifySeen.add(n.id));S.notifyPrimed=true;return}
  rows.slice().reverse().forEach(notificationToast);
@@ -77,7 +81,7 @@ async function watchNotifications(){
  S.notifySeen=new Set();S.notifyPrimed=false;
  const filter=S.admin?'recipient_role=eq.admin':'recipient_id=eq.'+S.user.id;
  S.notifyChannel=client.channel('asrar-notifications-'+S.user.id)
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'asrar_notifications',filter},payload=>notificationToast(payload.new||{}))
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'asrar_notifications',filter},payload=>{notificationToast(payload.new||{});pollNotifications().catch(e=>console.warn('Notification badge refresh failed',e))})
   .subscribe(status=>{if(status!=='SUBSCRIBED')console.warn('Notification realtime status:',status)});
  await pollNotifications();
  S.notifyPoll=setInterval(()=>pollNotifications().catch(e=>console.warn('Notification polling failed',e)),15000);
@@ -210,12 +214,19 @@ async function support(id){
  const form=$('#asrar-message-form');if(form)form.onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;if(f.dataset.busy==='1')return;const body=f.elements.body.value.trim();if(!body)return;f.dataset.busy='1';const btn=f.querySelector('button[type="submit"]');if(btn)btn.disabled=true;try{const z=await client.from('asrar_support_messages').insert({thread_id:t.id,sender_id:S.user.id,is_admin:false,body});if(z.error)throw z.error;await support(t.id)}catch(err){toast('ارسال پیام ناموفق بود: '+(err.message||'خطای نامشخص'),true)}finally{f.dataset.busy='0';if(btn)btn.disabled=false}};
 }
 async function notifications(){
- let q=client.from('asrar_notifications').select('*').eq('recipient_role',S.admin?'admin':'user').order('created_at',{ascending:false}).limit(100);
- if(!S.admin)q=q.eq('recipient_id',S.user.id);
+ if(S.admin)return adminPage('notifications');
+ const q=client.from('asrar_notifications').select('*').eq('recipient_role','user').eq('recipient_id',S.user.id).order('created_at',{ascending:false}).limit(100);
  const r=await q;if(r.error)return frame('اعلان‌ها','<p class="asrar-error">دریافت اعلان‌ها ناموفق بود: '+esc(r.error.message)+'</p>');
  const rows=r.data||[];
- const html=rows.map(n=>'<article class="asrar-row"><div><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString('fa-IR')+'</small></div><div class="asrar-card-side">'+(n.read_at?'<span class="asrar-status">خوانده‌شده</span>':'<span class="asrar-status">جدید</span>')+'<button data-notification-thread="'+n.thread_id+'" data-notification-id="'+n.id+'">رفتن به گفتگو</button></div></article>').join('')||'<p class="asrar-muted">اعلان تازه‌ای ندارید.</p>';
+ if(rows.some(n=>!n.read_at)){
+  const marked=await client.from('asrar_notifications').update({read_at:new Date().toISOString()}).eq('recipient_role','user').eq('recipient_id',S.user.id).is('read_at',null);
+  if(marked.error)toast('اعلان‌ها نمایش داده شدند اما وضعیت خوانده‌شدن ذخیره نشد.',true);
+  else rows.forEach(n=>{if(!n.read_at)n.read_at=new Date().toISOString()});
+ }
+ const routeLabel=n=>n.notification_type==='message'?'مشاهده پیام':n.notification_type?.startsWith('subscription_')?'مشاهده اشتراک':n.notification_type?.startsWith('product_')?'مشاهده سفارش':'مشاهده';
+ const html=rows.map(n=>'<article class="asrar-row"><div><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString('fa-IR')+'</small></div><div class="asrar-card-side">'+(n.read_at?'<span class="asrar-status">خوانده‌شده</span>':'<span class="asrar-status">جدید</span>')+'<button data-notification-id="'+n.id+'" data-notification-type="'+esc(n.notification_type||'message')+'" data-notification-related="'+esc(n.related_id||n.thread_id||'')+'" data-notification-thread="'+esc(n.thread_id||'')+'">'+routeLabel(n)+'</button></div></article>').join('')||'<p class="asrar-muted">اعلان تازه‌ای ندارید.</p>';
  frame('اعلان‌ها',html);
+ pollNotifications().catch(e=>console.warn('Notification badge refresh failed',e));
 }
 async function profile(){
  const [w,n]=await Promise.all([
@@ -559,7 +570,7 @@ body+=(r.data||[]).map(u=>'<div class="asrar-row"><div><b>'+esc(u.name)+'</b><sm
 else if(tab==='support'){
 const [r,n]=await Promise.all([
 client.from('asrar_support_threads').select('*').order('updated_at',{ascending:false}).limit(150),
-client.from('asrar_notifications').select('thread_id',{count:'exact',head:true}).eq('recipient_role','admin').is('read_at',null)
+client.from('asrar_notifications').select('thread_id',{count:'exact',head:true}).eq('recipient_role','admin').eq('notification_type','message').is('read_at',null)
 ]);
 fail(r,'دریافت گفت‌وگوها');fail(n,'دریافت اعلان‌های پشتیبانی');
 const ids=[...new Set((r.data||[]).map(t=>t.user_id))];
@@ -570,7 +581,14 @@ body+=(r.data||[]).map(t=>{const p=peopleById.get(t.user_id)||{};return '<div cl
 }
 else if(tab==='notifications'){
 const r=fail(await client.from('asrar_notifications').select('*').eq('recipient_role','admin').order('created_at',{ascending:false}).limit(150),'دریافت اعلان‌ها');
-body=(r.data||[]).map(n=>'<article class="asrar-row"><div><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString('fa-IR')+' · '+(n.read_at?'خوانده‌شده':'جدید')+'</small></div><button data-notification-thread="'+n.thread_id+'" data-notification-id="'+n.id+'">رفتن به گفتگو</button></article>').join('')||'<p class="asrar-muted">اعلان جدیدی وجود ندارد.</p>';
+const rows=r.data||[];
+if(rows.some(n=>!n.read_at)){
+ const marked=await client.from('asrar_notifications').update({read_at:new Date().toISOString()}).eq('recipient_role','admin').is('read_at',null);
+ if(marked.error)throw new Error('اعلان‌ها نمایش داده شدند اما وضعیت خوانده‌شدن ذخیره نشد: '+marked.error.message);
+ rows.forEach(n=>{if(!n.read_at)n.read_at=new Date().toISOString()});
+}
+const routeLabel=n=>n.notification_type==='message'?'رفتن به پیام‌ها':n.notification_type?.startsWith('subscription_')?'رفتن به فیش‌های اشتراک':n.notification_type?.startsWith('product_')?'رفتن به سفارش‌ها':'مشاهده';
+body=rows.map(n=>'<article class="asrar-row"><div><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString('fa-IR')+' · '+(n.read_at?'خوانده‌شده':'جدید')+'</small></div><button data-notification-id="'+n.id+'" data-notification-type="'+esc(n.notification_type||'message')+'" data-notification-related="'+esc(n.related_id||n.thread_id||'')+'" data-notification-thread="'+esc(n.thread_id||'')+'">'+routeLabel(n)+'</button></article>').join('')||'<p class="asrar-muted">اعلان جدیدی وجود ندارد.</p>';
 }
 else if(tab==='payments'){
 const r=fail(await client.from('asrar_payment_settings').select('*').eq('id',true).maybeSingle(),'دریافت تنظیمات پرداخت'),x=r.data||{};
@@ -579,6 +597,7 @@ body='<form id="asrar-payment-form" class="asrar-form"><label>عنوان پرد�
 else if(tab==='content')body=await contentEditorMarkup();
 else throw new Error('بخش مدیریت شناخته نشد.');
 frame('کنترل پنل مدیریت','<nav class="asrar-admin-tabs">'+tabs.map(x=>'<button type="button" class="'+(tab===x[0]?'active':'')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>').join('')+'</nav><section class="asrar-admin-body">'+body+'</section>');
+if(tab==='notifications')pollNotifications().catch(e=>console.warn('Notification badge refresh failed',e));
 }catch(err){
 frame('کنترل پنل مدیریت','<nav class="asrar-admin-tabs">'+tabs.map(x=>'<button type="button" class="'+(tab===x[0]?'active':'')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>').join('')+'</nav><section class="asrar-admin-body"><div class="asrar-card"><b>بارگذاری این بخش انجام نشد</b><p>'+esc(err?.message||'خطای نامشخص')+'</p><button type="button" data-admin-tab="'+tab+'">تلاش دوباره</button></div></section>');
 toast('خطا در دریافت اطلاعات پنل مدیریت: '+(err?.message||'خطای نامشخص'),true);
@@ -647,7 +666,22 @@ if(b.dataset.orderReceipt){let input=document.createElement('input');input.type=
 if(b.dataset.userPhone){const input=layer.querySelector('#asrar-user-search [name="phone"]'),form=layer.querySelector('#asrar-user-search');if(input&&form){input.value=b.dataset.userPhone;form.requestSubmit()}return}
 if(b.dataset.thread){adminThread(b.dataset.thread);return}
 if(b.dataset.userThread){support(b.dataset.userThread);return}
-if(b.dataset.notificationThread){if(b.dataset.notificationId){let nr=await client.from('asrar_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.notificationId);if(nr.error)toast('وضعیت اعلان به‌روز نشد.',true)}if(S.admin)adminThread(b.dataset.notificationThread);else support(b.dataset.notificationThread);return}
+if(b.dataset.notificationId){
+  const nr=await client.from('asrar_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.notificationId).eq('recipient_role',S.admin?'admin':'user').select('id').maybeSingle();
+  if(nr.error||!nr.data){toast('وضعیت اعلان به‌روز نشد: '+(nr.error?.message||'اعلان مجاز یا موجود نیست.'),true);return}
+  pollNotifications().catch(e=>console.warn('Notification badge refresh failed',e));
+  const type=b.dataset.notificationType||'message',thread=b.dataset.notificationThread||'';
+  if(S.admin){
+   if(type==='message'&&thread){adminThread(thread);return}
+   if(type.startsWith('subscription_')){adminPage('subreqs');return}
+   if(type.startsWith('product_')){adminPage('orders');return}
+  }else{
+   if(type==='message'&&thread){support(thread);return}
+   if(type.startsWith('subscription_')){wallet();return}
+   if(type.startsWith('product_')){orders();return}
+  }
+  toast('مقصد این اعلان مشخص نیست.',true);return
+ }
 if(b.dataset.closeThread){let r=await client.from('asrar_support_threads').update({status:'closed',updated_at:new Date().toISOString()}).eq('id',b.dataset.closeThread).select('id').maybeSingle();if(r.error||!r.data)toast('بستن گفت‌وگو تأیید نشد: '+(r.error?.message||'گفت‌وگو پیدا نشد.'),true);else adminPage('support');return}
 if(b.dataset.reopenThread){let r=await client.from('asrar_support_threads').update({status:'open',updated_at:new Date().toISOString()}).eq('id',b.dataset.reopenThread).select('id').maybeSingle();if(r.error||!r.data)toast('بازگشایی گفت‌وگو تأیید نشد: '+(r.error?.message||'گفت‌وگو پیدا نشد.'),true);else adminThread(b.dataset.reopenThread);return}
 
