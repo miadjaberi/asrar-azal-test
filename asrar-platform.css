@@ -231,3 +231,6 @@ body.asrar-needs-auth .app,body.asrar-needs-auth .notes,body.asrar-needs-auth .f
 .asrar-notification-copy{min-width:0;flex:1}
 .asrar-notif-unread{display:inline-flex;align-items:center;gap:6px;color:#ef4444;font-size:.75rem;white-space:nowrap}
 .asrar-notif-unread-dot{display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #ef444422}
+
+/* Exact destination highlighted after opening a notification. */
+.asrar-notification-target{outline:2px solid #d6ad4d;outline-offset:3px;scroll-margin:18px}
