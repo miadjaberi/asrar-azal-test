@@ -22,5 +22,5 @@
 .hdr .hr{order:2;display:flex;align-items:center;justify-content:flex-start;gap:14px}
 .hdr .hdr-icon{position:relative;display:grid;place-items:center;width:36px;height:40px;padding:0;border:0;background:transparent;color:var(--tx);cursor:pointer}
 .hdr .hdr-icon .i{width:25px;height:25px}
-.hdr .hdr-icon.bell:after{content:"";position:absolute;top:2px;right:0;width:8px;height:8px;border-radius:50%;background:#ff4a5e}
+.hdr .hdr-icon.bell.has-unread:after{content:"";position:absolute;top:2px;right:0;width:8px;height:8px;border-radius:50%;background:#ff4a5e}
 @media(max-width:360px){.hdr{gap:6px;padding-inline:10px}.hdr .hr{gap:8px}.hdr .ttl{gap:5px}.hdr .ttl #bn1{font-size:15px}.hdr .ttl #bn2{font-size:9px}}
