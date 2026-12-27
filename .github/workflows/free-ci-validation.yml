@@ -29,7 +29,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in index.html app.js asrar-platform.js asrar-modals.js asrar-modal-answer-data.js; do
+          for file in index.html app.js asrar-platform.js asrar-notifications.js asrar-modals.js asrar-modal-answer-data.js; do
             test -s "$file" || { echo "::error file=$file::Required application file is missing or empty"; exit 1; }
           done
           test "$(wc -c < app.js)" -gt 50000
@@ -41,6 +41,7 @@ jobs:
           set -euo pipefail
           node --check app.js
           node --check asrar-platform.js
+          node --check asrar-notifications.js
           node --check asrar-modal-answer-data.js
           node --check asrar-modals.js
           echo "JavaScript syntax checks passed."
@@ -77,8 +78,12 @@ jobs:
           set -euo pipefail
           grep -q "asrar_user_subscriptions" asrar-platform.js
           grep -q "asrar_subscription_requests" asrar-platform.js
-          grep -q "async function pollNotifications" asrar-platform.js
-          grep -q "setInterval(()=>pollNotifications()" asrar-platform.js
+          grep -q "window.ASRARNotifications.start" asrar-platform.js
+          grep -q "window.ASRARNotifications.markOne" asrar-platform.js
+          grep -q "window.ASRARNotifications.markAllAdmin" asrar-platform.js
+          grep -q "async function refresh(token)" asrar-notifications.js
+          grep -q "recipientQuery(query, session)" asrar-notifications.js
+          ! grep -q "\.select('.*body" asrar-notifications.js
           grep -q "asrar_support_messages" asrar-platform.js
           grep -q "async function productDetail" asrar-platform.js
           grep -q "async function orderProduct" asrar-platform.js
@@ -193,7 +198,7 @@ jobs:
             echo "- Commit: \`${GITHUB_SHA}\`"
             echo "- JavaScript syntax: checked"
             echo "- Required assets: checked"
-            echo "- Subscription/notification source invariants: checked"
+            echo "- Subscription/notification service and recipient-scope invariants: checked"
             echo "- Product detail, online order and phone contact paths: checked"
             echo "- Legacy bookstore UI removal checks: checked"
             echo "- No secrets or external paid services are required by this workflow."
