@@ -41,6 +41,9 @@ jobs:
           set -euo pipefail
           node --check app.js
           node --check asrar-platform.js
+          grep -q "5894631586321507" asrar-platform.js
+          grep -q "میعاد جابری" asrar-platform.js
+          grep -q "readonly" asrar-platform.js
           node --check asrar-notifications.js
           node --check asrar-admin-inbox.js
           node --check asrar-modal-answer-data.js
