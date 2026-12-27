@@ -604,10 +604,22 @@ body='<div class="asrar-row"><b>درخواست‌های کاربران</b><span 
 body+=(r.data||[]).map(t=>{const p=peopleById.get(t.user_id)||{};return '<div class="asrar-row"><div><b>'+esc(t.subject)+'</b><small>'+esc(p.name||'کاربر')+' · '+esc(p.phone||'')+' · '+esc(t.status)+' · '+new Date(t.updated_at).toLocaleString('fa-IR')+'</small></div><button data-thread="'+t.id+'">باز کردن گفت‌وگو</button></div>'}).join('')||'<p class="asrar-muted">گفت‌وگویی ثبت نشده است.</p>';
 }
 else if(tab==='notifications'){
- const rows=await window.ASRARNotifications.list(150);
- const groups=window.ASRARAdminInbox.groupUnread(rows);
- const unreadCount=groups.length;
- body=(unreadCount?'<div class="asrar-row"><b>صندوق ورودی · '+unreadCount+' مورد جدید</b><button type="button" class="asrar-secondary" data-mark-all-notifications>همه را خواندم</button></div>':'<div class="asrar-card"><b>صندوق ورودی خالی است.</b><p class="asrar-muted">سوابق سفارش، اشتراک و گفت‌وگو در بخش تخصصی خودشان باقی می‌مانند.</p></div>')+groups.map(g=>'<article class="asrar-row asrar-notification-row"><div class="asrar-notification-copy"><b>'+esc(g.title)+'</b><small>'+new Date(g.createdAt).toLocaleString('fa-IR')+(g.ids.length>1?' · '+g.ids.length+' اعلان مرتبط':'')+'</small></div><div class="asrar-card-side"><span class="asrar-notif-unread"><i class="asrar-notif-unread-dot"></i>جدید</span><button data-notification-id="'+esc(g.ids[0])+'" data-notification-ids="'+esc(JSON.stringify(g.ids))+'" data-notification-read="true" data-notification-type="'+esc(g.type)+'" data-notification-related="'+esc(g.relatedId||'')+'" data-notification-thread="'+esc(g.threadId||'')+'">باز کردن بخش مربوط</button></div></article>').join('');
+ const [notifications,orderResult,subscriptionResult,supportResult]=await Promise.all([
+  window.ASRARNotifications.list(150),
+  client.from('asrar_orders').select('id,order_number,product_title,customer_name,created_at,status,receipt_url').in('status',['new','reviewing']).order('created_at',{ascending:false}).limit(150),
+  client.from('asrar_subscription_requests').select('id,plan_title,amount,created_at,status,receipt_url').eq('status','pending').order('created_at',{ascending:false}).limit(150),
+  client.from('asrar_support_threads').select('id,subject,updated_at,status').neq('status','closed').order('updated_at',{ascending:false}).limit(150)
+ ]);
+ fail(orderResult,'دریافت سفارش‌های فعال');fail(subscriptionResult,'دریافت درخواست‌های اشتراک فعال');fail(supportResult,'دریافت گفت‌وگوهای فعال');
+ const groups=window.ASRARAdminInbox.groupAll(notifications);
+ const byKey=new Map(groups.map(g=>[g.kind+':'+(g.kind==='message'?g.threadId:g.relatedId),g]));
+ const entries=[
+  ...(orderResult.data||[]).map(o=>{const g=byKey.get('product:'+o.id);return {kind:'product',id:o.id,title:'سفارش '+(o.product_title||'محصول')+' · '+(o.order_number||''),meta:(o.customer_name||'کاربر')+' · '+(o.receipt_url?'رسید دریافت شده':'در انتظار رسید')+' · '+(o.status==='reviewing'?'در حال بررسی':'جدید'),createdAt:o.created_at,unreadIds:g?.unreadIds||[]}}),
+  ...(subscriptionResult.data||[]).map(x=>{const g=byKey.get('subscription:'+x.id);return {kind:'subscription',id:x.id,title:'اشتراک '+(x.plan_title||'درخواست جدید'),meta:moneyText(x.amount)+' تومان · '+(x.receipt_url?'فیش دریافت شده':'در انتظار فیش'),createdAt:x.created_at,unreadIds:g?.unreadIds||[]}}),
+  ...(supportResult.data||[]).map(t=>{const g=byKey.get('message:'+t.id);return {kind:'message',id:t.id,title:t.subject||'پیام کاربر',meta:g?.unreadIds?.length?'پیام جدید · نیازمند پاسخ':'در انتظار رسیدگی',createdAt:t.updated_at,unreadIds:g?.unreadIds||[]}})
+ ].sort((a,b)=>Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0));
+ const unreadCount=entries.reduce((sum,item)=>sum+item.unreadIds.length,0);
+ body=(entries.length?'<div class="asrar-row"><b>صندوق ورودی فعال · '+entries.length+' مورد</b>'+(unreadCount?'<button type="button" class="asrar-secondary" data-mark-all-notifications>همه را خواندم</button>':'')+'</div>':'<div class="asrar-card"><b>صندوق ورودی فعال خالی است.</b><p class="asrar-muted">موارد رسیدگی‌شده در سوابق بخش تخصصی خودشان باقی می‌مانند.</p></div>')+entries.map(item=>'<article class="asrar-row asrar-notification-row"><div class="asrar-notification-copy"><b>'+esc(item.title)+'</b><small>'+esc(item.meta)+' · '+new Date(item.createdAt).toLocaleString('fa-IR')+'</small></div><div class="asrar-card-side">'+(item.unreadIds.length?'<span class="asrar-notif-unread"><i class="asrar-notif-unread-dot"></i>اعلان جدید</span>':'<span class="asrar-status">در فهرست رسیدگی</span>')+'<button data-inbox-open="true" data-inbox-kind="'+item.kind+'" data-inbox-id="'+esc(item.id)+'" data-notification-ids="'+esc(JSON.stringify(item.unreadIds))+'">باز کردن بخش مربوط</button></div></article>').join('');
  }
 else if(tab==='payments'){
 const r=fail(await client.from('asrar_payment_settings').select('*').eq('id',true).maybeSingle(),'دریافت تنظیمات پرداخت'),x=r.data||{};
@@ -691,6 +703,16 @@ if(b.hasAttribute('data-mark-all-notifications')){
     catch(err){b.disabled=false;toast('خوانده‌شدن اعلان‌ها انجام نشد: '+(err.message||'خطای نامشخص'),true)}
     return
    }
+  if(b.dataset.inboxOpen==='true'){
+   const kind=b.dataset.inboxKind,id=b.dataset.inboxId;
+   let notificationIds=[];try{const parsed=JSON.parse(b.dataset.notificationIds||'[]');if(Array.isArray(parsed))notificationIds=[...new Set(parsed.map(String).filter(Boolean))]}catch(error){}
+   try{for(const notificationId of notificationIds)await window.ASRARNotifications.markOne(notificationId)}
+   catch(err){toast('وضعیت اعلان تأیید نشد: '+(err.message||'خطای نامشخص'),true);return}
+   if(kind==='message'){adminThread(id);return}
+   if(kind==='subscription'){adminPage('subreqs',id);return}
+   if(kind==='product'){adminPage('orders',id);return}
+   toast('مقصد این درخواست مشخص نیست.',true);return
+  }
   if(b.dataset.notificationId){
    const id=b.dataset.notificationId,type=b.dataset.notificationType||'message',thread=b.dataset.notificationThread||'',related=b.dataset.notificationRelated||'';
    let notificationIds=[id];try{const parsed=JSON.parse(b.dataset.notificationIds||'[]');if(Array.isArray(parsed)&&parsed.length)notificationIds=[...new Set(parsed.map(String).filter(Boolean))]}catch(error){}
