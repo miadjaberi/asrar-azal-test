@@ -27,3 +27,12 @@ test('a later receipt stays grouped with an already-read order alert',()=>{
  const groups=inbox.groupUnread([{id:'order-read',notification_type:'product_order',related_id:'o3',read_at:'2026-12-27T01:00:00Z'},{id:'receipt-new',notification_type:'product_receipt',related_id:'o3',read_at:null,created_at:'2026-12-27T01:01:00Z'}]);
  assert.equal(groups.length,1);assert.equal(groups[0].title,'سفارش محصول · رسید پرداخت دریافت شد');assert.deepEqual(groups[0].ids,['receipt-new']);
 });
+
+test('active inbox groups read and unread events until specialist handling',()=>{
+ const groups=inbox.groupAll([{id:'order-read',notification_type:'product_order',related_id:'o4',read_at:'2026-12-27T01:00:00Z'},{id:'receipt-new',notification_type:'product_receipt',related_id:'o4',read_at:null,created_at:'2026-12-27T01:01:00Z'}]);
+ assert.equal(groups.length,1);assert.deepEqual(groups[0].ids,['receipt-new','order-read']);assert.deepEqual(groups[0].unreadIds,['receipt-new']);
+});
+test('resolved notifications remain in grouping history but have no unread IDs',()=>{
+ const groups=inbox.groupAll([{id:'done',notification_type:'product_order',related_id:'o5',read_at:'2026-12-27T01:00:00Z'}]);
+ assert.equal(groups.length,1);assert.deepEqual(groups[0].unreadIds,[]);
+});
