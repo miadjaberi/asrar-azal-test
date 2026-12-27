@@ -618,7 +618,7 @@ else throw new Error('بخش مدیریت شناخته نشد.');
 frame('کنترل پنل مدیریت',adminNav+'<section class="asrar-admin-body">'+body+'</section>');
 if(tab==='notifications')window.ASRARNotifications.refresh().catch(e=>console.warn('Notification badge refresh failed',e));if(focusId)focusNotificationTarget(focusId);
 }catch(err){
-frame('کنترل پنل مدیریت','<nav class="asrar-admin-tabs">'+tabs.map(x=>'<button type="button" class="'+(tab===x[0]?'active':'')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>').join('')+'</nav><section class="asrar-admin-body"><div class="asrar-card"><b>بارگذاری این بخش انجام نشد</b><p>'+esc(err?.message||'خطای نامشخص')+'</p><button type="button" data-admin-tab="'+tab+'">تلاش دوباره</button></div></section>');
+frame('کنترل پنل مدیریت',adminNav+'<section class="asrar-admin-body"><div class="asrar-card"><b>بارگذاری این بخش انجام نشد</b><p>'+esc(err?.message||'خطای نامشخص')+'</p><button type="button" data-admin-tab="'+tab+'">تلاش دوباره</button></div></section>');
 toast('خطا در دریافت اطلاعات پنل مدیریت: '+(err?.message||'خطای نامشخص'),true);
 }
 }
