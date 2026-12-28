@@ -845,19 +845,12 @@ document.addEventListener('click',async e=>{
  e.preventDefault();e.stopImmediatePropagation();if(b.dataset.busy==='1')return;
  b.dataset.busy='1';b.disabled=true;const form=b.closest('.toolform');let outputs=[];
  try{
-  let vipLocks=window.ASRAR_MODAL_VIP_LOCKS;
-  if(window.__ASRAR_MODAL_VIP_LOCKS_READY!==true){
-   if(typeof window.ASRAR_MEDIA_CONTENT?.load!=='function')throw new Error('تنظیمات دسترسی مودال‌ها بارگذاری نشده است.');
-   const content=await window.ASRAR_MEDIA_CONTENT.load();vipLocks=content?.modalOverrides?.vipLocks||{};
-   window.ASRAR_MODAL_VIP_LOCKS=vipLocks;window.__ASRAR_MODAL_VIP_LOCKS_READY=true;
-  }
-  const modalIndex=Number(window.__ASRAR_ACTIVE_MODAL_INDEX),vipLocked=Number.isInteger(modalIndex)&&modalIndex>=0&&vipLocks?.[String(modalIndex)]===true;
-  if(vipLocked){
-   // Client-side gate plus a server-verified entitlement check. Fail closed on any error.
-   const access=await client.functions.invoke('vip-access-check',{body:{modalIndex}});
-   if(access.error)throw new Error('بررسی اشتراک از سرور ناموفق بود؛ اجرای محاسبه متوقف شد. '+(access.error.message||''));
-   if(access.data?.allowed!==true){toast('این مودال VIP است و برای اجرای محاسبه به اشتراک فعال نیاز دارد.',true);open('wallet');return}
-  }
+  const modalIndex=Number(window.__ASRAR_ACTIVE_MODAL_INDEX);
+  if(!Number.isInteger(modalIndex)||modalIndex<0)throw new Error('شناسه مودال برای بررسی دسترسی معتبر نیست.');
+  // The server reads the trusted VIP lock map and subscription status. The client blocks on every calculation if the check fails.
+  const access=await client.functions.invoke('vip-access-check',{body:{modalIndex}});
+  if(access.error)throw new Error('بررسی دسترسی از سرور ناموفق بود؛ اجرای محاسبه متوقف شد. '+(access.error.message||''));
+  if(access.data?.allowed!==true){toast('این مودال VIP است و برای اجرای محاسبه به اشتراک فعال نیاز دارد.',true);open('wallet');return}
   outputs=[...form.querySelectorAll('.result-box,.resultBox,[id$="Result"],[id$="result"]')];
   const prev=outputs.map(el=>({el,display:el.style.display,hidden:el.hidden}));outputs.forEach(el=>{el.style.display='none';el.hidden=false});
   if(typeof b.onclick!=='function')throw new Error('تابع محاسبه تعریف نشده است.');b.onclick.call(b);
