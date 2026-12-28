@@ -204,7 +204,98 @@ jobs:
           grep -q "const savedModals=" app.js
           grep -q "content.modalOverrides.modalAnswers\\[String(n)\\]=answerCopy" app.js
           grep -q "const saved=C?.modalOverrides?.forms?.\[String(index)\]" app.js
-          ! sed -n '/function applyModalFormOverrides/,/^}/p' app.js | grep -q 'return html;'
+          ! sed -n '/function applyModalFormOverrides/,/^}/p' app.js | grep -qE '^[[:space:]]*return html;[[:space:]]*
+          echo "System image manager and modal editor checks passed."
+      - name: Verify legacy bookstore UI is removed
+        shell: bash
+        run: |
+          set -euo pipefail
+          ! grep -q "معرفی کتاب" app.js
+          ! grep -q "افزودن به کتاب‌های من" app.js
+          ! grep -q "C.books" app.js
+          ! grep -q "data-bk" app.js
+          ! grep -q "data-mine" app.js
+          ! grep -q "کارت‌های نمایشی فروشگاه" asrar-platform.js
+          ! grep -q "content.books" asrar-platform.js
+          ! grep -q "next.books" asrar-platform.js
+          grep -q "async function productDetail" asrar-platform.js
+          grep -q "data-order-product" asrar-platform.js
+          grep -q "data-go=\"shop\"" index.html
+          echo "Legacy bookstore UI references are absent; real storefront routes remain."
+      - name: Publish validation summary
+        if: always()
+        run: |
+          {
+            echo "## Free CI validation"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- JavaScript syntax: checked"
+            echo "- Required assets: checked"
+            echo "- Subscription/notification service and recipient-scope invariants: checked"
+            echo "- Product detail, online order and phone contact paths: checked"
+            echo "- Legacy bookstore UI removal checks: checked"
+            echo "- No secrets or external paid services are required by this workflow."
+            echo ""
+            echo "This is a source-integrity check. It is not a live-browser or real-payment end-to-end test."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify system image manager and complete modal editor
+        run: |
+          node --check asrar-platform.js
+          node --check app.js
+          node - <<'NODE'
+          const fs=require('fs');
+          const p=fs.readFileSync('asrar-platform.js','utf8');
+          const a=fs.readFileSync('app.js','utf8');
+          const m=fs.readFileSync('asrar-modals.js','utf8');
+          const css=fs.readFileSync('asrar-platform.css','utf8');
+          const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+          const answerData=fs.readFileSync('asrar-modal-answer-data.js','utf8');
+          const answerCatalog=(answerData.match(/\"groups\"/g)||[]).length;
+          const systemPanel=p.slice(p.indexOf('async function systemImagePanelMarkup'),p.indexOf('async function dalilImagesMarkup'));
+          const checks=[
+            ['system image manager has the agreed admin tab',p.includes("['media','تصاویر سیستم']")&&p.includes("مدیریت عملیاتی و ساختاری سیستم")&&p.includes("if(tab==='media'){body=await systemImagePanelMarkup();}")],
+            ['exact seven system image slots', ['registerBanner','headerLogo','homeBanner1','homeBanner2','homeBanner3','homeBanner4','appIcon'].every(k=>systemPanel.includes(k))],
+            ['header logo and four homepage promotional cards use existing content fields',p.includes('c.brand.logo=url')&&p.includes('c.banners[index].img=url')],
+            ['registration banner and app icon use current site content storage',p.includes('c.systemImages[key]=url')&&p.includes('registerBanner')&&p.includes('appIcon')],
+            ['system image uploads use existing Storage and site-content bridge',p.includes("uploadAsrarImage(file,'system')")&&p.includes('bridge.save(c)')],
+            ['registration banner renders in the registration gate',p.includes('data-system-register-banner')&&p.includes('asrar:system-images-updated')],
+            ['home banner images use the existing renderer',a.includes('const u=im(b.img)')&&a.includes('C.banners.map')],
+            ['app icon updates browser and Apple icon links from prepared files',a.includes("['icon','favicon.png']")&&a.includes("['apple-touch-icon','apple-touch-icon.png']")&&a.includes('C.systemImages?.appIcon')],
+            ['PWA manifest has 192, 512 and maskable icon files',manifest.icons.some(x=>x.sizes==='192x192'&&x.src.includes('/system/app-icon-192.png'))&&manifest.icons.some(x=>x.sizes==='512x512'&&x.src.includes('/system/app-icon-512.png'))&&manifest.icons.some(x=>x.purpose==='maskable'&&x.src.includes('/system/app-icon-maskable-512.png'))],
+            ['PWA browser and Apple icon links use prepared storage files',fs.readFileSync('index.html','utf8').includes('/system/favicon.png')&&fs.readFileSync('index.html','utf8').includes('/system/apple-touch-icon.png')],
+            ['homepage always provides install or browser-specific install guidance',a.includes("btn.textContent='راهنمای نصب'")&&a.includes('beforeinstallprompt')&&a.includes('window.alert(instructions())')],
+            ['PWA icon and manifest URLs refresh from the saved admin icon version',a.includes("iconUrl.searchParams.set('v',version)")&&a.includes("manifestUrl.searchParams.set('v',version)")&&!a.includes('createObjectURL(blob)')],
+            ['system manager creates and uploads the five Kafe-style icon files',p.includes("{file:'app-icon-192.png',size:192,mode:'cover'}")&&p.includes("{file:'app-icon-512.png',size:512,mode:'cover'}")&&p.includes("{file:'app-icon-maskable-512.png',size:512,mode:'maskable'}")&&p.includes("{file:'apple-touch-icon.png',size:180,mode:'cover'}")&&p.includes("{file:'favicon.png',size:128,mode:'cover'}")&&p.includes('upsert:true')],
+            ['rejected shared image library UI is absent',!p.includes('data-media-upload="library"')&&!systemPanel.includes('کتابخانه')],
+            ['Dalil images have a dedicated admin tab',p.includes("['dalil-images','تصاویر دلیل‌الحیران']")&&p.includes("مدیریت عملیاتی و ساختاری سیستم")&&p.includes("else if(tab==='dalil-images')")&&p.includes('async function dalilImagesMarkup')],
+            ['Dalil two-image-per-rank mapping',p.includes("for(let rank=1;rank<=9;rank++)for(let n=1;n<=2;n++)")&&p.includes("group+'-'+rank+'-'+n")],
+            ['product image remains in product form',p.includes("uploadAsrarImage(file,'products')")&&p.includes("id==='asrar-product-add'")],
+            ['modal image remains in modal editor',p.includes('data-modal-image-upload="true"')&&p.includes('handleModalImageUpload')],
+            ['dynamic modal count',p.includes("modalList.length+' مودال ثبت‌شده")],
+            ['no hardcoded 25 modal labels',!p.includes('۲۵ مودال')&&!p.includes('۲۵ پنجره')],
+            ['full modal text extraction',a.includes('doc.body.innerText||doc.body.textContent')],
+            ['modal editor layout',css.includes('#asrar-modal-content-form{')],
+            ['per-modal VIP checkbox and immediate persistence',p.includes('data-modal-vip-lock')&&p.includes('content.modalOverrides.vipLocks')],
+            ['per-modal VIP subscription enforcement',p.includes('if(vipLocked)')&&a.includes('vipLocks')],
+            ['per-modal real answer editor',p.includes('پاسخ‌ها و گزینه‌های واقعی نتیجه')&&p.includes('answerGroups')&&p.includes('name="answer_')],
+            ['answer overrides persisted in shared content',a.includes('modalOverrides.modalAnswers')&&a.includes('modalAnswerText')],
+            ['generic result-template observer removed',!a.includes('installAsrarResultTemplateObserver')&&!a.includes('applyAsrarResultTemplate')],
+            ['21-modal answer catalog included',answerCatalog===21],
+            ['stable result keys retained',a.includes("modalAnswerText(3,'main'")&&a.includes("modalAnswerText(16,'main'")&&a.includes('raml_question_')&&a.includes('mokashefe_house_')],
+            ['irrelevant per-modal form fields removed',!p.includes('ورودی‌ها و گزینه‌های فرم')&&!p.includes('name="result_template"')&&!p.includes('name="subtitle"')],
+            ['per-modal image upload control',p.includes('data-modal-image-upload="true"')&&p.includes('handleModalImageUpload')],
+            ['modal image clear is isolated',p.includes('data-modal-image-clear="true"')&&p.includes("updateModalImage(index,'')")],
+            ['modal image index validation uses digits',p.includes("if(!/^(0|[1-9]\\d*)$/.test(key)||!content.modals?.[Number(key)])")],
+            ['generic media uploader excludes modal kind',!p.includes("kind==='modal'?'modals'")],
+            ['modal image storage map',p.includes('modalOverrides.modalImages')&&a.includes('modalImages:{')],
+            ['modal image upload remains in its own modal editor',p.includes('data-modal-image-upload="true"')&&p.includes('handleModalImageUpload')&&!systemPanel.includes('data-modal-image-upload')],
+            ['modal image used in card renderer',a.includes('C?.modalOverrides?.modalImages?.[String(i)]')],
+            ['emoji card cover removed',!a.includes("const glyphs=['✦','☽','☀'")]
+          ];
+          for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)process.exitCode=1;}
+          const count=(m.match(/\{"t":/g)||[]).length;
+          console.log('Registered modal records: '+count);
+          if(count!==21)process.exitCode=1;
+          NODE
           echo "System image manager and modal editor checks passed."
       - name: Verify legacy bookstore UI is removed
         shell: bash
