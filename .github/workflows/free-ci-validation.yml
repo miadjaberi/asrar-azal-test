@@ -125,7 +125,8 @@ jobs:
           grep -q "data-shop-retry" asrar-platform.js
           grep -q "Promise.race" asrar-platform.js
           grep -q "ثبت سفارش ممکن نیست؛ موجودی محصول صفر است" asrar-platform.js
-          grep -q "closest('.scroll, .pg, .banner, .cv, .track, #asrar-platform-layer')" app.js
+          ! grep -q "document.addEventListener('touchmove'" app.js
+          grep -q "listener عمومی touchmove موقتاً غیرفعال" app.js
           grep -q "data-online-order" asrar-platform.js
           grep -q "data-order-back" asrar-platform.js
           grep -q "support_phone" asrar-platform.js
