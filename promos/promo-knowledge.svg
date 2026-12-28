@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#fff8e9"/><stop offset=".55" stop-color="#f6e8ca"/><stop offset="1" stop-color="#e7d2a8"/></linearGradient>
+ <linearGradient id="gold" x2="1"><stop stop-color="#b88736"/><stop offset=".5" stop-color="#e6c77d"/><stop offset="1" stop-color="#a87528"/></linearGradient>
+ <pattern id="orn" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M32 4Q60 32 32 60Q4 32 32 4Z" fill="none" stroke="#b99559" stroke-opacity=".16" stroke-width="1.5"/><circle cx="32" cy="32" r="4" fill="#b99559" fill-opacity=".2"/></pattern>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/><rect width="1200" height="675" fill="url(#orn)"/>
+<path d="M0 675V360Q180 80 360 360V675Z" fill="#d8c29a" opacity=".25"/><path d="M50 675V380Q205 145 360 380V675" fill="none" stroke="url(#gold)" stroke-width="8" opacity=".75"/>
+<circle cx="245" cy="235" r="118" fill="#fffdf5" opacity=".55"/><circle cx="245" cy="235" r="94" fill="none" stroke="#c49b58" stroke-width="3" opacity=".5"/>
+<g transform="translate(95 405)">
+ <path d="M0 135L405 135L380 205L25 205Z" fill="#b98c4c" opacity=".45"/>
+ <rect x="34" y="65" width="330" height="75" rx="8" fill="#25304a"/><path d="M34 65Q198 48 364 65" fill="none" stroke="#e3c47c" stroke-width="5"/><path d="M48 84H350M48 122H350" stroke="#cba45f" stroke-width="2" opacity=".8"/>
+ <rect x="10" y="0" width="350" height="68" rx="8" fill="#35405a"/><path d="M22 18H348M22 51H348" stroke="#d7b76c" stroke-width="2"/><path d="M38 5Q185 35 333 5" fill="none" stroke="#e6d39e" stroke-width="3"/>
+ <g transform="translate(270 -85)" fill="none" stroke="#a87528" stroke-width="9"><circle r="50"/><ellipse rx="23" ry="50"/><ellipse rx="50" ry="23"/><path d="M-70 0H70M0 -70V70"/></g>
+ <g fill="#7c4c2b"><circle cx="5" cy="150" r="10"/><circle cx="31" cy="154" r="9"/><circle cx="55" cy="158" r="8"/><circle cx="77" cy="161" r="7"/><circle cx="98" cy="163" r="6"/></g>
+</g>
+<g fill="#fffdf4" opacity=".9"><circle cx="80" cy="130" r="7"/><circle cx="110" cy="100" r="5"/><circle cx="395" cy="90" r="8"/><circle cx="440" cy="140" r="5"/></g>
+<path d="M730 0H1200V675H730Q820 520 790 335Q760 130 730 0Z" fill="#fffaf0" opacity=".5"/>
+<path d="M790 65Q1000 0 1180 80M825 130Q1000 75 1175 145M830 550Q1010 610 1190 535" fill="none" stroke="#c9a76b" stroke-width="3" opacity=".45"/>
+</svg>
