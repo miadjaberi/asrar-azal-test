@@ -204,7 +204,7 @@ jobs:
           grep -q "const savedModals=" app.js
           grep -q "content.modalOverrides.modalAnswers\\[String(n)\\]=answerCopy" app.js
           grep -q "const saved=C?.modalOverrides?.forms?.\[String(index)\]" app.js
-          ! sed -n '/function applyModalFormOverrides/,/^}/p' app.js | grep -qE '^[[:space:]]*return html;[[:space:]]*
+          ! sed -n '/function applyModalFormOverrides/,/^}/p' app.js | grep -qE '^[[:space:]]*return html;'
           echo "System image manager and modal editor checks passed."
       - name: Verify legacy bookstore UI is removed
         shell: bash
