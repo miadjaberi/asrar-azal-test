@@ -48,7 +48,7 @@ jobs:
           node --check asrar-admin-inbox.js
           node --check asrar-modal-answer-data.js
           node --check asrar-modals.js
-          node --test tests/notification-service.test.cjs tests/admin-inbox.test.cjs
+          node --test tests/notification-service.test.cjs tests/admin-inbox.test.cjs tests/vip-access.test.cjs
           echo "JavaScript syntax and notification unit tests passed."
       - name: Verify referenced local assets
         shell: bash
@@ -82,6 +82,9 @@ jobs:
         run: |
           set -euo pipefail
           grep -q "asrar_user_subscriptions" asrar-platform.js
+          test -s supabase/functions/vip-access-check/index.ts
+          grep -q "vip-access-check" supabase/config.toml
+          grep -q "verify_jwt = true" supabase/config.toml
           grep -q "asrar_subscription_requests" asrar-platform.js
           grep -q "window.ASRARNotifications.start" asrar-platform.js
           grep -q "window.ASRARNotifications.markOne" asrar-platform.js
@@ -176,7 +179,7 @@ jobs:
           grep -q "modalOverrides.vipLocks" app.js
           grep -q "modalOverrides.modalAnswers" app.js
           grep -q "data-modal-vip-lock" asrar-platform.js
-          grep -q "if(vipLocked)" asrar-platform.js
+          grep -Fq "client.functions.invoke('vip-access-check'" asrar-platform.js
           grep -q "پاسخ‌ها و گزینه‌های واقعی نتیجه" asrar-platform.js
           ! grep -q "name=\"result_template\"" asrar-platform.js
           ! grep -q "name=\"subtitle\"" asrar-platform.js
@@ -254,7 +257,7 @@ jobs:
             ['full modal text extraction',a.includes('doc.body.innerText||doc.body.textContent')],
             ['modal editor layout',css.includes('#asrar-modal-content-form{')],
             ['per-modal VIP checkbox and immediate persistence',p.includes('data-modal-vip-lock')&&p.includes('content.modalOverrides.vipLocks')],
-            ['per-modal VIP subscription enforcement',p.includes('if(vipLocked)')&&a.includes('vipLocks')],
+            ['per-modal VIP access uses server-verified lock and subscription data',p.includes("client.functions.invoke('vip-access-check'")&&p.includes('data-modal-vip-lock')&&a.includes('modalOverrides.vipLocks')],
             ['per-modal real answer editor',p.includes('پاسخ‌ها و گزینه‌های واقعی نتیجه')&&p.includes('answerGroups')&&p.includes('name="answer_')],
             ['answer overrides persisted in shared content',a.includes('modalOverrides.modalAnswers')&&a.includes('modalAnswerText')],
             ['generic result-template observer removed',!a.includes('installAsrarResultTemplateObserver')&&!a.includes('applyAsrarResultTemplate')],
