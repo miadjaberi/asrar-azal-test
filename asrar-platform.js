@@ -853,10 +853,10 @@ document.addEventListener('click',async e=>{
   }
   const modalIndex=Number(window.__ASRAR_ACTIVE_MODAL_INDEX),vipLocked=Number.isInteger(modalIndex)&&modalIndex>=0&&vipLocks?.[String(modalIndex)]===true;
   if(vipLocked){
-   const sub=await client.from('asrar_user_subscriptions').select('expires_at').eq('user_id',S.user.id).eq('status','active').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:false}).limit(1).maybeSingle();
-   if(sub.error)throw sub.error;
-   const until=sub.data?.expires_at?new Date(sub.data.expires_at):null;
-   if(!until||until.getTime()<=Date.now()){toast('این مودال VIP است و برای اجرای محاسبه به اشتراک فعال نیاز دارد.',true);open('wallet');return}
+   // Client-side gate plus a server-verified entitlement check. Fail closed on any error.
+   const access=await client.functions.invoke('vip-access-check',{body:{modalIndex}});
+   if(access.error)throw new Error('بررسی اشتراک از سرور ناموفق بود؛ اجرای محاسبه متوقف شد. '+(access.error.message||''));
+   if(access.data?.allowed!==true){toast('این مودال VIP است و برای اجرای محاسبه به اشتراک فعال نیاز دارد.',true);open('wallet');return}
   }
   outputs=[...form.querySelectorAll('.result-box,.resultBox,[id$="Result"],[id$="result"]')];
   const prev=outputs.map(el=>({el,display:el.style.display,hidden:el.hidden}));outputs.forEach(el=>{el.style.display='none';el.hidden=false});
