@@ -32,7 +32,7 @@ Deno.serve(async (req: Request) => {
 
   let body: { modalIndex?: number };
   try { body = await req.json(); } catch { return respond(400, { error: "درخواست نامعتبر است." }); }
-  if (!Number.isInteger(body.modalIndex) || Number(body.modalIndex) < 0) {
+  if (!body || !Number.isInteger(body.modalIndex) || Number(body.modalIndex) < 0) {
     return respond(400, { error: "شناسه مودال معتبر نیست." });
   }
 
