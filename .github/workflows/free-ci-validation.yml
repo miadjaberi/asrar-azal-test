@@ -257,7 +257,7 @@ jobs:
             ['full modal text extraction',a.includes('doc.body.innerText||doc.body.textContent')],
             ['modal editor layout',css.includes('#asrar-modal-content-form{')],
             ['per-modal VIP checkbox and immediate persistence',p.includes('data-modal-vip-lock')&&p.includes('content.modalOverrides.vipLocks')],
-            ['per-modal VIP subscription enforcement',p.includes('if(vipLocked)')&&a.includes('vipLocks')],
+            ['per-modal VIP access uses server-verified lock and subscription data',p.includes("client.functions.invoke('vip-access-check'")&&p.includes('data-modal-vip-lock')&&a.includes('modalOverrides.vipLocks')],
             ['per-modal real answer editor',p.includes('پاسخ‌ها و گزینه‌های واقعی نتیجه')&&p.includes('answerGroups')&&p.includes('name="answer_')],
             ['answer overrides persisted in shared content',a.includes('modalOverrides.modalAnswers')&&a.includes('modalAnswerText')],
             ['generic result-template observer removed',!a.includes('installAsrarResultTemplateObserver')&&!a.includes('applyAsrarResultTemplate')],
