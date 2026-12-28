@@ -267,7 +267,7 @@ function safeMediaPreview(value){
  const raw=String(value||'');if(!raw)return '';
  const cfg=window.ASRAR_SUPABASE_CONFIG||{};
  try{const u=new URL(raw),base=new URL(cfg.url);if(u.protocol==='https:'&&u.origin===base.origin&&u.pathname.startsWith('/storage/v1/object/public/asrar-assets/'))return u.href}catch(e){}
- if(/^\/?shop\/[a-z0-9._-]+$/i.test(raw))return raw;
+ if(/^\/?(?:shop|promos)\/[a-z0-9._-]+$/i.test(raw))return raw;
  return '';
 }
 async function listAsrarAssets(){
