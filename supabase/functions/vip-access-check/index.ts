@@ -23,7 +23,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return respond(405, { error: "روش درخواست پشتیبانی نمی‌شود." });
 
   const authorization = req.headers.get("authorization") || "";
-  const token = authorization.replace(/^Bearer\\s+/i, "").trim();
+    const token = authorization.replace(/^Bearer\s+/i, "").trim();
   if (!token) return respond(401, { error: "نشست معتبر برای بررسی اشتراک دریافت نشد." });
 
   const url = Deno.env.get("SUPABASE_URL");
