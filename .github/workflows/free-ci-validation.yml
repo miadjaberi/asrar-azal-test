@@ -127,6 +127,19 @@ jobs:
           grep -q "ثبت سفارش ممکن نیست؛ موجودی محصول صفر است" asrar-platform.js
           ! grep -q "document.addEventListener('touchmove'" app.js
           grep -q "listener عمومی touchmove موقتاً غیرفعال" app.js
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          start = html.find('<div class="main"><div class="scroll">')
+          header = html.find('<div class="hdr" role="banner">')
+          content = html.find('<div class="banner" id="tr">')
+          if min(start, header, content) < 0 or not start < header < content:
+              raise SystemExit("Home header must be inside the primary scroll container before the banner.")
+          css = Path("layout-fix.css").read_text(encoding="utf-8")
+          if ".scroll>.hdr" not in css:
+              raise SystemExit("Header scroll layout rule is missing.")
+          print("PASS home header is inside the primary scroll container.")
+          PY
           grep -q "data-online-order" asrar-platform.js
           grep -q "data-order-back" asrar-platform.js
           grep -q "support_phone" asrar-platform.js
