@@ -28,7 +28,8 @@ Deno.serve(async (req: Request) => {
 
   const url = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  if (!url || !anonKey) return respond(500, { error: "تنظیمات امن بررسی اشتراک کامل نیست." });
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !anonKey || !serviceKey) return respond(500, { error: "تنظیمات امن بررسی اشتراک کامل نیست." });
 
   let body: { modalIndex?: number };
   try { body = await req.json(); } catch { return respond(400, { error: "درخواست نامعتبر است." }); }
@@ -38,6 +39,9 @@ Deno.serve(async (req: Request) => {
 
   const userClient = createClient(url, anonKey, {
     global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const adminClient = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
@@ -50,8 +54,24 @@ Deno.serve(async (req: Request) => {
       return respond(403, { error: "این حساب اجازه استفاده از ابزار را ندارد." });
     }
 
+    const { data: siteRow, error: contentError } = await adminClient
+      .from("site_content")
+      .select("content")
+      .eq("key", "main")
+      .maybeSingle();
+    if (contentError || !siteRow?.content || !Array.isArray(siteRow.content.modals)) {
+      console.error("VIP modal configuration lookup failed:", contentError?.message || "missing site content");
+      return respond(503, { error: "تنظیمات دسترسی مودال‌ها در سرور در دسترس نیست؛ محاسبه متوقف شد." });
+    }
+    if (Number(body.modalIndex) >= siteRow.content.modals.length) {
+      return respond(400, { error: "شناسه مودال در محتوای اصلی پیدا نشد." });
+    }
+    const vipLocks = siteRow.content.modalOverrides?.vipLocks || {};
+    const isVip = vipLocks[String(body.modalIndex)] === true;
+    if (!isVip) return respond(200, { allowed: true, isVip: false });
+
     const now = new Date().toISOString();
-    const { data: subscription, error: subscriptionError } = await userClient
+    const { data: subscription, error: subscriptionError } = await adminClient
       .from("asrar_user_subscriptions")
       .select("expires_at")
       .eq("user_id", user.id)
