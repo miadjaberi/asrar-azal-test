@@ -24,3 +24,8 @@
 .hdr .hdr-icon .i{width:25px;height:25px}
 .hdr .hdr-icon.bell.has-unread:after{content:"";position:absolute;top:2px;right:0;width:8px;height:8px;border-radius:50%;background:#ff4a5e}
 @media(max-width:360px){.hdr{gap:6px;padding-inline:10px}.hdr .hr{gap:8px}.hdr .ttl{gap:5px}.hdr .ttl #bn1{font-size:15px}.hdr .ttl #bn2{font-size:9px}}
+
+
+/* Home header belongs to the primary scroll area; keep the bottom navigation fixed. */
+.scroll{padding-top:0}
+.scroll>.hdr{padding-inline:0}
