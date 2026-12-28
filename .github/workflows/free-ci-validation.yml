@@ -48,7 +48,7 @@ jobs:
           node --check asrar-admin-inbox.js
           node --check asrar-modal-answer-data.js
           node --check asrar-modals.js
-          node --test tests/notification-service.test.cjs tests/admin-inbox.test.cjs
+          node --test tests/notification-service.test.cjs tests/admin-inbox.test.cjs tests/vip-access.test.cjs
           echo "JavaScript syntax and notification unit tests passed."
       - name: Verify referenced local assets
         shell: bash
@@ -82,6 +82,9 @@ jobs:
         run: |
           set -euo pipefail
           grep -q "asrar_user_subscriptions" asrar-platform.js
+          test -s supabase/functions/vip-access-check/index.ts
+          grep -q "vip-access-check" supabase/config.toml
+          grep -q "verify_jwt = true" supabase/config.toml
           grep -q "asrar_subscription_requests" asrar-platform.js
           grep -q "window.ASRARNotifications.start" asrar-platform.js
           grep -q "window.ASRARNotifications.markOne" asrar-platform.js
