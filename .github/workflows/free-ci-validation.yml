@@ -178,6 +178,13 @@ jobs:
           grep -q "if(tab==='media')" asrar-platform.js
           grep -q "else if(tab==='modal-content')" asrar-platform.js
           grep -q "async function systemImagePanelMarkup" asrar-platform.js
+          grep -q "homeBanner5" asrar-platform.js
+          grep -q "homeBanner6" asrar-platform.js
+          grep -q "promo-knowledge.svg" app.js
+          grep -q "promo-calm.svg" app.js
+          grep -q "homeBanner([1-6])" asrar-platform.js
+          test -s promos/promo-knowledge.svg
+          test -s promos/promo-calm.svg
           grep -q "async function modalEditorMarkup" asrar-platform.js
           grep -q "asrar-modal-index-grid" asrar-platform.js
           grep -q "data-modal-edit-index" asrar-platform.js
