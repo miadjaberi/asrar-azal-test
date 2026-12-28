@@ -241,11 +241,8 @@ window.ASRAR_MEDIA_CONTENT = Object.freeze({
 });
 if(sbClient)loadSupabaseContent();
 
-// قفل کردن حرکت صفحه (جلوگیری از کشیده شدن کل اپ)
-document.addEventListener('touchmove', function(e){
-  if(e.target&&typeof e.target.closest==='function'&&e.target.closest('.scroll, .pg, .banner, .cv, .track, #asrar-platform-layer')) return;
-  e.preventDefault();
-}, {passive:false});
+// آزمایش کنترل‌شده اسکرول: listener عمومی touchmove موقتاً غیرفعال شده است.
+// هیچ قانون CSS، touch-action یا ساختار کارت‌ها در این شاخه تغییر نکرده است.
 
 // PWA install support — online-only: the service worker never stores app files or provides offline fallbacks.
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});});}
