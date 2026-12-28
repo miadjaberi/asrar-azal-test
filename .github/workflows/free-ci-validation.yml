@@ -179,7 +179,7 @@ jobs:
           grep -q "modalOverrides.vipLocks" app.js
           grep -q "modalOverrides.modalAnswers" app.js
           grep -q "data-modal-vip-lock" asrar-platform.js
-          grep -q "if(vipLocked)" asrar-platform.js
+          grep -q "client.functions.invoke(\x27vip-access-check\x27" asrar-platform.js
           grep -q "پاسخ‌ها و گزینه‌های واقعی نتیجه" asrar-platform.js
           ! grep -q "name=\"result_template\"" asrar-platform.js
           ! grep -q "name=\"subtitle\"" asrar-platform.js
