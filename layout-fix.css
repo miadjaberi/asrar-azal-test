@@ -29,3 +29,13 @@
 /* Home header belongs to the primary scroll area; keep the bottom navigation fixed. */
 .scroll{padding-top:0}
 .scroll>.hdr{padding-inline:0}
+
+/* A finger starting on the banner, product carousel or today's card must still scroll the home page.
+   overflow:clip keeps the rounded mask but does not create a nested scroll container. */
+.scroll .banner,
+.scroll .cv,
+.scroll .today{overflow:clip;touch-action:pan-y}
+.scroll .hdr,
+.scroll .dots,
+.scroll .quick,
+.scroll .sec{touch-action:pan-y}
