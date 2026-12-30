@@ -175,3 +175,10 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 | 28 | متغیرهای عمومی |
 | 29 | گزارش نهایی |
 | 30 | اسکرال PR33؛ تست گوشی ندارد |
+
+
+## 2026-12-30 — مجوز حذف vip-access-check
+- مجوز صریح صاحب پروژه: «اجازه تغییر Supabase: حذف vip-access-check» و ثبت در دفترچه گزارش.
+- بررسی مستقیم: تابع ACTIVE نسخه 1، verify_jwt=true. دو تابع دیگر phone-pin-auth و admin-telegram-otp فعال هستند.
+- نسخه پشتیبان در `docs/removed-candidates/vip-access-check.ts` موجود است.
+- حذف انجام نشد: اتصال فعلی ابزار حذف Edge Function ندارد. هیچ تغییر Supabase انجام نشد. بررسی قطعی وابستگی نسخه زنده و تست گوشی هنوز انجام نشده است. پس از حذف واقعی باید فهرست توابع دوباره بررسی و نتیجه ثبت شود.
