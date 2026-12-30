@@ -76,3 +76,102 @@
 - همان سیاست صریح `strict-origin-when-cross-origin` اکنون در هر سه سند HTML قرار گرفته است؛ فایل‌های JS/CSS، منطق برنامه و داده‌ها تغییر نکرده‌اند.
 - این تغییر در سطح سند HTML است؛ چون از مخزن استاتیک GitHub Pages استفاده می‌شود، تنظیم هدر HTTP سفارشی در مخزن قابل اثبات/اعمال نیست. دسترسی مستقیم به پاسخ زنده برای تأیید هدر HTTP در این بررسی فراهم نشد؛ بنابراین ادعایی درباره وجود یا نبود هدر سمت سرور نمی‌شود.
 - وضعیت: پوشش کد هر سه صفحه بررسی و در شاخه PR ثبت شد؛ CI، انتشار Pages و آزمون زنده/گوشی هنوز تأیید نشده‌اند. مورد تا تکمیل این آزمون‌ها رفع‌شده محسوب نمی‌شود.
+
+
+## 2026-12-30 — وضعیت فعلی
+مبنای بررسی: 5600f99983be85e9f017a6a94e064f8346aeb1d4. شماره کارت و نام صاحب حساب ثابت در کد (۱ و ۸) و فقط آنلاین (۹): تصمیم صاحب پروژه. VIP درخواست نشده و بدون اجازه مستقر شده است. WORKLOG خلاصه و گزارش‌ها پراکنده شده‌اند. مستندات مجاز قبلی انجام نشده بود و مانع فنی ثبت نشده است. حذف یا خلاصه سوابق ممنوع؛ PR34 و PR36 ادغام نشوند؛ تغییر Supabase فقط با اجازه صریح کتبی.
+[آرشیو](WORKLOG_ARCHIVE_2026-12.md)
+
+### تأیید تست‌های گوشی
+| مورد | تاریخ | نسخه | لینک |
+|---|---|---|---|
+| نصب PWA Samsung A16 | 2026-12-26 | سند پیدا نشد | [PR19](https://github.com/miadjaberi/asrar-azal-test/pull/19) |
+| ورود و خروج مدیر و کاربر | 2026-12-27 | سند پیدا نشد | سند پیدا نشد |
+| تصاویر، خرید و اشتراک | 2026-12-27 | سند پیدا نشد | سند پیدا نشد |
+| اعلان و خواندن تکی | 2026-12-27–28 | سند پیدا نشد | سند پیدا نشد |
+| فیش و تأیید | 2026-12-28 | سند پیدا نشد | سند پیدا نشد |
+
+### PRها
+| شماره | موضوع | وضعیت |
+|---|---|---|
+| 38 | Remove diag-install.html only (replaces PR #20) | open |
+| 37 | Fix audit item 5: add explicit referrer policy | Merge |
+| 36 | Add two editable light homepage promo cards | open |
+| 35 | Clarify subscription and feedback labels; show unread-only admin inbox | Merge |
+| 34 | Guard VIP calculations with a server-verified subscription check | open |
+| 33 | Fix mobile home scrolling from header and content | Merge |
+| 32 | Organize admin panel and unify product order with receipt | Merge |
+| 31 | Rebuild notifications as one isolated service | Merge |
+| 30 | fix: make notification reads item-specific | Merge |
+| 29 | docs: record owner-approved notification standard | Merge |
+| 28 | fix: publish notification flow with fresh client assets | Merge |
+| 27 | fix: make notification bell indicator reflect unread state | Merge |
+| 26 | fix: complete role-based notification read flow | Merge |
+| 25 | fix: make the notification bell open the role-specific inbox | Merge |
+| 24 | fix: make header notification bell open notifications | open |
+| 23 | fix: restore role-based order, subscription and message notifications | Merge |
+| 22 | feat: افزودن راهنمای مستقل سرکتاب | open |
+| 21 | docs: ثبت آزمون‌های واقعی گوشی و مشخصات اصلاح اعلان‌ها | Merge |
+| 20 | chore: حذف صفحه تشخیصی موقت نصب | open |
+| 19 | docs: ثبت تأیید نهایی نصب PWA روی Samsung A16 | Merge |
+| 18 | test: isolated PWA install diagnostics | Merge |
+| 17 | fix: restore homepage PWA install guidance and icon refresh | Merge |
+| 16 | fix: refresh PWA icons without breaking installation | closed |
+| 15 | revert: roll back PR 13 PWA icon refresh | Merge |
+| 14 | docs: finalize PR 13 PWA icon refresh report | open |
+| 13 | Fix PWA icon refresh after admin image changes | Merge |
+| 12 | docs: finalize PR 11 auth banner deployment report | open |
+| 11 | fix(auth): show register banner on all auth gates | Merge |
+| 10 | fix: use one managed logo source in header and modals | Merge |
+| 9 | docs: clarify legacy repository redirect status | Merge |
+| 8 | refactor: حذف کد سکه و حفظ مسیر اشتراک | Merge |
+| 7 | docs: تثبیت مخزن رسمی و ثبت شاخه پشتیبان | Merge |
+| 6 | Complete Dalil al-Hayran calculation and admin-managed rank images | Merge |
+| 5 | Remove coin features and retain weekly, monthly and yearly subscriptions | open |
+| 4 | Fix admin panel tab spacing and horizontal scrolling | Merge |
+| 3 | [Draft] Rebuild modal engine from Kafe reference | open |
+| 2 | ساخت و تکمیل کنترل پنل مدیریت اسرار ازل | Merge |
+| 1 | Restore Asrar Azal header to approved reference | Merge |
+
+### اقدامات Supabase
+| تاریخ | اقدام | اجازه | بازگشت |
+|---|---|---|---|
+| 2026-12-27 | migration 20261227022019 | سند اجازه پیدا نشد | SQL معکوس: سند پیدا نشد |
+| 2026-12-28 20:17 UTC | vip-access-check v1 | بدون اجازه صاحب پروژه | حذف فقط با اجازه جدا؛ [کد](docs/removed-candidates/vip-access-check.ts) |
+
+### گزارش‌های پراکنده
+PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTEM_IMAGES_2026-12-22.md، RESTORE.md، لیست کاری.md. تطبیق کامل: سند پیدا نشد.
+
+### وضعیت ۳۰ ایراد (گزارش قبلی)
+| شماره | موضوع و وضعیت |
+|---|---|
+| 1 | پرداخت ثابت: تصمیم صاحب پروژه |
+| 2 | کلید عمومی/RLS |
+| 3 | Auth/RPC |
+| 4 | CSP |
+| 5 | Referrer PR37 |
+| 6 | ورود پنج ضربه |
+| 7 | امنیت PIN |
+| 8 | اطلاعات ثابت: تصمیم صاحب پروژه |
+| 9 | فقط آنلاین: تصمیم صاحب پروژه |
+| 10 | معماری JS |
+| 11 | نسخه فایل |
+| 12 | manifest |
+| 13 | بازیابی PIN |
+| 14 | دسترس‌پذیری |
+| 15 | تداخل نصب |
+| 16 | خطاها |
+| 17 | اعتبارسنجی نام |
+| 18 | اسکریپت‌ها |
+| 19 | CDN |
+| 20 | تصاویر |
+| 21 | SW: نصب موفق |
+| 22 | موجودی/قیمت: خرید موفق |
+| 23 | زمان تخفیف |
+| 24 | E2E جزئی |
+| 25 | پرداخت/موجودی PR32 جزئی |
+| 26 | خطای فیش |
+| 27 | SEO |
+| 28 | متغیرهای عمومی |
+| 29 | گزارش نهایی |
+| 30 | اسکرال PR33؛ تست گوشی ندارد |
