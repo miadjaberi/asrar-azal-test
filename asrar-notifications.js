@@ -17,6 +17,13 @@
     return !!active && active.token === token && generation === token;
   }
 
+  function reportError(session, message, error) {
+    if (!session || session.errorReported) return;
+    session.errorReported = true;
+    try { session.onError(message); } catch (ignored) {}
+    console.warn('Notification service warning', error);
+  }
+
   function safeTitle(row) {
     const title = String(row && row.title || 'اعلان جدید').trim();
     return title.slice(0, 120) || 'اعلان جدید';
@@ -47,6 +54,7 @@
     const result = await query;
     if (result.error) throw result.error;
     if (!isCurrent(currentToken)) return 0;
+    session.errorReported = false;
     const count = Number(result.count) || 0;
     try { session.onBadge(count); } catch (error) {}
     return count;
@@ -70,6 +78,8 @@
       role,
       onBadge: typeof opts.onBadge === 'function' ? opts.onBadge : function () {},
       onNew: typeof opts.onNew === 'function' ? opts.onNew : function () {},
+      onError: typeof opts.onError === 'function' ? opts.onError : function () {},
+      errorReported: false,
       channel: null,
       timer: null
     };
@@ -98,15 +108,15 @@
         if (toastedIds.size > 250) toastedIds = new Set(Array.from(toastedIds).slice(-150));
         try { active.onNew({ id: row.id, title: safeTitle(row), notification_type: row.notification_type || 'message' }); }
         catch (error) {}
-        refresh(token).catch(error => console.warn('Notification badge refresh failed', error));
+        refresh(token).catch(error => reportError(active, 'به‌روزرسانی وضعیت اعلان‌ها ناموفق بود. اتصال اینترنت را بررسی کنید.', error));
       })
       .subscribe(status => {
-        if (status !== 'SUBSCRIBED') console.warn('Notification realtime status:', status);
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reportError(active, 'اتصال زنده اعلان‌ها برقرار نشد؛ اعلان‌ها با بازبینی دوره‌ای به‌روزرسانی می‌شوند.', status);
       });
 
     const interval = Number(opts.pollIntervalMs) || POLL_INTERVAL_MS;
     active.timer = setInterval(() => {
-      refresh(token).catch(error => console.warn('Notification polling failed', error));
+      refresh(token).catch(error => reportError(active, 'به‌روزرسانی اعلان‌ها موقتاً ناموفق بود. اتصال اینترنت را بررسی کنید.', error));
     }, interval);
   }
 
