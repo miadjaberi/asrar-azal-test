@@ -35,6 +35,9 @@ REVOKE ALL PRIVILEGES ON TABLE
  public.site_content
 FROM anon;
 
+-- The OTP table is server-only; its identity sequence must not be callable by anon either.
+REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM anon;
+
 GRANT SELECT ON TABLE
  public.asrar_coin_packages,
  public.asrar_modal_costs,
