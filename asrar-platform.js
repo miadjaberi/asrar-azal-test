@@ -895,6 +895,7 @@ const logoHost=$('#lw')||$('#lg');
 if(logoHost){logoHost.style.cursor='pointer';logoHost.setAttribute('role','button');logoHost.setAttribute('aria-label','ورود مدیریت');logoHost.title='برای ورود مدیریت دقیقاً پنج بار در سه ثانیه ضربه بزنید';logoHost.onclick=null;}
 document.addEventListener('click',function(e){const target=e.target&&e.target.closest?e.target.closest('#lw,#lg,.asrar-auth-mark,[data-system-register-banner]'):null;if(!target)return;handleAdminLogoTap(e)},true);
 const fab=$('#fab');if(fab)fab.onclick=()=>open('support');
+const hdrBell=$('#hdrBell');if(hdrBell)hdrBell.onclick=()=>{if(!S.user)return gateView('login');if(S.admin)return adminPage('notifications');return notifications()};
 window.ASRARPlatform={open,openProduct:productDetail,openAdmin:adminPage,showGate:gateView,get state(){return S}};
 init();
 })();
