@@ -29,3 +29,12 @@
 /* Home header belongs to the primary scroll area; keep the bottom navigation fixed. */
 .scroll{padding-top:0}
 .scroll>.hdr{padding-inline:0}
+
+/* Item 30: vertical scroll from home cards — overflow:clip avoids nested scrollport trapping touches */
+.scroll .banner,
+.scroll .cv,
+.scroll .today{overflow:clip;touch-action:pan-y}
+.scroll .hdr,
+.scroll .dots,
+.scroll .quick,
+.scroll .sec{touch-action:pan-y}
