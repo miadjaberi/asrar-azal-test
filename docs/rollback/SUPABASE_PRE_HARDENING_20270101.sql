@@ -20,6 +20,9 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres
   GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
 
+-- Restore the one existing anonymous sequence grant (OTP identity sequence).
+GRANT USAGE ON SEQUENCE public.asrar_telegram_otp_id_seq TO anon;
+
 -- 1) Restore the pre-change anon table grants (emergency rollback only).
 GRANT ALL PRIVILEGES ON TABLE
  public.asrar_coin_ledger,
