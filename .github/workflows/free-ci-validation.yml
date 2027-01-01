@@ -40,6 +40,47 @@ jobs:
         run: |
           set -euo pipefail
           node --check app.js
+          node --check supabase-fallback.js
+          ! grep -Fq 'new Function' app.js
+          ! grep -Fq 'eval(' app.js
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+          class ScriptPolicy(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inline = False
+                  self.errors = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script" and "src" not in dict(attrs):
+                      self.inline = True
+                      self.errors.append("Inline script tag found")
+              def handle_data(self, data):
+                  if self.inline and data.strip():
+                      self.errors.append("Inline script content found")
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script":
+                      self.inline = False
+          html = Path("index.html").read_text(encoding="utf-8")
+          parser = ScriptPolicy()
+          parser.feed(html)
+          if parser.errors:
+              raise SystemExit("; ".join(parser.errors))
+          match = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+          if not match:
+              raise SystemExit("CSP meta policy missing from index.html")
+          policy = match.group(1)
+          script_policy = next((x for x in policy.split(";") if x.strip().startswith("script-src ")), "")
+          if not script_policy or "'unsafe-inline'" in script_policy or "'unsafe-eval'" in script_policy:
+              raise SystemExit("CSP script-src must exclude inline scripts and unsafe-eval")
+          if "supabase-fallback.js" not in html:
+              raise SystemExit("External Supabase fallback loader missing")
+          status = Path("status.html").read_text(encoding="utf-8")
+          if 'http-equiv="Content-Security-Policy"' not in status:
+              raise SystemExit("CSP meta policy missing from status.html")
+          print("CSP: no inline scripts, no unsafe-eval, and both HTML pages carry policies.")
+          PY
           node --check asrar-platform.js
           grep -q "5894631586321507" asrar-platform.js
           grep -q "میعاد جابری" asrar-platform.js
