@@ -596,20 +596,77 @@ function calculateMath() {
     document.getElementById('mathResult').style.display = 'block';
     showNotification('محاسبه انجام شد');
 }
+function evaluateAsrarMath(expression) {
+    const source = String(expression || '')
+        .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+    if (!source || source.length > 120) throw new Error('invalid_expression');
+    let position = 0, depth = 0;
+    function parseExpression() {
+        let value = parseTerm();
+        while (position < source.length && (source[position] === '+' || source[position] === '-')) {
+            const operator = source[position++];
+            const right = parseTerm();
+            value = operator === '+' ? value + right : value - right;
+            if (!Number.isFinite(value)) throw new Error('invalid_result');
+        }
+        return value;
+    }
+    function parseTerm() {
+        let value = parseUnary();
+        while (position < source.length && '*/%'.includes(source[position])) {
+            const operator = source[position++];
+            const right = parseUnary();
+            if ((operator === '/' || operator === '%') && right === 0) throw new Error('division_by_zero');
+            value = operator === '*' ? value * right : operator === '/' ? value / right : value % right;
+            if (!Number.isFinite(value)) throw new Error('invalid_result');
+        }
+        return value;
+    }
+    function parseUnary() {
+        if (source[position] === '+' || source[position] === '-') {
+            const operator = source[position++];
+            const value = parseUnary();
+            return operator === '-' ? -value : value;
+        }
+        return parsePrimary();
+    }
+    function parsePrimary() {
+        if (source[position] === '(') {
+            if (++depth > 20) throw new Error('expression_too_deep');
+            position++;
+            const value = parseExpression();
+            if (source[position] !== ')') throw new Error('unclosed_parenthesis');
+            position++;
+            depth--;
+            return value;
+        }
+        const rest = source.slice(position);
+        const match = rest.match(/^(?:\d+(?:\.\d*)?|\.\d+)/);
+        if (!match) throw new Error('invalid_token');
+        position += match[0].length;
+        const value = Number(match[0]);
+        if (!Number.isFinite(value)) throw new Error('invalid_number');
+        return value;
+    }
+    const result = parseExpression();
+    if (position !== source.length || !Number.isFinite(result)) throw new Error('invalid_expression');
+    return result;
+}
 function calculateAdvancedMath() {
     var exp = document.getElementById('mathExpression').value.trim();
     if (!exp) { showNotification('لطفاً عبارت را وارد کنید', 'error'); return; }
     try {
-        var clean = exp.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/[^0-9\+\-\*\/\%\(\)\.]/g, '');
-        if (!clean) { showNotification('عبارت نامعتبر', 'error'); return; }
-        var result = new Function('return ' + clean)();
-        if (isNaN(result) || !isFinite(result)) { showNotification('نتیجه نامعتبر', 'error'); return; }
+        var result = evaluateAsrarMath(exp);
         document.getElementById('advancedMathSteps').style.display = 'block';
         setElementText('mathSteps', exp + ' = ' + result);
         setElementText('advancedMathValue', modalAnswerText(13,'math','label','نتیجه محاسبه')+': '+result.toString());
         document.getElementById('advancedMathResult').style.display = 'block';
         showNotification('محاسبه انجام شد');
-    } catch (e) { showNotification('خطا در محاسبه', 'error'); }
+    } catch (e) {
+        showNotification(e && e.message === 'division_by_zero' ? 'تقسیم بر صفر مجاز نیست.' : 'عبارت نامعتبر است؛ فقط اعداد و عملگرهای ریاضی مجازند.', 'error');
+    }
 }
 function calculateEzdevaj() {
     var man = document.getElementById('ezdevajMan').value.trim();
