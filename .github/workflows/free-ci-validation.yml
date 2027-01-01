@@ -41,7 +41,8 @@ jobs:
           set -euo pipefail
           node --check app.js
           node --check supabase-fallback.js
-          ! grep -Eq 'new Function|eval[[:space:]]*\\(' app.js
+          ! grep -Fq 'new Function' app.js
+          ! grep -Fq 'eval(' app.js
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
