@@ -251,3 +251,15 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - دستور بازگشت پیش از Merge: `gh pr revert 43`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_43>`.
 - CI و انتشار هنگام ثبت: هنوز تأیید نشده؛ تا نتیجه سبز و بازبینی فایل‌ها Merge نشود.
 - تست گوشی مالک انجام نشده است.
+
+
+## 2027-01-01 — بخش د: SEO و به‌روزرسانی صفحه وضعیت
+- مخزن: `miadjaberi/asrar-azal-test`؛ شاخه: `docs/seo-status-20270101`؛ PR: [#44](https://github.com/miadjaberi/asrar-azal-test/pull/44).
+- مبنای شاخه: `b6efcad72e91e9601964af86559bdfb6a317a28a`؛ در این مبنا Free CI اجراى ۲۸۴ و GitHub Pages deployment اجراى ۴۸۳ هر دو موفق بودند.
+- فایل‌های تغییرکرده: `index.html`، `status.html` و همین دفترچه.
+- SEO: عنوان و توضیح فارسی، og:title، og:description، og:type=website و og:locale=fa_IR تکمیل شد. `og:image` عمداً حذف شد؛ `og.jpg` در مخزن موجود است، اما مناسب‌بودن بصری آن در این بررسی قابل تأیید نبود.
+- status.html از محتوای قدیمی ۹ دسامبر و ارجاع‌های نسخه‌ای app.js?v=29 / asrar-platform.js?v=31 به گزارش جاری تغییر کرد. نسخه جاری query فایل‌های محلی JS/CSS برابر `v=5` است.
+- بررسی GitHub در این تاریخ: PRهای باز #34 و #36 محافظت‌شده و غیرقابل Merge طبق دستور مالک‌اند؛ PRهای قدیمی #24، #14، #12، #5 و #3 نیز بازند و جزو انتشار فعلی نیستند. PRهای #42 و #43 ادغام شده‌اند.
+- دستور بازگشت پیش از Merge: `gh pr revert 44`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_44>`.
+- هیچ تغییری در Supabase، manifest.webmanifest، sw.js، آیکون‌ها، ورود، OTP یا PIN انجام نشده است.
+- CI و انتشار مربوط به خود PR #44 هنوز باید بررسی شوند؛ تست گوشی مالک نیز انجام نشده است.
