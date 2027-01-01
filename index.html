@@ -84,6 +84,11 @@
 <div id="adm"><div class="ap" id="ap"></div></div>
 <script src="supabase-config.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+  document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
+}
+</script>
 <script src="asrar-modal-reference-data.js?v=5"></script>
 <script src="asrar-modal-answer-data.js?v=5"></script>
 <script src="logo.js?v=5"></script>
