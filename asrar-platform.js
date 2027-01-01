@@ -110,7 +110,7 @@ async function buyPlan(planId){
  frame('ارسال فیش اشتراک','<div class="asrar-payment-info"><b>'+esc(q.title)+'</b><p>'+money(q.amount)+' تومان</p><p>شماره کارت: '+esc(displayCard(x.card_number)||'تنظیم نشده')+'</p><p>صاحب حساب: '+esc(x.account_holder||'—')+'</p><p>'+esc(x.instructions||'بعد از واریز، تصویر فیش را بفرستید.')+'</p></div><form id="asrar-sub-receipt" class="asrar-form"><label for="asrar-subscription-reference">شماره پیگیری بانکی (اختیاری)<input id="asrar-subscription-reference" name="reference" maxlength="200"></label><label for="asrar-subscription-receipt">فیش واریزی<input id="asrar-subscription-receipt" name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><button class="asrar-primary">ارسال فیش</button></form>');
  $('#asrar-sub-receipt').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,file=f.receipt.files[0];if(!file||f.dataset.busy==='1')return;f.dataset.busy='1';const submit=f.querySelector('button[type="submit"]');if(submit)submit.disabled=true;let uploadedPath='';
   try{const ext=receiptExtension(file);if(!ext||file.size<1||file.size>5242880)throw new Error('فقط JPG، PNG، WEBP یا PDF تا ۵ مگابایت پذیرفته می‌شود.');const path=S.user.id+'/'+q.id+'/'+Date.now()+'.'+ext;const up=await client.storage.from('asrar-receipts').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;uploadedPath=up.data.path;const saved=await client.rpc('asrar_set_subscription_receipt',{p_request_id:q.id,p_payment_reference:f.reference.value,p_receipt_path:uploadedPath});if(saved.error||saved.data!==true)throw saved.error||new Error('ثبت فیش در درخواست تأیید نشد.');uploadedPath='';toast('فیش برای بررسی مدیریت ارسال شد.');wallet()}
-  catch(err){if(uploadedPath){const cleanup=await client.storage.from('asrar-receipts').remove([uploadedPath]);toast('ثبت فیش ناموفق بود: '+(err.message||'خطای نامشخص')+(cleanup.error?'؛ پاک‌سازی فایل موقت ناموفق بود.':''),true)}else toast('ثبت فیش ناموفق بود: '+(err.message||'خطای نامشخص'),true)}
+  catch(err){const cleanup=uploadedPath?await cleanupAsrarReceipt(uploadedPath):'';toast('ثبت فیش ناموفق بود: '+(err.message||'خطای نامشخص')+(uploadedPath?(cleanup?'؛ پاک‌سازی فایل موقت ناموفق بود: '+cleanup:'؛ فایل موقت پاک شد.'):'') ,true)}
   finally{f.dataset.busy='0';if(submit)submit.disabled=false}
  };
 }
@@ -207,8 +207,8 @@ async function orderProduct(id){
    uploadedPath=uploaded.data.path;
    const saved=await client.from('asrar_orders').update({receipt_url:uploadedPath}).eq('id',orderId).eq('user_id',S.user.id).select('id').maybeSingle();
    if(saved.error||!saved.data){
-    const cleanup=await client.storage.from('asrar-receipts').remove([uploadedPath]);
-    toast('سفارش ثبت شد، اما اتصال رسید به سفارش ناموفق بود؛ از بخش سفارش‌های من دوباره ارسال کنید.'+(cleanup.error?' فایل موقت هم پاک نشد.':''),true);
+    const cleanup=await cleanupAsrarReceipt(uploadedPath);
+    toast('سفارش ثبت شد، اما اتصال رسید به سفارش ناموفق بود؛ از بخش سفارش‌های من دوباره ارسال کنید.'+(cleanup?' پاک‌سازی فایل موقت ناموفق بود: '+cleanup:' فایل موقت پاک شد.'),true);
     uploadedPath='';
     await orders(orderId);
     return;
@@ -217,8 +217,8 @@ async function orderProduct(id){
    toast('سفارش و رسید پرداخت با هم ثبت شدند: '+(created.data.order_number||''));
    await orders(orderId);
   }catch(err){
-   if(uploadedPath)await client.storage.from('asrar-receipts').remove([uploadedPath]);
-   toast((orderId?'سفارش ثبت شد، اما ارسال رسید کامل نشد: ':'ثبت سفارش انجام نشد: ')+(err.message||'خطای نامشخص'),true);
+   const cleanup=uploadedPath?await cleanupAsrarReceipt(uploadedPath):'';
+   toast((orderId?'سفارش ثبت شد، اما ارسال رسید کامل نشد: ':'ثبت سفارش انجام نشد: ')+(err.message||'خطای نامشخص')+(uploadedPath?(cleanup?' پاک‌سازی فایل موقت ناموفق بود: '+cleanup:' فایل موقت پاک شد.'):'') ,true);
    if(orderId)await orders(orderId);
   }finally{
    form.dataset.busy='0';
@@ -311,6 +311,10 @@ async function uploadAsrarImage(file,folder='system'){
  const publicUrl=client.storage.from('asrar-assets').getPublicUrl(up.data.path).data?.publicUrl;
  if(!publicUrl){const cleanup=await cleanupAsrarImage(up.data.path);if(cleanup)throw new Error('آدرس عمومی تصویر ساخته نشد و پاک‌سازی فایل موقت ناموفق بود: '+cleanup);throw new Error('آدرس عمومی تصویر ساخته نشد؛ فایل موقت پاک شد.')}
  return {path:up.data.path,url:publicUrl};
+}
+async function cleanupAsrarReceipt(path){
+ if(!path)return '';
+ try{const r=await client.storage.from('asrar-receipts').remove([path]);if(r.error)return r.error.message||'خطای حذف فایل';if(!Array.isArray(r.data)||!r.data.length)return 'فضای ذخیره‌سازی حذف فایل را تأیید نکرد.';return ''}catch(e){return e.message||'خطای نامشخص در حذف فایل'}
 }
 async function cleanupAsrarImage(path){
  if(!path)return '';
@@ -715,7 +719,27 @@ if(b.dataset.productImage){
 if(b.dataset.deleteProduct){const id=b.dataset.deleteProduct,check=await client.from('asrar_orders').select('id',{count:'exact',head:true}).eq('product_id',id);if(check.error)return toast('بررسی سابقه سفارش انجام نشد؛ حذف متوقف شد: '+check.error.message,true);if((check.count||0)>0)return toast('این محصول سابقه سفارش دارد و برای حفظ تاریخچه قابل حذف نیست؛ آن را بایگانی کنید.',true);if(!confirm('محصول بدون سابقه سفارش به‌طور دائمی حذف شود؟ تصویر آن خودکار حذف نمی‌شود و فایل در فضای ذخیره‌سازی باقی می‌ماند.'))return;const removed=await client.from('asrar_products').delete().eq('id',id).select('id').maybeSingle();if(removed.error){const msg=removed.error.code==='23503'?'وابستگی سفارش مانع حذف شد؛ محصول را بایگانی کنید.':removed.error.message;return toast('حذف محصول انجام نشد: '+msg,true)}if(!removed.data)return toast('محصول پیدا نشد یا قبلاً حذف شده است.',true);toast('محصول حذف شد؛ فایل تصویر آن در فضای ذخیره‌سازی باقی ماند.');adminPage('products');return}
 if(b.dataset.toggleProduct){const next=b.dataset.active!=='true';if(!confirm(next?'محصول دوباره در فروشگاه فعال شود؟':'محصول بایگانی و از فروشگاه عمومی پنهان شود؟ سفارش‌های قبلی حفظ می‌شوند.'))return;let r=await client.from('asrar_products').update({is_active:next,updated_at:new Date().toISOString()}).eq('id',b.dataset.toggleProduct).select('id').maybeSingle();if(r.error||!r.data)toast('تغییر وضعیت محصول تأیید نشد: '+(r.error?.message||'محصول پیدا نشد.'),true);else{toast(next?'محصول دوباره فعال شد.':'محصول بایگانی شد؛ سفارش‌های قبلی محفوظ‌اند.');adminPage('products')}return}
 if(b.dataset.editProduct){let q=await client.from('asrar_products').select('*').eq('id',b.dataset.editProduct).maybeSingle();if(q.error||!q.data)return toast('دریافت اطلاعات محصول ناموفق بود.',true);const p=q.data,form=layer.querySelector('#asrar-product-add');if(!form)return toast('فرم ویرایش محصول پیدا نشد.',true);form.elements.product_id.value=p.id;form.elements.title.value=p.title||'';form.elements.description.value=p.description||'';form.elements.price.value=p.price??'';form.elements.sale_price.value=Number(p.sale_price)>0&&Number(p.sale_price)<Number(p.price)?p.sale_price:'';form.elements.stock.value=p.stock??0;form.elements.sort_order.value=p.sort_order??0;form.elements.image_url.value=p.image_url||'';const preview=layer.querySelector('#asrar-product-image-preview');if(p.image_url){preview.src=p.image_url;preview.style.display='block'}else{preview.removeAttribute('src');preview.style.display='none'}layer.querySelector('#asrar-product-form-title').textContent='ویرایش محصول';form.scrollIntoView({behavior:'smooth',block:'start'});return}
-if(b.dataset.orderReceipt){let input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp,application/pdf';input.onchange=async()=>{let file=input.files[0];if(!file)return;let ext=receiptExtension(file);if(!ext||file.size>5242880)return toast('فقط JPG، PNG، WEBP یا PDF تا ۵ مگابایت پذیرفته می‌شود.',true);let path=S.user.id+'/'+b.dataset.orderReceipt+'/'+Date.now()+'.'+ext;let up=await client.storage.from('asrar-receipts').upload(path,file,{upsert:false,contentType:file.type});if(up.error)return toast('بارگذاری رسید ناموفق بود: '+up.error.message,true);let saved=await client.from('asrar_orders').update({receipt_url:up.data.path}).eq('id',b.dataset.orderReceipt).eq('user_id',S.user.id).select('id').maybeSingle();if(saved.error||!saved.data){await client.storage.from('asrar-receipts').remove([up.data.path]);return toast('ثبت رسید انجام نشد: '+(saved.error?.message||'سفارش در وضعیت قابل ثبت رسید نیست.'),true)}toast('رسید پرداخت ارسال شد.');orders()};input.click();return}if(b.dataset.receipt){let r=await client.storage.from('asrar-receipts').createSignedUrl(b.dataset.receipt,300);if(r.error)toast('نمایش رسید ممکن نیست.',true);else window.open(r.data.signedUrl,'_blank','noopener');return}
+if(b.dataset.orderReceipt){
+ let input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp,application/pdf';
+ input.onchange=async()=>{
+  const file=input.files?.[0];if(!file)return;
+  const ext=receiptExtension(file);if(!ext||file.size<1||file.size>5242880)return toast('فقط JPG، PNG، WEBP یا PDF تا ۵ مگابایت پذیرفته می‌شود.',true);
+  const path=S.user.id+'/'+b.dataset.orderReceipt+'/'+Date.now()+'.'+ext;let uploadedPath='';
+  try{
+   const up=await client.storage.from('asrar-receipts').upload(path,file,{upsert:false,contentType:file.type});
+   if(up.error)throw up.error;
+   uploadedPath=up.data?.path||path;
+   const saved=await client.from('asrar_orders').update({receipt_url:uploadedPath}).eq('id',b.dataset.orderReceipt).eq('user_id',S.user.id).select('id').maybeSingle();
+   if(saved.error||!saved.data)throw saved.error||new Error('سفارش در وضعیت قابل ثبت رسید نیست.');
+   uploadedPath='';toast('رسید پرداخت ارسال شد.');orders();
+  }catch(err){
+   const cleanup=uploadedPath?await cleanupAsrarReceipt(uploadedPath):'';
+   toast('ثبت رسید ناموفق بود: '+(err.message||'خطای نامشخص')+(uploadedPath?(cleanup?' پاک‌سازی فایل موقت ناموفق بود: '+cleanup:' فایل موقت پاک شد.'):'') ,true);
+  }
+ };
+ input.click();return
+}
+if(b.dataset.receipt){let r=await client.storage.from('asrar-receipts').createSignedUrl(b.dataset.receipt,300);if(r.error)toast('نمایش رسید ممکن نیست.',true);else window.open(r.data.signedUrl,'_blank','noopener');return}
 if(b.dataset.userPhone){const input=layer.querySelector('#asrar-user-search [name="phone"]'),form=layer.querySelector('#asrar-user-search');if(input&&form){input.value=b.dataset.userPhone;form.requestSubmit()}return}
 if(b.dataset.thread){adminThread(b.dataset.thread);return}
 if(b.dataset.userThread){support(b.dataset.userThread);return}
