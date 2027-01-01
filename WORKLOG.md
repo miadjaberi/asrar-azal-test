@@ -460,3 +460,16 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 ## 2027-01-01 — اصلاح وضعیت مورد ۳۰: اسکرول صفحه اصلی
 - مالک اعلام کرد مشکل اسکرول صفحه اصلی را پیش از این بررسی، با کمک دوست خود اصلاح و روی گوشی آزمایش کرده است؛ تست مالک موفق بوده است.
 - این مورد از فهرست کارهای باز خارج شد. در این نوبت هیچ تغییر تازه‌ای در کد اسکرول انجام نشد.
+
+
+## 2027-01-01 — مورد ۴: اعمال CSP پایه — PR #60
+- PR: https://github.com/miadjaberi/asrar-azal-test/pull/60
+- شاخه کاری: `security/csp-meta-20270101`؛ شاخه پشتیبان پیش از تغییر: `backup/pre-csp-20270101`.
+- سیاست Content-Security-Policy به `index.html` و `status.html` افزوده شد. منابع اسکریپت به same-origin، jsDelivr و unpkg محدود شدند؛ منابع Supabase، Google Fonts، تصاویر و اتصال‌ها به دامنه‌های لازم محدود شدند؛ `object-src 'none'`، `base-uri 'self'`، `form-action 'self'`، `worker-src 'self'` و `manifest-src 'self'` اعمال شدند.
+- اسکریپت fallback قبلی از inline به فایل parser-blocking `supabase-fallback.js` منتقل شد؛ ترتیب بارگذاری SDK حفظ شده است.
+- `script-src` فاقد `unsafe-inline` و `unsafe-eval` است. پس از PR #58 هیچ `new Function` یا `eval(` در `app.js` باقی نمانده است.
+- `style-src 'unsafe-inline'` فعلاً لازم است؛ رابط فعلی style attribute و style tag پویا تولید می‌کند. حذف این مجوز بدون مهاجرت جداگانهٔ استایل‌ها می‌تواند ظاهر/پنل را مختل کند؛ بنابراین سیاست اسکریپت سخت‌گیرانه است ولی CSP هنوز از نظر استایل کاملاً سخت‌گیرانه نیست.
+- CI جدید بررسی می‌کند که index.html اسکریپت inline نداشته باشد، script-src شامل unsafe-inline/unsafe-eval نباشد، fallback و CSP هر دو صفحه موجود باشند و فایل fallback از نظر نحو معتبر باشد.
+- Free CI validation شماره ۳۳۳ برای PR و شماره ۳۳۴ پس از Merge موفق شدند. GitHub Pages deployment شماره ۵۰۲ نیز برای commit `aa7a3a9fd91c18c6ba04555490aa7044480cadb6` موفق شد.
+- محدودیت پلتفرم: CSP از طریق meta اعمال می‌شود؛ directiveهایی مانند `frame-ancestors` با meta قابل اعمال نیستند. تست واقعی مرورگر/گوشی پس از انتشار هنوز انجام نشده است.
+- هیچ تغییری در Supabase، داده‌ها، Auth، PIN، OTP، manifest، آیکون‌ها یا Service Worker انجام نشد.
