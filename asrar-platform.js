@@ -72,7 +72,7 @@ async function loadHomeProducts(){
   const e=document.createElement('button');e.type='button';e.className='bk home-product-card';e.dataset.productId=p.id;
   const shortTitle=String(p.title||'').trim().split(/\s+/).slice(0,3).join(' ');
   const photo=p.image_url
-   ?'<img class="home-product-image" src="'+esc(p.image_url)+'" alt="'+esc(p.title||'محصول')+'" loading="lazy" decoding="async" width="134" height="144">'
+   ?'<img class="home-product-image" src="'+esc(p.image_url)+'" alt="'+esc(p.title||'محصول')+'" loading="eager" decoding="async" width="134" height="144">'
    :'<span class="home-product-image-fallback">تصویر ثبت نشده</span>';
   e.innerHTML='<span class="home-product-photo">'+photo+'</span><b class="cap home-product-caption">'+esc(shortTitle)+'</b>';
   const image=e.querySelector('.home-product-image');
