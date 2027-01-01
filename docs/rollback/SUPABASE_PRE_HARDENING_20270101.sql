@@ -10,6 +10,16 @@
 -- asrar_subscription_plans, site_content.
 -- Existing trigger functions had explicit anon/authenticated EXECUTE grants.
 
+-- 0) Restore pre-change default privileges for objects created by postgres.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT ALL ON TABLES TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT EXECUTE ON FUNCTIONS TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres
+  GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
+
 -- 1) Restore the pre-change anon table grants (emergency rollback only).
 GRANT ALL PRIVILEGES ON TABLE
  public.asrar_coin_ledger,
