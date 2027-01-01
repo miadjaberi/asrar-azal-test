@@ -362,3 +362,9 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - PR: https://github.com/miadjaberi/asrar-azal-test/pull/47
 - دستور بازگشت: `gh pr revert 47`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_47>`.
 - دامنه مجاز: `status.html` و همین WORKLOG برای ثبت بازگشت؛ بدون تغییر کد اجرایی یا Supabase.
+
+
+### ثبت بازگشت پیش از Merge — PR #48
+- PR: https://github.com/miadjaberi/asrar-azal-test/pull/48
+- دستور بازگشت: `gh pr revert 48`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_48>`.
+- دامنه مجاز: `status.html` و همین WORKLOG برای ثبت بازگشت؛ بدون تغییر کد اجرایی یا Supabase.
