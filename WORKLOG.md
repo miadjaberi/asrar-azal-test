@@ -233,7 +233,7 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - مخزن: `miadjaberi/asrar-azal-test`؛ شاخه: `fix/assets-cache-lazy-20270101`؛ PR: [#42](https://github.com/miadjaberi/asrar-azal-test/pull/42).
 - مبنای شاخه: `660f606e25b4cf3a1e340a067c1debd9164b7359`.
 - فایل‌های تغییرکرده: `index.html`، `app.js`، `asrar-platform.js` و همین دفترچه.
-- نسخهٔ مشترک query برای فایل‌های محلی JS/CSS: `20270101.1`.
+- نسخهٔ مشترک query برای فایل‌های محلی JS/CSS: `5`.
 - تصاویر پایین‌تر/غیرحیاتی در کارت‌های فروشگاه و پیش‌نمایش‌ها lazy شدند و برای موارد اصلاح‌شده ابعاد صریح ثبت شد؛ لوگوی هدر و نشان ورود/ثبت‌نام lazy نشدند.
 - `manifest.webmanifest`، `sw.js`، آیکون‌ها، منطق ورود، OTP، PIN و Supabase تغییر نکردند.
 - دستور بازگشت پیش از Merge: `gh pr revert 42`؛ در صورت استفاده از Git مستقیم: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_42>`.
