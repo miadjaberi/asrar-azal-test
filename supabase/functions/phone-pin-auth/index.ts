@@ -35,6 +35,15 @@ async function findProfile(admin: any, phone: string) {
 async function findProfileById(admin: any, id: string) {
   return admin.from("profiles").select("id,name,phone,role,registered_at").eq("id", id).maybeSingle();
 }
+function isValidDisplayName(value) {
+  const name = String(value || "").trim();
+  const letters = [...name].filter((ch) => /\p{L}/u.test(ch));
+  return name.length >= 2 && name.length <= 60 &&
+    letters.length > 0 &&
+    /^[\p{L} ]+$/u.test(name) &&
+    letters.every((ch) => /\p{Script=Arabic}/u.test(ch) || /\p{Script=Latin}/u.test(ch));
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   const respond = (status: number, body: Record<string, unknown>) => reply(status, body, origin);
@@ -56,7 +65,7 @@ Deno.serve(async (req: Request) => {
   if (!["register", "login"].includes(action) || !/^09[0-9]{9}$/.test(phone) || !/^\d{8,12}$/.test(pin)) {
     return respond(400, { error: "شماره تماس یا PIN معتبر نیست؛ PIN باید ۸ تا ۱۲ رقم باشد." });
   }
-  if (action === "register" && (!name || name.length > 100)) return respond(400, { error: "نام معتبر نیست." });
+  if (action === "register" && !isValidDisplayName(name)) return respond(400, { error: "نام باید ۲ تا ۶۰ نویسه و فقط شامل حروف فارسی یا لاتین و فاصله باشد." });
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const auth = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
