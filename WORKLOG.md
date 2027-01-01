@@ -435,3 +435,13 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - مورد ۲۳: trigger آزادسازی یک‌باره کد تخفیف اعمال و وجود آن راستی‌آزمایی شد؛ آزمون تراکنشی واقعی سفارش در این نوبت اجرا نشد.
 - مورد ۲۶: اصلاح پاک‌سازی رسید در PR #52 ادغام و CI تأیید شد؛ تست گوشی مالک باقی است.
 - سایر موارد ۳۰گانه در این نوبت تغییر نکردند و وضعیت‌های قبلی‌شان بدون بازنویسی حفظ می‌شود.
+
+
+## 2027-01-01 — مورد ۱۹: fallback برای CDN کتابخانه Supabase
+- PR #56: https://github.com/miadjaberi/asrar-azal-test/pull/56
+- شاخه: `fix/supabase-cdn-fallback-20270101`؛ شاخه پشتیبان پیش از تغییر: `backup/pre-cdn-fallback-20270101`.
+- فقط `index.html` تغییر کرد: پس از تلاش برای بارگذاری UMD از jsDelivr، اگر `window.supabase.createClient` موجود نباشد، همان UMD از unpkg در همان نقطهٔ parser به‌صورت مسدودکننده بارگذاری می‌شود تا فایل‌های برنامه زودتر از SDK اجرا نشوند.
+- مرجع رسمی Supabase هر دو CDN jsDelivr و unpkg را برای UMD و global `supabase` تأیید می‌کند.
+- Free CI validation شماره ۳۲۵ برای PR موفق شد؛ PR با commit ادغام `9a6e8be8d90f76f66a1f9fafdb7e3ac038aac38e` ادغام شد.
+- هیچ تغییری در Supabase، کلید عمومی، Auth، PIN، OTP، manifest، آیکون‌ها یا Service Worker انجام نشد.
+- محدودیت آزمون: خطای واقعی CDN و fallback در گوشی/شبکه کاربر در این نوبت شبیه‌سازی نشد؛ اگر هر دو CDN در دسترس نباشند، مسیر خطای موجود برنامه فعال می‌ماند.
