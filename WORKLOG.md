@@ -356,3 +356,9 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - PR: https://github.com/miadjaberi/asrar-azal-test/pull/46
 - دستور بازگشت: `gh pr revert 46`؛ جایگزین Git پس از ادغام: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_46>`.
 - دامنهٔ مجاز: فقط `WORKLOG.md`؛ Merge فقط پس از CI سبز و تأیید همین تک‌فایل.
+
+
+### ثبت بازگشت پیش از Merge — PR #47
+- PR: https://github.com/miadjaberi/asrar-azal-test/pull/47
+- دستور بازگشت: `gh pr revert 47`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_47>`.
+- دامنه مجاز: `status.html` و همین WORKLOG برای ثبت بازگشت؛ بدون تغییر کد اجرایی یا Supabase.
