@@ -167,7 +167,40 @@ begin
 end;
 $function$;
 
--- 6) The new discount-use flag is intentionally retained during rollback
+-- 6) Original asrar_admin_set_user_role definition.
+CREATE OR REPLACE FUNCTION public.asrar_admin_set_user_role(p_user_id uuid, p_role text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+begin
+  if auth.uid() is null or (auth.jwt() -> 'app_metadata' ->> 'role') IS DISTINCT FROM 'admin' then
+    raise exception 'admin_required' using errcode = '42501';
+  end if;
+  if p_user_id is null or p_role not in ('user','admin') then
+    raise exception 'invalid_role_assignment' using errcode = '22023';
+  end if;
+  if p_user_id = auth.uid() then
+    raise exception 'self_role_change_not_allowed' using errcode = '42501';
+  end if;
+
+  update auth.users
+  set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || jsonb_build_object('role',p_role)
+  where id = p_user_id;
+  if not found then
+    raise exception 'user_not_found' using errcode = 'P0002';
+  end if;
+
+  update public.profiles
+  set role = p_role, updated_at = now()
+  where id = p_user_id;
+
+  return jsonb_build_object('ok',true,'user_id',p_user_id,'role',p_role,'requires_relogin',true);
+end;
+$function$;
+
+-- 7) The new discount-use flag is intentionally retained during rollback
 -- if any future cancellation has set it. Drop only the trigger/function;
 -- do not drop the column blindly because it may contain one-time release history.
 -- DROP TRIGGER IF EXISTS asrar_release_discount_use_after_order_update ON public.asrar_orders;
