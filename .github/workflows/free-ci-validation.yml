@@ -89,7 +89,7 @@ jobs:
           node --check asrar-admin-inbox.js
           node --check asrar-modal-answer-data.js
           node --check asrar-modals.js
-          node --test tests/notification-service.test.cjs tests/admin-inbox.test.cjs tests/phone-pin-name-validation.test.cjs
+          node --test tests/notification-service.test.cjs tests/admin-inbox.test.cjs tests/phone-pin-name-validation.test.cjs tests/modal-form-accessibility.test.cjs
           echo "JavaScript syntax and notification unit tests passed."
       - name: Verify referenced local assets
         shell: bash
