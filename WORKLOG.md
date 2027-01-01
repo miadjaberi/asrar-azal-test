@@ -384,3 +384,17 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - PR: https://github.com/miadjaberi/asrar-azal-test/pull/50
 - دستور بازگشت: `gh pr revert 50`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_50>`.
 - دامنه مجاز: فقط `status.html` و `WORKLOG.md`؛ بدون تغییر کد اجرایی یا Supabase.
+
+
+## 2027-01-01 — ممیزی امنیتی خواندنی اسرار ازل تست
+- مرجع: پروژه Supabase `pgpjlqpelxbunmxodgdj`؛ مخزن رسمی `miadjaberi/asrar-azal-test`؛ شاخه کاری `docs/security-audit-20270101`.
+- گزارش تفصیلی: `docs/SECURITY_AUDIT_2027-01-01.md`.
+- بررسی کاتالوگ: هر ۱۹ جدول public دارای RLS هستند؛ ۱۴ جدول برای نقش `anon` مجوزهای گسترده سطح جدول دارند، از جمله TRUNCATE. policyهای ردیفی جداول حساس فقط authenticated را پوشش می‌دهند؛ دسترسی مستقیم از REST برای TRUNCATE در این ممیزی آزمایش نشده و سوءاستفاده/حذف داده اثبات نشده است. این مجوزها نیازمند محدودسازی حداقلی و بررسی وابستگی کلاینت‌اند.
+- Storage: باکت `asrar-receipts` خصوصی، حداکثر ۵ MiB و خواندن محدود به مالک/مدیر است؛ `asrar-assets` عمومی‌خواندنی و مدیر-نویس است.
+- نقص تأییدشده: `asrar_set_subscription_receipt` وجود فایل واقعی را بررسی نمی‌کند و `asrar_review_subscription` فقط خالی نبودن مسیر رسید را می‌سنجد؛ مسیر خرید سکه وجود فایل را کنترل می‌کند. پیشنهاد اصلاح در گزارش تفصیلی آمده است.
+- ۹ تابع SECURITY DEFINER برای authenticated قابل اجرا هستند؛ بررسی بدنه توابع کنترل‌های auth.uid/مالکیت یا نقش admin را نشان داد. EXECUTE برای anon اعطا نشده است؛ محدودسازی بیشتر فقط پس از تطبیق فراخوانی‌های برنامه پیشنهاد می‌شود.
+- Edge Functions فعال: `admin-telegram-otp` و `phone-pin-auth`، هر دو با verify_jwt=false و کنترل‌های سفارشی در کد؛ آزمون نفوذ زنده انجام نشده است.
+- هشدار Leaked Password Protection در پلن Free قابل رفع از تنظیمات این پلن نیست.
+- هیچ ردیف خصوصی، شماره، رسید یا Secret خوانده نشد؛ هیچ تغییر Supabase/Auth/Storage/داده اعمال نشد.
+- نسخه پشتیبان schema-only هنوز تولید و راستی‌آزمایی نشده است؛ بنابراین اجرای migration یا اصلاحات پایگاه داده متوقف است. بررسی تنظیمات MFA/CAPTCHA/Auth dashboard نیز از ابزار فعلی قابل انجام نبود.
+- شاخه کاری فقط شامل مستندات ممیزی است؛ بدون تغییر کد اجرایی یا انتشار سایت. Merge فقط پس از CI سبز و بازبینی تغییرات مستنداتی.
