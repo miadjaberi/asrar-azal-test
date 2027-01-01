@@ -187,12 +187,36 @@ jobs:
           grep -q "data-contact-info" asrar-platform.js
           grep -q "09392979200" asrar-platform.js
           grep -q "۱۸ تا ۲۱" asrar-platform.js
-          grep -q "app.css?v=5" index.html
+          grep -q "app.css?v=6" index.html
           grep -q "home-product-photo" asrar-platform.js
           grep -q 'home-product-image' asrar-platform.js
           grep -q 'loading="eager" decoding="async"' asrar-platform.js
           grep -q 'home-product-image' app.css
-          grep -q "app.css?v=5" index.html
+          grep -q "app.css?v=6" index.html
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlparse, parse_qs
+          class LocalAssets(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.refs = []
+              def handle_starttag(self, tag, attrs):
+                  values = dict(attrs)
+                  for key in ("src", "href"):
+                      value = values.get(key, "")
+                      if not value or value.startswith(("http://", "https://", "data:", "#")):
+                          continue
+                      parsed = urlparse(value)
+                      if parsed.path.endswith((".js", ".css")):
+                          self.refs.append((parsed.path, parse_qs(parsed.query).get("v")))
+          parser = LocalAssets()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          bad = [(path, version) for path, version in parser.refs if version != ["6"]]
+          if not parser.refs or bad:
+              raise SystemExit(f"Local JS/CSS cache versions must all be v6; found: {bad or parser.refs}")
+          print(f"PASS all {len(parser.refs)} local JS/CSS assets use cache version v6.")
+          PY
           grep -q "home-product-caption" asrar-platform.js
           grep -Fq "cv.querySelectorAll('.bk:not(.home-product-card)')" app.js
           grep -Fq "if(!cv.querySelector('.home-product-card'))" app.js
