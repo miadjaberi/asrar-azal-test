@@ -600,6 +600,7 @@ function evaluateAsrarMath(expression) {
     const source = String(expression || '')
         .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
         .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/٫/g, '.')
         .replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
     if (!source || source.length > 120) throw new Error('invalid_expression');
     let position = 0, depth = 0;
