@@ -368,3 +368,13 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - PR: https://github.com/miadjaberi/asrar-azal-test/pull/48
 - دستور بازگشت: `gh pr revert 48`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_48>`.
 - دامنه مجاز: `status.html` و همین WORKLOG برای ثبت بازگشت؛ بدون تغییر کد اجرایی یا Supabase.
+
+
+## 2027-01-01 — تکمیل مورد ۲۰، تصاویر مدیریتی پایین صفحه — PR #49
+- شاخه: `perf/lazy-admin-thumbnails-20270101`؛ مبنا: `724ae9fb9c99ea1bc3169fe76599e17ada686a00`.
+- چهار گروه تصویر مدیریتی که در صفحه‌های پایین‌تر بارگذاری می‌شوند، اکنون `loading="lazy"`، `decoding="async"` و ابعاد صریح دارند: پیش‌نمایش تصاویر سیستمی، جایگاه‌های تصویر دلیل، فهرست مودال‌ها و کارت‌های محصول مدیریت.
+- لوگوی هدر، بنرهای ورود/ثبت‌نام، تصویر اصلی صفحه اول و تصویر جزئیات بازشده eager باقی می‌مانند.
+- فایل‌های اجرایی مورد انتظار: `asrar-platform.js`؛ این دفترچه فقط برای ثبت بازگشت افزایشی تغییر می‌کند.
+- دستور بازگشت پیش از Merge: `gh pr revert 49`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_49>`.
+- هیچ تغییری در Supabase، manifest.webmanifest، sw.js، آیکون‌ها، ورود، OTP یا PIN انجام نشده است.
+- CI و Pages باید برای همین head بررسی شوند؛ تست گوشی مالک هنوز انجام نشده است.
