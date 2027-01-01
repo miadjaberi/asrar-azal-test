@@ -263,3 +263,13 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - دستور بازگشت پیش از Merge: `gh pr revert 44`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_44>`.
 - هیچ تغییری در Supabase، manifest.webmanifest، sw.js، آیکون‌ها، ورود، OTP یا PIN انجام نشده است.
 - CI و انتشار مربوط به خود PR #44 هنوز باید بررسی شوند؛ تست گوشی مالک نیز انجام نشده است.
+
+
+## 2027-01-01 — بخش ه: دسترس‌پذیری فرم‌های کاربر
+- مخزن: `miadjaberi/asrar-azal-test`؛ شاخه: `a11y/form-labels-20270101`؛ PR: [#45](https://github.com/miadjaberi/asrar-azal-test/pull/45).
+- مبنای شاخه: `629c3e52ab771e68cd61b3cf4d5240e4297e28a1`.
+- فایل مورد انتظار: `asrar-platform.js`؛ دفترچه گزارش نیز برای ثبت دستور بازگشت افزایشی تغییر می‌کند.
+- برای فرم‌های ورود/ثبت‌نام/OTP مدیر، درخواست پشتیبانی، پیام پشتیبانی، پاسخ مدیر، رسید اشتراک و سفارش محصول، شناسه یکتا و `label for` متناظر افزوده شد.
+- منطق و رفتار فرم، نام فیلدها، اعتبارسنجی، ارسال، رویدادها، Supabase، ورود/OTP/PIN و فایل‌های PWA تغییر نکردند.
+- دستور بازگشت پیش از Merge: `gh pr revert 45`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_45>`.
+- CI و انتشار هنگام ثبت: در انتظار نتیجه؛ تست گوشی مالک انجام نشده است.
