@@ -404,3 +404,34 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - بازشماری نتیجه query کاتالوگ نشان داد تعداد جدول‌های public دارای مجوزهای گسترده برای نقش `anon` برابر **۱۵ جدول** است، نه ۱۴ جدول که در ثبت اولیه درج شده بود.
 - گزارش `docs/SECURITY_AUDIT_2027-01-01.md` اصلاح شد؛ این یادداشت افزایشی برای حفظ سابقه خطای شمارش ثبت می‌شود.
 - تعداد کل جدول‌های public برابر ۱۹ و تعداد دارای RLS فعال ۱۹ است؛ هیچ تغییری در Supabase انجام نشده است.
+
+
+## 2027-01-01 — اصلاح رسیدها و سخت‌سازی Supabase
+
+### کد برنامه — مورد ۲۶
+- PR #52: https://github.com/miadjaberi/asrar-azal-test/pull/52
+- شاخه: `fix/receipt-cleanup-20270101`؛ شاخه پشتیبان پیش از تغییر: `backup/pre-receipt-cleanup-20270101`.
+- فقط `asrar-platform.js` تغییر کرد: helper مشترک پاک‌سازی رسید خصوصی افزوده شد؛ مسیر رسید اشتراک، ثبت سفارش، اتصال رسید به سفارش و ارسال مجدد رسید از نتیجه حذف فایل مطمئن می‌شوند و شکست پاک‌سازی را به کاربر گزارش می‌کنند.
+- CI، اجرای Free CI validation شماره ۳۱۴ برای PR موفق شد؛ PR با commit ادغام `655714703547315940bb8e102ac4f4b2dd7360b8` ادغام شد. Free CI validation شماره ۳۱۵ برای commit ادغام نیز موفق بود.
+- تست دستی گوشی و تأیید مستقل asset منتشرشده در Pages در این نوبت انجام نشد؛ رفتار زنده هنوز نیازمند تست مالک است.
+
+### Supabase — موارد ۲ و ۳ و ۲۳
+- پروژه: `pgpjlqpelxbunmxodgdj`؛ مجوز کتبی مالک برای اصلاح کد و داده در همین گفت‌وگو ثبت شد.
+- پیش از تغییر، snapshot خواندنی/rollback در `docs/rollback/SUPABASE_PRE_HARDENING_20270101.sql` ثبت شد؛ شاخه پشتیبان: `backup/pre-live-supabase-migration-20270101`. بکاپ کامل دیتابیس در پلن Free در دسترس نبود؛ بنابراین داده‌های موجود دستکاری نشدند و تغییرات به اصلاحات DDL/مجوزهای قابل‌بازگشت محدود ماندند.
+- PRهای مستنداتی #53 و #54 ادغام شدند؛ SQL نهایی در `docs/migrations/20270101_asrar_security_hardening_and_discount_release.sql` نگهداری می‌شود.
+- migration با نام `asrar_security_hardening_and_discount_release_20270101` و نسخه ثبت‌شده `20270101183413` با موفقیت روی پروژه اعمال شد.
+- مجوزهای نقش anon روی ۱۵ جدول قبلی محدود شد: فقط SELECT روی شش جدول دارای سیاست عمومی خواندن باقی ماند؛ مجوزهای INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER/MAINTAIN از anon برداشته شدند. دسترسی anon به sequence خصوصی `asrar_telegram_otp_id_seq` نیز حذف شد.
+- default privileges آینده در schema عمومی برای anon محدود شد و EXECUTE عمومی پیش‌فرض توابعی که با نقش postgres ساخته می‌شوند لغو شد؛ default privileges مربوط به schema ذخیره‌سازی Supabase تغییر نکرد.
+- EXECUTE از پنج RPC قدیمی سکه که در فایل‌های اجرایی فعلی برنامه فراخوانی ندارند برداشته شد؛ دو تابع trigger-only نیز از دسترسی API anon/authenticated خارج شدند. RPC مدیریت نقش که برنامه استفاده می‌کند حفظ شد.
+- `asrar_set_subscription_receipt` اکنون وجود فایل واقعی در باکت خصوصی را پیش از ثبت مسیر بررسی می‌کند؛ `asrar_review_subscription` همان فایل و مسیر مالک/درخواست را هنگام تأیید دوباره بررسی می‌کند و تصمیم NULL را رد می‌کند. `asrar_admin_set_user_role` نیز نقش NULL را پیش از تغییر رد می‌کند.
+- مورد ۲۳: ستون افزایشی `discount_use_released` و trigger یک‌باره اضافه شد تا هنگام اولین انتقال سفارش به rejected/cancelled، شمارنده استفاده کد تخفیف حداکثر یک بار آزاد شود. پیش‌بررسی aggregate نشان داد ۳ سفارش، صفر سفارش دارای کد تخفیف و مجموع used_count برابر صفر بود؛ هیچ backfill یا تغییر روی سفارش‌های موجود انجام نشد.
+- راستی‌آزمایی پس از migration: فقط شش جدول عمومی دارای SELECT برای anon هستند؛ هیچ sequence عمومی برای anon باقی نمانده؛ پنج RPC legacy و دو تابع trigger-only برای anon/authenticated قابل اجرا نیستند؛ ستون و trigger تخفیف وجود دارند؛ هر دو تابع رسید دارای بررسی Storage هستند؛ ۶ درخواست دارای رسید و هر ۶ فایل متناظر در باکت خصوصی موجودند؛ شمار سفارش‌ها و used_count تغییری نکرده‌اند.
+- Security Issues پس از تغییر: هشدار توابع SECURITY DEFINER قابل اجرا برای authenticated از ۹ به ۴ مورد کاهش یافت. چهار تابع باقی‌مانده `asrar_admin_set_user_role`، `asrar_create_support_request`، `asrar_review_subscription` و `asrar_set_subscription_receipt` برای عملیات احراز‌شده فعلی استفاده می‌شوند و کنترل نقش/مالکیت دارند؛ برای حذف هشدارشان نیاز به بازطراحی معماری است، نه revoke کورکورانه. هشدار Leaked Password Protection به‌دلیل محدودیت پلن Free باقی است. هشدار RLS بدون policy برای `asrar_telegram_otp` نیز به‌دلیل استفاده server-only عمدی است.
+- هیچ ردیف خصوصی کاربر، شماره، محتوای رسید یا Secret خوانده نشد؛ بررسی داده فقط aggregate بود. هیچ داده کاربری موجود تغییر نکرد.
+
+### تطبیق وضعیت ۳۰ مورد
+- مورد ۲: محدودسازی grantهای anon و default privileges انجام شد؛ RLS همچنان روی ۱۹/۱۹ جدول public فعال است.
+- مورد ۳: پنج RPC غیرقابل‌استفاده از API خارج شدند؛ چهار SECURITY DEFINER لازم باقی ماندند؛ Leaked Password Protection روی Free قابل فعال‌سازی نیست.
+- مورد ۲۳: trigger آزادسازی یک‌باره کد تخفیف اعمال و وجود آن راستی‌آزمایی شد؛ آزمون تراکنشی واقعی سفارش در این نوبت اجرا نشد.
+- مورد ۲۶: اصلاح پاک‌سازی رسید در PR #52 ادغام و CI تأیید شد؛ تست گوشی مالک باقی است.
+- سایر موارد ۳۰گانه در این نوبت تغییر نکردند و وضعیت‌های قبلی‌شان بدون بازنویسی حفظ می‌شود.
