@@ -49,18 +49,18 @@ function render(root){
  if(index===17&&house)context.houseId=house.id;
  if(index===19&&asma)context.asmaKey=String(asma.key);
  let contextControls='';
- if(index===15)contextControls='<div class="ma-field"><label>انتخاب سؤال قرعه موکلین</label><select data-ma-context="ramlQuestionId">'+(catalog.ramlQuestions||[]).map(function(q){return '<option value="'+q.id+'" '+(Number(q.id)===Number(context.ramlQuestionId)?'selected':'')+'>سؤال '+q.id+' — '+esc(q.title)+'</option>';}).join('')+'</select></div>';
- else if(index===17)contextControls='<div class="ma-field"><label>انتخاب خانه مکاشفه</label><select data-ma-context="houseId">'+(catalog.mokashefeHouses||[]).map(function(h){return '<option value="'+h.id+'" '+(Number(h.id)===Number(context.houseId)?'selected':'')+'>خانه '+h.id+' — '+esc(h.name||h.persianName||'')+'</option>';}).join('')+'</select></div>';
- else if(index===19)contextControls='<div class="ma-field"><label>انتخاب شماره اسماء</label><select data-ma-context="asmaKey">'+(catalog.asmaEntries||[]).map(function(x){return '<option value="'+esc(x.key)+'" '+(String(x.key)===String(context.asmaKey)?'selected':'')+'>'+x.key+' — '+esc(x.value)+'</option>';}).join('')+'</select></div>';
+ if(index===15)contextControls='<div class="ma-field"><label>انتخاب سؤال قرعه موکلین</label><select aria-label="انتخاب سؤال قرعه موکلین" data-ma-context="ramlQuestionId">'+(catalog.ramlQuestions||[]).map(function(q){return '<option value="'+q.id+'" '+(Number(q.id)===Number(context.ramlQuestionId)?'selected':'')+'>سؤال '+q.id+' — '+esc(q.title)+'</option>';}).join('')+'</select></div>';
+ else if(index===17)contextControls='<div class="ma-field"><label>انتخاب خانه مکاشفه</label><select aria-label="انتخاب خانه مکاشفه" data-ma-context="houseId">'+(catalog.mokashefeHouses||[]).map(function(h){return '<option value="'+h.id+'" '+(Number(h.id)===Number(context.houseId)?'selected':'')+'>خانه '+h.id+' — '+esc(h.name||h.persianName||'')+'</option>';}).join('')+'</select></div>';
+ else if(index===19)contextControls='<div class="ma-field"><label>انتخاب شماره اسماء</label><select aria-label="انتخاب شماره اسماء" data-ma-context="asmaKey">'+(catalog.asmaEntries||[]).map(function(x){return '<option value="'+esc(x.key)+'" '+(String(x.key)===String(context.asmaKey)?'selected':'')+'>'+x.key+' — '+esc(x.value)+'</option>';}).join('')+'</select></div>';
  const fieldHtml=(data.fields||[]).map(function(field){
   let html='<div class="ma-field"><label>'+esc(field.label||field.id)+' <span class="ma-small">'+esc(field.id)+' · '+esc(field.type)+'</span></label>';
-  if(field.label)html+='<input data-ma-field="'+esc(field.id)+'" data-ma-prop="label" value="'+esc(field.label)+'" placeholder="برچسب ورودی">';
-  html+='<input data-ma-field="'+esc(field.id)+'" data-ma-prop="placeholder" value="'+esc(field.placeholder)+'" placeholder="راهنمای داخل ورودی">';
-  if(field.type==='select')html+='<textarea data-ma-field="'+esc(field.id)+'" data-ma-prop="options" placeholder="هر گزینه در یک خط">'+esc(field.options.map(function(x){return x.text;}).join('\n'))+'</textarea>';
+  if(field.label)html+='<input aria-label="برچسب فیلد '+esc(field.label||field.id)+'" data-ma-field="'+esc(field.id)+'" data-ma-prop="label" value="'+esc(field.label)+'" placeholder="برچسب ورودی">';
+  html+='<input aria-label="راهنمای فیلد '+esc(field.label||field.id)+'" data-ma-field="'+esc(field.id)+'" data-ma-prop="placeholder" value="'+esc(field.placeholder)+'" placeholder="راهنمای داخل ورودی">';
+  if(field.type==='select')html+='<textarea aria-label="گزینه‌های فیلد '+esc(field.label||field.id)+'" data-ma-field="'+esc(field.id)+'" data-ma-prop="options" placeholder="هر گزینه در یک خط">'+esc(field.options.map(function(x){return x.text;}).join('\n'))+'</textarea>';
   return html+'</div>';
  }).join('');
- const buttonHtml=(data.buttons||[]).map(function(button){return '<div class="ma-field"><label>متن دکمه '+(button.index+1)+' <span class="ma-small">'+esc(button.handler)+'</span></label><input data-ma-button="'+button.index+'" value="'+esc(button.text)+'"></div>';}).join('');
- const choiceHtml=(data.choices||[]).map(function(choice){return '<div class="ma-field"><label>گزینه '+esc(choice.key)+'</label><input data-ma-choice="'+esc(choice.key)+'" value="'+esc(choice.text)+'"></div>';}).join('');
+ const buttonHtml=(data.buttons||[]).map(function(button){return '<div class="ma-field"><label>متن دکمه '+(button.index+1)+' <span class="ma-small">'+esc(button.handler)+'</span></label><input aria-label="متن دکمه '+(button.index+1)+'" data-ma-button="'+button.index+'" value="'+esc(button.text)+'"></div>';}).join('');
+ const choiceHtml=(data.choices||[]).map(function(choice){return '<div class="ma-field"><label>گزینه '+esc(choice.key)+'</label><input aria-label="متن گزینه '+esc(choice.key)+'" data-ma-choice="'+esc(choice.key)+'" value="'+esc(choice.text)+'"></div>';}).join('');
  const answerHtml=(data.answers||[]).map(function(group){
   return '<details class="ma-answer" open><summary>'+esc(group.title)+' ('+group.options.length+')</summary>'+group.options.map(function(option){return '<div class="ma-field"><label>'+esc(option.key)+'</label><textarea data-ma-answer-group="'+esc(group.id)+'" data-ma-answer-key="'+esc(option.key)+'">'+esc(option.text)+'</textarea></div>';}).join('')+'</details>';
  }).join('');
@@ -72,10 +72,10 @@ function render(root){
  html+='</aside><section class="ma-editor"><h4>✏️ ویرایش: '+esc(modal.title)+'</h4>';
  html+='<p class="ma-note">شناسه و منطق محاسباتی این مودال ثابت می‌ماند. تغییرات فقط روی عنوان، راهنما، فیلدهای قابل ویرایش، پاسخ‌های نمایشی، تصویر و وضعیت VIP اعمال می‌شود.</p>';
  html+='<div class="ma-grid">';
- html+='<div class="ma-field"><label>عنوان مودال</label><input data-ma-meta="title" maxlength="100" value="'+esc(data.title)+'"></div>';
- html+='<div class="ma-field"><label>زیرعنوان</label><input data-ma-meta="subtitle" maxlength="160" value="'+esc(data.subtitle)+'"></div>';
- html+='<div class="ma-field full"><label>متن راهنمای مودال</label><textarea data-ma-meta="guide" maxlength="6000">'+esc(data.guide)+'</textarea></div>';
- html+='<div class="ma-field full"><label>تصویر مودال · انتخاب از گالری گوشی</label>'+imageHtml+'<input type="file" accept="image/jpeg,image/png,image/webp" data-ma-image style="margin-top:7px"><span class="ma-small">JPG / PNG / WEBP · حداکثر ۵ مگابایت</span><div class="ma-actions"><button class="ma-btn danger" type="button" data-ma-remove-image>حذف تصویر از مودال</button></div></div>';
+ html+='<div class="ma-field"><label>عنوان مودال</label><input aria-label="عنوان مودال" data-ma-meta="title" maxlength="100" value="'+esc(data.title)+'"></div>';
+ html+='<div class="ma-field"><label>زیرعنوان</label><input aria-label="زیرعنوان مودال" data-ma-meta="subtitle" maxlength="160" value="'+esc(data.subtitle)+'"></div>';
+ html+='<div class="ma-field full"><label>متن راهنمای مودال</label><textarea aria-label="متن راهنمای مودال" data-ma-meta="guide" maxlength="6000">'+esc(data.guide)+'</textarea></div>';
+ html+='<div class="ma-field full"><label>تصویر مودال · انتخاب از گالری گوشی</label>'+imageHtml+'<input type="file" aria-label="تصویر مودال" accept="image/jpeg,image/png,image/webp" data-ma-image style="margin-top:7px"><span class="ma-small">JPG / PNG / WEBP · حداکثر ۵ مگابایت</span><div class="ma-actions"><button class="ma-btn danger" type="button" data-ma-remove-image>حذف تصویر از مودال</button></div></div>';
  html+=contextControls+'<label class="ma-check"><input type="checkbox" data-ma-vip '+(data.vipLocked?'checked':'')+'> قفل VIP برای این مودال</label></div>';
  html+='<h4>فیلدهای فرم</h4><div class="ma-grid">'+(fieldHtml||'<p class="ma-note">این مودال فیلد قابل ویرایش عمومی ندارد.</p>')+'</div>';
  html+='<h4>دکمه‌ها و گزینه‌های انتخاب</h4><div class="ma-grid">'+buttonHtml+choiceHtml+'</div>';
