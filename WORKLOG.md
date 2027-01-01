@@ -350,3 +350,9 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 | `RESTORE.md` | دستور بازیابی تاریخی، نه rollback فعلی | دستور checkout فایل‌های JS از commit قدیمی `da33a64` ممکن است اصلاحات بعدی را بازنویسی کند؛ برای PRهای جدید از `gh pr revert` ثبت‌شده در همین WORKLOG استفاده شود |
 
 **نتیجهٔ حفاظت:** این بخش فقط خواندن فایل‌ها، کاتالوگ PostgreSQL، policyها، فهرست Edge Functions و گزارش Security Issues بود. هیچ داده کاربر، شماره، رسید، Secret یا محتوای ردیف‌های کاربران خوانده نشد؛ هیچ تغییر Supabase یا کد برنامه اعمال نشد.
+
+
+### ثبت بازگشت پیش از Merge — PR #46
+- PR: https://github.com/miadjaberi/asrar-azal-test/pull/46
+- دستور بازگشت: `gh pr revert 46`؛ جایگزین Git پس از ادغام: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_46>`.
+- دامنهٔ مجاز: فقط `WORKLOG.md`؛ Merge فقط پس از CI سبز و تأیید همین تک‌فایل.
