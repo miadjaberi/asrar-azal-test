@@ -378,3 +378,9 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - دستور بازگشت پیش از Merge: `gh pr revert 49`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_49>`.
 - هیچ تغییری در Supabase، manifest.webmanifest، sw.js، آیکون‌ها، ورود، OTP یا PIN انجام نشده است.
 - CI و Pages باید برای همین head بررسی شوند؛ تست گوشی مالک هنوز انجام نشده است.
+
+
+### ثبت بازگشت پیش از Merge — PR #50
+- PR: https://github.com/miadjaberi/asrar-azal-test/pull/50
+- دستور بازگشت: `gh pr revert 50`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_50>`.
+- دامنه مجاز: فقط `status.html` و `WORKLOG.md`؛ بدون تغییر کد اجرایی یا Supabase.
