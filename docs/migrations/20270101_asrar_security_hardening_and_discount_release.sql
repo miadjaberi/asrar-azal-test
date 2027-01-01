@@ -4,6 +4,18 @@
 -- This migration does not read or modify user rows except for adding a nullable-safe
 -- one-time release flag (default false). Aggregate pre-check: 0 discounted orders.
 
+-- A0. Prevent future public-schema objects from inheriting anonymous grants.
+-- PUBLIC function EXECUTE is global in PostgreSQL, so this one default is revoked globally
+-- for objects created by postgres; Storage-owned objects are not changed.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE ALL ON TABLES FROM anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE ALL ON SEQUENCES FROM anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE EXECUTE ON FUNCTIONS FROM anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres
+  REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+
 -- A. Restrict anon table grants to read-only access on tables with explicit public SELECT policies.
 REVOKE ALL PRIVILEGES ON TABLE
  public.asrar_coin_ledger,
