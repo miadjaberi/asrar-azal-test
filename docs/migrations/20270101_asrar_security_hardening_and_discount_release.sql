@@ -232,7 +232,7 @@ CREATE OR REPLACE FUNCTION public.asrar_release_discount_use()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO 'public'
+SET search_path TO ''
 AS $function$
 begin
   if new.status in ('rejected','cancelled')
