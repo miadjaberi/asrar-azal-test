@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://pgpjlqpelxbunmxodgdj.supabase.co; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://pgpjlqpelxbunmxodgdj.supabase.co; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="theme-color" content="#0a0818">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -84,11 +85,7 @@
 <div id="adm"><div class="ap" id="ap"></div></div>
 <script src="supabase-config.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-  document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
-}
-</script>
+<script src="supabase-fallback.js?v=1"></script>
 <script src="asrar-modal-reference-data.js?v=5"></script>
 <script src="asrar-modal-answer-data.js?v=5"></script>
 <script src="logo.js?v=5"></script>
