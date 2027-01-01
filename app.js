@@ -39,6 +39,11 @@ let asrarDeferredInstallPrompt=null;
  window.addEventListener('appinstalled',()=>{asrarDeferredInstallPrompt=null;btn.style.display='none'});
 })();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showAsrarError(message){
+ let n=document.getElementById('asrar-global-error');
+ if(!n){n=document.createElement('div');n.id='asrar-global-error';n.setAttribute('role','alert');n.style.cssText='position:fixed;left:14px;right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:120000;display:none;padding:12px 14px;border:1px solid #9a5260;border-radius:12px;background:#582d3a;color:#fff0f2;font:12px Vazirmatn,Tahoma,sans-serif;line-height:1.8;text-align:center;box-shadow:0 8px 30px #0008';document.body.appendChild(n)}
+ n.textContent=String(message||'خطای نامشخص');n.style.display='block';clearTimeout(n._timer);n._timer=setTimeout(()=>{n.style.display='none'},5000);
+}
 function modalAnswerText(modalIndex,groupId,key,fallback){const saved=C?.modalOverrides?.modalAnswers?.[String(modalIndex)]?.[String(groupId)]?.[String(key)];return typeof saved==='string'&&saved.trim()?saved:String(fallback??'')}
 function resolveModalAnswerText(fallback){const index=Number(window.__ASRAR_ACTIVE_MODAL_INDEX),groups=window.ASRAR_MODAL_ANSWER_CATALOG?.[index]?.groups||[];if(!Number.isInteger(index))return fallback;for(const group of groups){for(const option of group.options||[]){if(String(option[1])===String(fallback))return modalAnswerText(index,group.id,option[0],fallback)}}return fallback}
 
@@ -82,7 +87,7 @@ function brandLogoUrl(){
  try{const url=new URL(source,location.href);url.searchParams.set('v',String(brandLogoVersion));return url.href}
  catch(e){return source+(source.includes('?')?'&':'?')+'v='+brandLogoVersion}
 }
-let sbClient=null;try{const cfg=window.ASRAR_SUPABASE_CONFIG||{};if(cfg.url&&cfg.anonKey&&window.supabase?.createClient)sbClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){console.error('Supabase configuration error',e)}
+let sbClient=null;try{const cfg=window.ASRAR_SUPABASE_CONFIG||{};if(cfg.url&&cfg.anonKey&&window.supabase?.createClient)sbClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){console.error('Supabase configuration error',e);showAsrarError('تنظیمات اتصال برنامه آماده نیست. لطفاً صفحه را دوباره بارگذاری کنید.')}
 window.asrarClient=sbClient;
 const art0=$('.art');ART=art0?art0.outerHTML:'';if(art0)art0.remove();
 const lg0=$('#lg');const lw=document.createElement('span');lw.id='lw';let LG=lg0?lg0.outerHTML:'';if(lg0)lg0.replaceWith(lw);else{const host=document.querySelector('.ttl');if(host)host.appendChild(lw);}
@@ -212,7 +217,7 @@ ap.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)r
  else if(t.id=='sv'){if(!sbClient){$('#sm').textContent='ذخیره‌سازی آنلاین در دسترس نیست؛ از ویرایشگر محتوای پنل مدیریت استفاده کنید.';return}if(!ADM){$('#sm').textContent='این ویرایشگر قدیمی غیرفعال است؛ از ویرایشگر یکپارچه پنل مدیریت استفاده کنید.';return}try{const cfg=window.ASRAR_SUPABASE_CONFIG||{},payload={key:cfg.contentKey||'main',content:JSON.parse(JSON.stringify(A)),updated_at:new Date().toISOString()};const {error}=await sbClient.from(cfg.contentTable||'site_content').upsert(payload);if(error)throw error;C=structuredClone(A);render();$('#sm').textContent='ذخیره شد ✓'}catch(x){$('#sm').textContent='ذخیره نشد: '+(x.message||'خطای نامشخص')}}});
 let ADM=false;
 render();setNav(0);
-async function loadSupabaseContent(){if(!sbClient)return;const cfg=window.ASRAR_SUPABASE_CONFIG||{};try{const {data,error}=await sbClient.from(cfg.contentTable||'site_content').select('content').eq('key',cfg.contentKey||'main').maybeSingle();if(error)throw error;if(data?.content&&typeof data.content==='object'){C=normalizeModalContent({...structuredClone(D),...data.content});applyRamlQuestionOverrides(C);applyModalReferenceOverrides(C);render()}}catch(e){console.error('Supabase content load failed',e)}finally{startM()}}
+async function loadSupabaseContent(){if(!sbClient)return;const cfg=window.ASRAR_SUPABASE_CONFIG||{};try{const {data,error}=await sbClient.from(cfg.contentTable||'site_content').select('content').eq('key',cfg.contentKey||'main').maybeSingle();if(error)throw error;if(data?.content&&typeof data.content==='object'){C=normalizeModalContent({...structuredClone(D),...data.content});applyRamlQuestionOverrides(C);applyModalReferenceOverrides(C);render()}}catch(e){console.error('Supabase content load failed',e);showAsrarError('دریافت محتوای سایت ناموفق بود. اتصال اینترنت را بررسی کنید.')}finally{startM()}}
 window.ASRAR_MEDIA_CONTENT = Object.freeze({
   async load(){
     if(!sbClient)throw new Error('اتصال آنلاین محتوا در دسترس نیست.');
