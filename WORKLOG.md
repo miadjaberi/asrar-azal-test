@@ -304,7 +304,7 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 | 17 | اعتبارسنجی سمت کلاینت اصلاح شد؛ PR43 ادغام شد | فقط فرم ثبت‌نام، ۲ تا ۶۰ نویسه و حروف فارسی/لاتین و فاصله؛ Edge Function هنوز سقف ۱۰۰ نویسه دارد و محدودیت نویسه را سمت سرور اعمال نمی‌کند |
 | 18 | باز | بررسی تعداد اسکریپت‌ها |
 | 19 | باز | بررسی fallback برای CDN |
-| 20 | کد اصلاح شد؛ PR42 ادغام شد | lazy و ابعاد برای تصاویر غیرحیاتی؛ تصاویر اصلی و لوگو eager؛ تست گوشی باقی است |
+| 20 | کد اصلاح شد؛ PR42 و تکمیلی PR49 ادغام شدند | lazy و ابعاد برای تصاویر غیرحیاتی؛ تصاویر اصلی و لوگو eager؛ تست گوشی باقی است |
 | 21 | نیازمند بررسی | رفتار Service Worker؛ فایل sw.js دست‌نخورده |
 | 22 | نیازمند بررسی | موجودی و قیمت‌های آزمایشی |
 | 23 | نقص تأیید شد؛ اصلاح اعمال نشد | تابع سفارش used_count را فقط افزایش می‌دهد؛ مسیر کاهشی هنگام رد/لغو پیدا نشد؛ اصلاح نیازمند trigger/function در Supabase و مجوز صریح است |
@@ -378,3 +378,9 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - دستور بازگشت پیش از Merge: `gh pr revert 49`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_49>`.
 - هیچ تغییری در Supabase، manifest.webmanifest، sw.js، آیکون‌ها، ورود، OTP یا PIN انجام نشده است.
 - CI و Pages باید برای همین head بررسی شوند؛ تست گوشی مالک هنوز انجام نشده است.
+
+
+### ثبت بازگشت پیش از Merge — PR #50
+- PR: https://github.com/miadjaberi/asrar-azal-test/pull/50
+- دستور بازگشت: `gh pr revert 50`؛ جایگزین Git: `git revert -m 1 <MERGE_COMMIT_SHA_OF_PR_50>`.
+- دامنه مجاز: فقط `status.html` و `WORKLOG.md`؛ بدون تغییر کد اجرایی یا Supabase.
