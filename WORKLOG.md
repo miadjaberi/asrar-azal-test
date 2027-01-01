@@ -497,3 +497,13 @@ PROGRESS_REPORT_v1.4.md تا v1.42.md، v1.45 تا v1.48، PROGRESS_REPORT_SYSTE
 - وضعیت‌های قدیمی و متناقض درباره RLS، Auth/RPC، CSP، CDN، تخفیف، رسید و اسکرول با وضعیت جاری جایگزین شدند؛ شماره‌های PR محافظت‌شده #34 و #36 همچنان ادغام‌نشده معرفی می‌شوند.
 - Free CI validation شماره ۳۴۱ برای PR و شماره ۳۴۲ پس از Merge موفق شدند؛ GitHub Pages deployment شماره ۵۰۶ برای commit `16ceef9797679cd85ee1297250caccab84b398a4` موفق شد.
 - هیچ کد اجرایی، Supabase، manifest، آیکون یا Service Worker تغییر نکرد.
+
+
+## 2027-01-01 — مورد ۱۱: یکسان‌سازی cache version فایل‌های محلی — PR #66
+- PR: https://github.com/miadjaberi/asrar-azal-test/pull/66
+- شاخه کاری: `fix/cache-version-bump-20270101`؛ شاخه پشتیبان: `backup/pre-cache-version-bump-20270101`.
+- علت: فایل‌های `app.js`، `asrar-platform.js` و `asrar-notifications.js` پس از نسخه قبلی تغییر کرده بودند اما query قدیمی داشتند؛ این وضعیت می‌توانست باعث نمایش فایل cacheشده قدیمی روی گوشی شود.
+- تمام ارجاع‌های محلی JS/CSS در `index.html` به query یکسان `v=6` ارتقا یافتند؛ fallback جدید نیز به همین نسخه منتقل شد.
+- CI اکنون تمام ارجاع‌های محلی JS/CSS را بررسی می‌کند و در صورت ناهماهنگی نسخه fail می‌شود.
+- Free CI validation شماره ۳۴۵ برای PR و شماره ۳۴۶ پس از Merge موفق شدند؛ GitHub Pages deployment شماره ۵۰۸ برای commit `148e96e55fb63b007755985c91d513c1b4413056` موفق شد.
+- فقط `index.html` و workflow CI تغییر کردند؛ manifest، آیکون‌ها، `sw.js`، منطق نصب PWA و Supabase دست‌نخورده ماندند.
