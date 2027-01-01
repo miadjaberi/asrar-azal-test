@@ -15,55 +15,56 @@
 </head>
 <body><main class="wrap">
 <header class="top">
-<h1>گزارش وضعیت اسرار ازل</h1>
-<p>نسخه آزمایشی · فقط آنلاین · مخزن رسمی: asrar-azal-test</p>
+<h1>وضعیت واقعی اسرار ازل</h1>
+<p>نسخه آزمایشی رسمی · مخزن: miadjaberi/asrar-azal-test · فقط آنلاین</p>
 <div class="meta">به‌روزرسانی: ۱ ژانویه ۲۰۲۷</div>
 <div class="meta-grid">
-<div class="meta-card"><b>آخرین SHA کد اجرایی</b><code>c9ac4677fbd71843c6f0864689683f0ed5c11868</code></div>
-<div class="meta-card"><b>اعتبارسنجی منبع</b><code>Free CI #304 · موفق</code></div>
-<div class="meta-card"><b>انتشار GitHub Pages</b><code>انتشار GitHub Pages · موفق</code></div>
-<div class="meta-card"><b>نسخه query فایل‌های محلی JS/CSS</b><code>?v=5</code></div>
+<div class="meta-card"><b>آخرین کد اجرایی</b><code>902aa1b1244aa48157f57b094052f4df613f1de1</code></div>
+<div class="meta-card"><b>آخرین اعتبارسنجی کد</b><code>Free CI #338 · موفق</code></div>
+<div class="meta-card"><b>انتشار Pages</b><code>Deployment #504 · موفق</code></div>
+<div class="meta-card"><b>Edge Function ورود کاربر</b><code>phone-pin-auth · v7 · ACTIVE</code></div>
 </div>
 </header>
 
-<section class="section"><h2>✓ تغییرات ادغام‌شده در کد</h2><ul>
-<li class="item done"><span class="mark">✓</span><div><strong>تکمیل lazy loading تصاویر مدیریتی پایین صفحه — PR #49</strong><small>پیش‌نمایش بنرهای ثانویه و تصاویر فهرست‌های مدیریتی lazy و دارای ابعاد صریح شدند؛ بنر اول، لوگوی هدر، بنر ثبت‌نام و آیکون برنامه eager باقی مانده‌اند. CI سبز است؛ تست گوشی مالک باقی است.</small></div></li><li class="item done"><span class="mark">✓</span><div><strong>یکسان‌سازی نسخه فایل‌های محلی و بهینه‌سازی تصاویر — PR #42</strong><small>همه فایل‌های محلی JS/CSS در index.html از نسخه مشترک v=5 استفاده می‌کنند. تصاویر غیرحیاتی/پایین‌تر از صفحه lazy و دارای ابعاد صریح شدند. لوگوی هدر، بنرهای اصلی، آیکون‌ها و تصویر محصولات قابل مشاهده در صفحه نخست lazy نشده‌اند. CI و انتشار Pages برای main موفق بوده‌اند؛ تست گوشی این تغییر هنوز انجام نشده است.</small></div></li>
-<li class="item done"><span class="mark">✓</span><div><strong>پیام فارسی خطاها و اعتبارسنجی نام ثبت‌نام — PR #43</strong><small>خطاهای بارگذاری محتوای سایت و سرویس اعلان/محصولات به کاربر پیام فارسی می‌دهند. نام فقط در فرم ثبت‌نام اعتبارسنجی می‌شود: ۲ تا ۶۰ نویسه، حروف فارسی یا لاتین و فاصله. فرم ورود، OTP و PIN تغییر نکرده‌اند. تست گوشی این تغییر هنوز انجام نشده است.</small></div></li>
-<li class="item done"><span class="mark">✓</span><div><strong>سیاست Referrer — PR #37</strong><small>سیاست در صفحات HTML ثبت شده است؛ تأیید نهایی با تست گوشی/مرورگر مالک هنوز در WORKLOG بسته نشده است.</small></div></li>
-<li class="item done"><span class="mark">✓</span><div><strong>اعلان‌های نقش‌محور</strong><small>ساختار اعلان مدیر و کاربر، نشان خوانده‌نشده و خواندن تکی در PRهای قبلی ادغام شده است. این صفحه ادغام کد را گزارش می‌کند، نه تأیید مجدد تمام مسیرها در گوشی.</small></div></li>
+<section class="section"><h2>✓ اصلاحات انجام‌شده</h2><ul>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۲ — محدودسازی دسترسی‌های anon</strong><small>RLS روی هر ۱۹ جدول public فعال است؛ فقط خواندن عمومی لازم روی شش جدول باقی مانده و مجوزهای اضافی anon و دسترسی sequence خصوصی OTP حذف شده‌اند.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۳ — سخت‌سازی RPC و Auth</strong><small>EXECUTE از پنج RPC قدیمیِ بدون فراخوانی برنامه برداشته شده؛ توابع لازم با کنترل نقش/مالکیت باقی مانده‌اند. Leaked Password Protection به‌دلیل محدودیت پلن Free قابل فعال‌سازی نیست.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۴ — CSP پایه</strong><small>سیاست CSP در دو صفحه فعال است؛ script-src فاقد unsafe-inline و unsafe-eval است. برای سازگاری با styleهای پویا، unsafe-inline در style-src فعلاً باقی مانده است.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۵ — Referrer Policy</strong><small>سیاست strict-origin-when-cross-origin در صفحات HTML قرار دارد.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۱۷ — اعتبارسنجی نام در سرور</strong><small>نام ثبت‌نام در Edge Function نیز بررسی می‌شود؛ ۲ تا ۶۰ نویسه و فقط حروف فارسی/عربی یا لاتین و فاصله. نسخه phone-pin-auth برابر ۷ است.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۱۹ — fallback کتابخانه Supabase</strong><small>اگر jsDelivr بارگذاری نشود، فایل fallback مستقل از unpkg کتابخانه را بارگذاری می‌کند.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۲۰ — بارگذاری تصاویر پایین صفحه</strong><small>تصاویر غیرحیاتی مدیریتی lazy-load و دارای ابعاد صریح هستند؛ تصاویر اصلی و حیاتی eager باقی مانده‌اند.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۲۳ — آزادسازی شمارنده تخفیف</strong><small>در اولین رد یا لغو سفارش، شمارنده کد تخفیف حداکثر یک بار آزاد می‌شود. آزمون تراکنشی واقعی سفارش هنوز انجام نشده است.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۲۶ — پاک‌سازی رسید ناموفق</strong><small>مسیرهای آپلود رسید در صورت شکست، پاک‌سازی فایل موقت را بررسی می‌کنند. تست کامل گوشی مالک هنوز لازم است.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۳۰ — اسکرول صفحه اصلی</strong><small>مالک اعلام کرده با کمک دوست خود اصلاح و روی گوشی تست شده؛ نتیجه موفق بوده است. این مورد دیگر باز نیست.</small></div></li>
 </ul></section>
 
-<section class="section"><h2>◷ موارد باز و نیازمند بررسی</h2><ul>
-<li class="item todo"><span class="mark">!</span><div><strong>امنیت RLS و سیاست‌های دسترسی — مورد ۲</strong><small>ممیزی کامل انجام نشده است. هیچ تغییری در Supabase در این مرحله اعمال نشده است.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>هشدارهای Auth و RPC / SECURITY DEFINER — مورد ۳</strong><small>بررسی کامل و تصمیم اصلاحی باقی مانده است؛ هیچ تابع یا سیاستی در این مرحله تغییر نکرده است.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>Content-Security-Policy — مورد ۴</strong><small>فقط امکان meta در GitHub Pages بررسی نشده و CSP هنوز اجرا نشده است؛ افزودن شتاب‌زده آن ممکن است فونت، Supabase یا اسکریپت‌های برنامه را مسدود کند.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>امنیت PIN و محدودیت تلاش — مورد ۷</strong><small>ممیزی کامل نحوه بررسی PIN، سقف تلاش و قفل موقت هنوز انجام نشده است.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>بازیابی PIN — مورد ۱۳</strong><small>مسیر رایگان و امن بازیابی با تلگرام/پشتیبانی هنوز طراحی و تأیید نشده است.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>دسترس‌پذیری فرم‌ها — مورد ۱۴</strong><small>ارتباط label و شناسه یکتای فیلدهای ورود، ثبت‌نام، پشتیبانی و سفارش هنوز اصلاح نشده است.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>ورود مدیریت با پنج ضربه — مورد ۶</strong><small>بازبینی کامل این مسیر هنوز انجام نشده است.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>نشانی manifest و query string — مورد ۱۲</strong><small>فقط بررسی خواندنی باقی است؛ فایل manifest و کد نصب PWA در این مرحله تغییر نمی‌کنند.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>Service Worker و cache — مورد ۲۱</strong><small>نیازمند بررسی مستقل است؛ sw.js در این مرحله دست‌نخورده می‌ماند.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>موجودی و قیمت‌های آزمایشی — مورد ۲۲</strong><small>بررسی و تأیید مقدار واقعی از پنل مدیریت باقی است.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>تنظیمات پرداخت و موجودی — مورد ۲۵</strong><small>بازبینی وضعیت تنظیمات در پنل مدیریت باقی است؛ این PR هیچ داده پرداختی را تغییر نمی‌دهد.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>حجم JavaScript، تعداد اسکریپت‌ها و CDN — موارد ۱۰، ۱۸ و ۱۹</strong><small>بازبینی معماری و fallback هنوز شروع نشده است.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>تداخل احتمالی دکمه نصب با نوار پایین — مورد ۱۵</strong><small>فقط بررسی لازم است؛ فایل‌های نصب PWA در این مرحله دست‌نخورده مانده‌اند.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>شمارنده کد تخفیف — مورد ۲۳</strong><small>برگشت شمارنده در رد یا لغو سفارش هنوز اصلاح نشده است.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>آزمون کامل خرید و محاسبات — مورد ۲۴</strong><small>آزمون End-to-End کامل با مسیرهای کاربر و مدیر هنوز باقی است.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>مدیریت خطای آپلود رسید — مورد ۲۶</strong><small>بازبینی کامل خطاهای آپلود و پاک‌سازی فایل موقت هنوز انجام نشده است.</small></div></li>
-<li class="item hold"><span class="mark">↻</span><div><strong>اسکرول صفحه اصلی — مورد ۳۰</strong><small>باز و به درخواست مالک فعلاً متوقف است؛ در این مرحله هیچ تغییری روی اسکرول انجام نشده است.</small></div></li>
+<section class="section"><h2>✓ بررسی‌شده، بدون نیاز به تغییر</h2><ul>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۶ — ورود مدیریت با پنج ضربه</strong><small>پنج ضربه فقط صفحه ورود مدیریت را باز می‌کند؛ ورود واقعی همچنان به OTP تلگرام و تأیید سرور نیاز دارد.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۷ — محدودیت تلاش PIN</strong><small>محدودیت اتمیک ۸ تلاش برای هر شماره و ۳۰ تلاش برای هر IP در ۱۵ دقیقه وجود دارد؛ تابع و جدول محدودیت فقط در اختیار service_role هستند.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>مورد ۱۲ — مسیر manifest</strong><small>start_url و scope نسبی و سازگار با مسیر GitHub Pages هستند؛ تغییر لازم تشخیص داده نشد.</small></div></li>
+<li class="item done"><span class="mark">✓</span><div><strong>موارد ۱، ۸ و ۹ — تصمیم‌های ثابت مالک</strong><small>اطلاعات پرداخت و تماس ثابت و اجرای آنلاین، تصمیم‌های تأییدشده صاحب پروژه‌اند؛ به‌عنوان ایراد کد تغییر داده نمی‌شوند.</small></div></li>
 </ul></section>
 
-<section class="section"><h2>PRهای بازِ محافظت‌شده و سوابق قدیمی</h2><ul>
-<li class="item hold"><span class="mark">!</span><div><strong>PR #34 و PR #36</strong><small>هر دو باز هستند و طبق دستور مالک نباید Merge شوند.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>PRهای قدیمی #24، #14، #12، #5 و #3</strong><small>در GitHub باز مانده‌اند؛ جزو انتشار فعلی نیستند و بدون بازبینی مستقل نباید ادغام شوند.</small></div></li>
+<section class="section"><h2>◷ موارد باز</h2><ul>
+<li class="item todo"><span class="mark">!</span><div><strong>مورد ۱۰ و ۱۸ — معماری و حجم JavaScript</strong><small>نیازمند بازطراحی مرحله‌ای با حفظ مسیرهای فعلی؛ هنوز تغییر داده نشده است.</small></div></li>
+<li class="item todo"><span class="mark">!</span><div><strong>مورد ۱۱ — نسخه‌گذاری فایل‌ها</strong><small>نیازمند تطبیق نهایی همه نسخه‌های cache و نقاط مصرف؛ از تغییر شتاب‌زده خودداری می‌شود.</small></div></li>
+<li class="item todo"><span class="mark">!</span><div><strong>مورد ۱۳ — بازیابی PIN</strong><small>مسیر امن بازیابی بدون سرویس پولی هنوز طراحی و پیاده‌سازی نشده است.</small></div></li>
+<li class="item todo"><span class="mark">!</span><div><strong>مورد ۱۴ — دسترس‌پذیری فرم‌ها</strong><small>ارتباط label/input و شناسه‌های یکتا در فرم‌های پویا باید کامل بررسی شود.</small></div></li>
+<li class="item todo"><span class="mark">!</span><div><strong>مورد ۱۵ — تداخل احتمالی دکمه نصب</strong><small>نیازمند تست نمایش روی گوشی‌های مختلف؛ فایل‌های نصب PWA بدون ضرورت تغییر نمی‌کنند.</small></div></li>
+<li class="item todo"><span class="mark">!</span><div><strong>مورد ۱۶ — نمایش خطاها</strong><small>باید مسیرهای خطای باقی‌مانده در خرید، آپلود و محاسبات به‌صورت یکپارچه بررسی شوند.</small></div></li>
+<li class="item todo"><span class="mark">!</span><div><strong>مورد ۲۱ — Service Worker</strong><small>رفتار آنلاین‌محور فعلی حفظ شده؛ بررسی سازگاری cache و به‌روزرسانی هنوز لازم است. قابلیت آفلاین اضافه نمی‌شود.</small></div></li>
+<li class="item todo"><span class="mark">!</span><div><strong>موارد ۲۲ و ۲۵ — موجودی، قیمت و تنظیمات پرداخت</strong><small>مقادیر آزمایشی و نمایش تنظیمات پنل باید با مالک تطبیق نهایی شوند؛ داده فروشگاه بدون تأیید تغییر نمی‌کند.</small></div></li>
+<li class="item todo"><span class="mark">!</span><div><strong>مورد ۲۴ — آزمون کامل End-to-End</strong><small>تست کامل خرید، رسید، اشتراک، اعلان و محاسبات با حساب‌های آزمایشی و گوشی مالک باقی است؛ CI جایگزین این تست نیست.</small></div></li>
+<li class="item todo"><span class="mark">!</span><div><strong>مورد ۲۷ — SEO و Open Graph</strong><small>تکمیل metadata و انتخاب تصویر اجتماعی مناسب باقی است.</small></div></li>
+<li class="item todo"><span class="mark">!</span><div><strong>مورد ۲۸ — متغیرها و state سراسری</strong><small>نیازمند بازطراحی معماری؛ بدون تغییر گسترده و آزمون‌نشده انجام نمی‌شود.</small></div></li>
 </ul></section>
 
-<section class="section"><h2>نسخه‌های قدیمی و محدودیت تأیید</h2><ul>
-<li class="item todo"><span class="mark">!</span><div><strong>گزارش قبلی ۹ دسامبر ۲۰۲۶</strong><small>شماره‌های قدیمی app.js?v=29 و asrar-platform.js?v=31 دیگر مرجع نسخه فعلی نیستند. نسخه فعلی کد main برای فایل‌های محلی JS/CSS از v=5 استفاده می‌کند.</small></div></li>
-<li class="item todo"><span class="mark">!</span><div><strong>تست گوشی مالک</strong><small>CI سبز و انتشار Pages موفق، جایگزین تست واقعی گوشی نیستند. PRهای #42 و #43 تا زمان تست مالک تأیید نهایی نمی‌شوند.</small></div></li>
+<section class="section"><h2>حفاظت از نسخه اصلی</h2><ul>
+<li class="item hold"><span class="mark">!</span><div><strong>PR #34 و PR #36</strong><small>طبق دستور مالک باز هستند و نباید ادغام شوند.</small></div></li>
+<li class="item hold"><span class="mark">!</span><div><strong>تست گوشی</strong><small>تغییرات تازه کد پس از انتشار باید روی Samsung A16 آزمایش شوند؛ موفقیت CI به‌تنهایی تأیید رفتار واقعی نیست.</small></div></li>
 </ul></section>
 
-<div class="note">از SHA کد اجرایی بالا تا main فعلی فقط مستندات (WORKLOG و status.html) تغییر کرده‌اند؛ کد برنامه تغییر نکرده است.</div>
-<div class="note"><strong>حفاظت پروژه:</strong> در PRهای #42 و #43 هیچ تغییری در Supabase، manifest.webmanifest، sw.js، آیکون‌ها، ورود، OTP یا PIN انجام نشد. صفحه وضعیت بر اساس WORKLOG و وضعیت جاری GitHub به‌روز شده است. تصویر og:image درج نشده؛ فایل og.jpg در مخزن وجود دارد اما مناسب‌بودن بصری آن در این بررسی قابل تأیید نبود.</div>
-<div class="foot">نسخه آزمایشی: <a href="./">بازگشت به برنامه</a><br><a class="back" href="https://github.com/miadjaberi/asrar-azal-test">مخزن آزمایشی</a></div>
+<div class="note"><strong>حفاظت:</strong> مخزن رسمی همین نسخه آزمایشی است. هیچ قابلیت آفلاین یا سرویس پولی اضافه نشده. تغییرات Supabase فقط در دامنه مجوز صریح مالک انجام شده‌اند؛ بکاپ کامل دیتابیس در پلن Free در دسترس نبود و برای تغییرات پایگاه داده snapshot/rollback جداگانه ثبت شده است.</div>
+<div class="foot">نسخه آزمایشی: <a href="./">بازگشت به برنامه</a><br><a class="back" href="https://github.com/miadjaberi/asrar-azal-test">مخزن رسمی اسرار ازل تست</a></div>
 </main></body></html>
