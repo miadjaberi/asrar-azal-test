@@ -86,6 +86,7 @@
 
     await refresh(token);
     if (!isCurrent(token)) return;
+    const session = active;
 
     const filter = role === 'admin'
       ? 'recipient_role=eq.admin'
@@ -108,15 +109,15 @@
         if (toastedIds.size > 250) toastedIds = new Set(Array.from(toastedIds).slice(-150));
         try { active.onNew({ id: row.id, title: safeTitle(row), notification_type: row.notification_type || 'message' }); }
         catch (error) {}
-        refresh(token).catch(error => reportError(active, 'به‌روزرسانی وضعیت اعلان‌ها ناموفق بود. اتصال اینترنت را بررسی کنید.', error));
+        refresh(token).catch(error => reportError(session, 'به‌روزرسانی وضعیت اعلان‌ها ناموفق بود. اتصال اینترنت را بررسی کنید.', error));
       })
       .subscribe(status => {
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reportError(active, 'اتصال زنده اعلان‌ها برقرار نشد؛ اعلان‌ها با بازبینی دوره‌ای به‌روزرسانی می‌شوند.', status);
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reportError(session, 'اتصال زنده اعلان‌ها برقرار نشد؛ اعلان‌ها با بازبینی دوره‌ای به‌روزرسانی می‌شوند.', status);
       });
 
     const interval = Number(opts.pollIntervalMs) || POLL_INTERVAL_MS;
     active.timer = setInterval(() => {
-      refresh(token).catch(error => reportError(active, 'به‌روزرسانی اعلان‌ها موقتاً ناموفق بود. اتصال اینترنت را بررسی کنید.', error));
+      refresh(token).catch(error => reportError(session, 'به‌روزرسانی اعلان‌ها موقتاً ناموفق بود. اتصال اینترنت را بررسی کنید.', error));
     }, interval);
   }
 
